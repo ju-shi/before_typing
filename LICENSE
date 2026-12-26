@@ -1,0 +1,48 @@
+Copyright (c) 2026 ju-shi
+All Rights Reserved.
+
+[English]
+This repository and its contents (including source code, text, design, and original
+images) are protected by copyright.
+
+Permitted Use:
+- Viewing the published web application and using it in a web browser for personal
+  learning or educational purposes.
+
+Prohibited Use:
+- Without prior written permission from the copyright holder, you may not copy,
+  reproduce, modify, distribute, republish, sublicense, or use any part of this
+  repository for commercial or non-commercial redistribution.
+
+Disclaimer:
+- This software is provided "as is", without warranty of any kind, express or implied.
+  In no event shall the copyright holder be liable for any claim, damages, or other
+  liability arising from the use of this software.
+
+--------------------------------------------------------------------------------
+
+[日本語]
+本リポジトリおよび含まれるすべてのコンテンツ（ソースコード、文章、デザイン、
+オリジナル画像等）の著作権は ju-shi に帰属します（All Rights Reserved）。
+
+許可される利用範囲:
+- 公開された Web アプリをブラウザ上で閲覧し、個人の学習や教育現場での学習用途に
+  利用すること。
+
+禁止事項:
+- 著作権者の事前の書面による許可なく、本リポジトリの全部または一部を複製、改変、
+  再配布、無断転載、商用利用することを禁止します。
+
+免責事項:
+- 本ソフトウェアは「現状有姿（AS IS）」で提供され、いかなる保証も行いません。
+  本ソフトウェアの利用によって生じたいかなる損害についても、著作権者は責任を
+  負いません。
+
+--------------------------------------------------------------------------------
+
+Third-Party Notices:
+This project loads the following third-party resources via CDN. Each resource is
+governed by its respective license:
+- Kosugi Maru (Google Fonts) — Apache License 2.0
+- M PLUS Rounded 1c (Google Fonts) — SIL Open Font License 1.1
+- Tailwind CSS Play CDN (used in roman0.html, roman_puzzle.html) — MIT License
