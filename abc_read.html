@@ -2,15 +2,15 @@
 <html lang="ja">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>アルファベット よみ｜キーボードへのみち 2F</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>アルファベット よみ｜キーボードへのみち 2</title>
     <!-- 共通スタイルと共通JS -->
-    <link rel="stylesheet" href="css/common.css?v=3.6">
-    <link rel="stylesheet" href="css/tower-theme.css?v=3.8">
-    <link rel="stylesheet" href="css/progress.css?v=3.6">
-    <script src="js/common.js?v=3.6"></script>
-    <script src="js/progress_analytics.js?v=3.6"></script>
-    <script src="js/progress_ui.js?v=3.7"></script>
+    <link rel="stylesheet" href="css/common.css?v=4.7">
+    <link rel="stylesheet" href="css/tower-theme.css?v=4.7">
+    <link rel="stylesheet" href="css/progress.css?v=4.7">
+    <script src="js/common.js?v=4.7"></script>
+    <script src="js/progress_analytics.js?v=4.7"></script>
+    <script src="js/progress_ui.js?v=4.7"></script>
     
     <style>
         /* ゲーム独自の追加スタイルのみを定義 */
@@ -94,10 +94,11 @@
             background: var(--surface);
             border: 2.5px solid var(--border-color);
             border-radius: 20px;
-            padding: 18px;
+            padding: 16px 10px;
             min-height: 68px;
-            font-size: 1.6rem;
+            font-size: clamp(1.1rem, 4.4vw, 1.5rem);
             font-weight: 800;
+            white-space: nowrap;
             cursor: pointer;
             box-shadow: 0 5px 0 var(--border-strong);
             transition: transform var(--dur-instant) ease, box-shadow var(--dur-instant) ease, border-color var(--dur-instant) ease, background-color var(--dur-instant) ease;
@@ -130,122 +131,30 @@
             cursor: not-allowed;
         }
 
-        /* 演出用浮き上がりテキスト */
+        /* 演出用浮き上がりテキスト（スマホ見切れ防止ピル型） */
         .feedback-overlay {
             position: absolute;
             top: 40%;
             left: 50%;
             transform: translate(-50%, -50%);
-            font-size: 2.8rem;
+            font-size: clamp(1.25rem, 5vw, 2rem);
             font-weight: 800;
+            max-width: calc(100% - 24px);
+            padding: 8px 18px;
+            background: rgba(255, 255, 255, 0.96);
+            border: 2.5px solid currentColor;
+            border-radius: 9999px;
+            box-shadow: 0 8px 20px rgba(30, 41, 59, 0.14);
             pointer-events: none;
             opacity: 0;
             z-index: 10;
             white-space: nowrap;
         }
         @keyframes floatUp {
-            0% { transform: translate(-50%, -30%) scale(0.5); opacity: 0; }
-            30% { transform: translate(-50%, -50%) scale(1.1); opacity: 1; }
-            80% { transform: translate(-50%, -60%) scale(1); opacity: 1; }
-            100% { transform: translate(-50%, -70%) scale(0.8); opacity: 0; }
-        }
-
-        /* 結果画面 */
-        .result-title {
-            font-size: 1.8rem;
-            font-weight: 800;
-            color: #2c3e50;
-            margin-bottom: 20px;
-        }
-        
-        .donut-chart {
-            width: 140px;
-            height: 140px;
-            border-radius: 50%;
-            background: conic-gradient(var(--success) 0% 0%, #ffeaa7 0% 100%);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            position: relative;
-            box-shadow: inset 0 2px 5px rgba(0,0,0,0.05), 0 4px 10px rgba(0,0,0,0.08);
-            margin: 0 auto 20px auto;
-        }
-        .donut-chart::before {
-            content: "";
-            position: absolute;
-            width: 95px;
-            height: 95px;
-            background: white;
-            border-radius: 50%;
-        }
-        .donut-center-text {
-            position: absolute;
-            font-size: 26px;
-            font-weight: bold;
-            color: #2c3e50;
-            text-align: center;
-            line-height: 1.1;
-        }
-        .donut-center-text span {
-            font-size: 13px;
-            color: #7f8c8d;
-            display: block;
-            margin-top: 2px;
-        }
-
-        .legend {
-            display: flex;
-            justify-content: center;
-            gap: 20px;
-            margin-bottom: 20px;
-            font-size: 0.9rem;
-            font-weight: bold;
-        }
-        .legend-item { display: flex; align-items: center; gap: 6px; }
-        .color-box { width: 14px; height: 14px; border-radius: 4px; }
-
-        /* 応援ボックス */
-        .review-box {
-            background: #f8fafc;
-            border-radius: 20px;
-            padding: 15px;
-            width: 100%;
-            max-width: 440px;
-            margin: 0 auto 25px auto;
-            border: 2px solid #e2e8f0;
-        }
-        .review-title {
-            font-size: 1rem;
-            font-weight: 800;
-            color: #64748b;
-            margin-bottom: 10px;
-        }
-        .miss-letters {
-            display: flex;
-            justify-content: center;
-            gap: 10px;
-            flex-wrap: wrap;
-        }
-        .miss-chip {
-            background: var(--caution-bg);
-            border: 2px solid var(--caution-border);
-            color: var(--caution-ink);
-            padding: 6px 14px;
-            border-radius: 14px;
-            font-weight: 800;
-            font-size: 1.1rem;
-        }
-        .perfect-msg {
-            color: var(--success);
-            font-weight: 800;
-            font-size: 1.2rem;
-            margin: 15px 0;
-        }
-
-        .btn-action-group {
-            display: flex;
-            justify-content: center;
-            gap: 15px;
+            0% { transform: translate(-50%, -30%) scale(0.7); opacity: 0; }
+            25% { transform: translate(-50%, -50%) scale(1.05); opacity: 1; }
+            80% { transform: translate(-50%, -62%) scale(1); opacity: 1; }
+            100% { transform: translate(-50%, -74%) scale(0.9); opacity: 0; }
         }
 
         @keyframes popIn {
@@ -254,30 +163,15 @@
         }
 
         .collection-container {
-            margin: 0 auto 15px auto;
+            margin: 14px auto 0 auto;
         }
 
         /* スマートフォン向け最適化 */
         @media (max-width: 480px) {
-            .char-slot { 
-                width: calc((100vw - 60px) / 13);
-                max-width: 26px; 
-                height: 32px; 
-                font-size: 11px; 
-                border-width: 1.5px;
-            }
-            .collection-container { padding: 8px; border-radius: 15px; }
-            .layout-switch-btn { padding: 4px 8px; font-size: 10px; }
-
-            .container { padding: 15px 15px 25px 15px; }
-            h1 { font-size: 1.8rem; }
-            .subtitle { font-size: 0.95rem; margin-bottom: 20px; }
-            .question-display { font-size: 6rem; }
-            .btn-choice { padding: 14px; font-size: 1.3rem; border-radius: 16px; }
-            .choices-grid { gap: 12px; }
-            .donut-chart { width: 120px; height: 120px; }
-            .donut-chart::before { width: 80px; height: 80px; }
-            .donut-center-text { font-size: 22px; }
+            body { padding: 12px 10px; }
+            .question-display { font-size: 5.5rem; }
+            .btn-choice { padding: 14px 8px; border-radius: 16px; }
+            .choices-grid { gap: 10px; }
         }
     </style>
 </head>
@@ -291,7 +185,7 @@
         <div id="scr-start" class="screen screen-active">
             <div class="tower-card-banner tower-card-banner--step-2 tower-inline-banner">
                 <div class="tower-banner-inner">
-                    <span class="tower-banner-pill"><span>2だんめ・どだいエリア</span></span>
+                    <span class="tower-banner-pill"><span>2</span></span>
                     <h1 class="tower-banner-title">アルファベット よみ</h1>
                 </div>
             </div>
@@ -333,9 +227,9 @@
                         <div class="settings-row">
                             <span class="settings-label">もんだいの かず</span>
                             <div class="toggle-group">
-                                <button id="q-5" class="toggle-item" onclick="setQuestionCount(5)">5もん</button>
+                                <button id="q-5" class="toggle-item active" onclick="setQuestionCount(5)">5もん</button>
                                 <button id="q-10" class="toggle-item" onclick="setQuestionCount(10)">10もん</button>
-                                <button id="q-all" class="toggle-item active" onclick="setQuestionCount(26)">ぜんぶ (26もん)</button>
+                                <button id="q-all" class="toggle-item" onclick="setQuestionCount(26)">ぜんぶ (26もん)</button>
                             </div>
                         </div>
 
@@ -378,17 +272,25 @@
                 <!-- JSで動的生成 -->
             </div>
 
-            <!-- こたえたアルファベット（下部配置） -->
+            <!-- こたえたアルファベット（下部配置・案B） -->
             <div class="collection-container" id="collectionContainer">
                 <div class="collection-header">
-                    <div style="font-size: 11px; color: var(--text-sub); font-weight: bold; letter-spacing: 0.5px;">こたえたアルファベット</div>
-                    <div>
-                        <button id="layoutHideBtn" class="layout-switch-btn" onclick="switchMapLayout('hide')">かくす</button>
-                        <button id="layoutAbcBtn" class="layout-switch-btn active" onclick="switchMapLayout('abc')">ABC</button>
-                        <button id="layoutKbdBtn" class="layout-switch-btn" onclick="switchMapLayout('keyboard')">キーボード</button>
+                    <div class="collection-title-group">
+                        <span class="collection-title">こたえた アルファベット</span>
+                        <span class="collection-count" id="collectionCount">0/26</span>
                     </div>
+                    <div class="collection-segment" role="group" aria-label="ならびかた">
+                        <button type="button" id="layoutAbcBtn" class="collection-seg-btn active" onclick="switchMapLayout('abc')">ABC</button>
+                        <button type="button" id="layoutKbdBtn" class="collection-seg-btn" onclick="switchMapLayout('keyboard')">キーボード</button>
+                    </div>
+                    <button type="button" id="layoutCloseBtn" class="collection-close-btn" onclick="setMapVisible(false)" aria-expanded="true">とじる ▲</button>
                 </div>
                 <div class="collection-grid" id="collectionGrid"></div>
+                <button type="button" id="layoutOpenBtn" class="collection-reopen-btn" onclick="setMapVisible(true)" aria-expanded="false">
+                    <span>こたえた アルファベットを みる</span>
+                    <span class="collection-count" id="collectionReopenCount">0/26</span>
+                    <span aria-hidden="true">▼</span>
+                </button>
             </div>
         </div>
 
@@ -399,26 +301,19 @@
                     <img src="images/tower_mascot.png" alt="ひよこ けんちくし マスコット" onerror="this.style.display='none';">
                 </div>
                 <div style="text-align:left; flex:1; min-width:0;">
-                    <span class="tower-result-badge"><span>2だんめ クリア！</span></span>
-                    <h2 class="result-title" style="margin:0; font-size:1.5rem;">けっか</h2>
+                    <span class="tower-result-badge"><span>2 クリア！</span></span>
+                    <h2 id="result-title" style="margin:0; font-size:1.45rem; font-weight:800; color:var(--text-main);">よく がんばったね！</h2>
                 </div>
             </div>
             
-            <!-- ドーナツグラフ -->
-            <div class="donut-chart" id="chart-graph">
-                <div class="donut-center-text">
-                    <span id="chart-per">100%</span>
-                    <span style="font-size: 13px; color: #7f8c8d; display: block; margin-top: 2px;">いっぱつ</span>
+            <div class="abc-result-card">
+                <div class="abc-donut-chart" id="chart-graph">
+                    <div class="abc-donut-center">
+                        <span class="abc-donut-value" id="chart-per">100%</span>
+                        <span class="abc-donut-label">いっぱつ</span>
+                    </div>
                 </div>
-            </div>
-            
-            <div class="legend">
-                <div class="legend-item"><div class="color-box" style="background: var(--success);"></div>いっぱつで できた！</div>
-                <div class="legend-item"><div class="color-box" style="background: #ffeaa7;"></div>あきらめずに できた！</div>
-            </div>
-
-            <!-- 苦手な文字のやさしい応援表示 -->
-            <div class="review-box">
+                <div class="abc-result-legend" id="chart-legend"></div>
                 <div id="review-content"></div>
             </div>
             <div id="progress-feedback-slot" style="width: 100%;"></div>
@@ -478,6 +373,7 @@
         let cleared = new Set();
         let sessionCleared = new Set();
         let currentLayout = 'abc';
+        let isMapVisible = true;
 
         let voiceMode = SettingsManager.get('voiceMode') === 'en' ? 'native' : 'kana';
         let questionOrder = SettingsManager.get('alphabetOrder') || 'weak_first';
@@ -510,7 +406,7 @@
             document.querySelectorAll('#choices-area .btn-choice[data-char]').forEach(btn => {
                 btn.innerText = AlphabetReading.get(btn.dataset.char);
             });
-            document.querySelectorAll('#review-content .miss-chip[data-char]').forEach(chip => {
+            document.querySelectorAll('#review-content .abc-miss-chip[data-char]').forEach(chip => {
                 const ch = chip.dataset.char;
                 chip.innerText = `${ch} (${AlphabetReading.get(ch)})`;
             });
@@ -527,23 +423,62 @@
             }
         }
 
-        function switchMapLayout(layout, shouldSave = true) {
-            currentLayout = layout;
-            const container = document.getElementById('collectionContainer');
-            
-            document.getElementById('layoutHideBtn').classList.toggle('active', layout === 'hide');
-            document.getElementById('layoutAbcBtn').classList.toggle('active', layout === 'abc');
-            document.getElementById('layoutKbdBtn').classList.toggle('active', layout === 'keyboard');
-            
-            if (layout === 'hide') {
-                container.classList.add('map-hidden');
+        function updateCollectionCount() {
+            const count = new Set([...cleared, ...sessionCleared]).size;
+            const c1 = document.getElementById('collectionCount');
+            const c2 = document.getElementById('collectionReopenCount');
+            if (c1) c1.textContent = `${count}/26`;
+            if (c2) c2.textContent = `${count}/26`;
+        }
+
+        function saveMapState() {
+            SettingsManager.setMapLayout('abc_read', isMapVisible ? currentLayout : `hide:${currentLayout}`);
+        }
+
+        function applySavedMapLayout(raw) {
+            const val = String(raw || 'abc');
+            if (val === 'hide:keyboard') {
+                currentLayout = 'keyboard';
+                isMapVisible = false;
+            } else if (val === 'hide' || val === 'hide:abc') {
+                currentLayout = 'abc';
+                isMapVisible = false;
+            } else if (val === 'keyboard') {
+                currentLayout = 'keyboard';
+                isMapVisible = true;
             } else {
-                container.classList.remove('map-hidden');
-                renderCollectionMap();
+                currentLayout = 'abc';
+                isMapVisible = true;
             }
-            if (shouldSave) {
-                SettingsManager.setMapLayout('abc_read', layout);
-            }
+            syncMapControlsUI();
+        }
+
+        function syncMapControlsUI() {
+            const container = document.getElementById('collectionContainer');
+            const abcBtn = document.getElementById('layoutAbcBtn');
+            const kbdBtn = document.getElementById('layoutKbdBtn');
+            const closeBtn = document.getElementById('layoutCloseBtn');
+            const openBtn = document.getElementById('layoutOpenBtn');
+            if (abcBtn) abcBtn.classList.toggle('active', currentLayout === 'abc');
+            if (kbdBtn) kbdBtn.classList.toggle('active', currentLayout === 'keyboard');
+            if (closeBtn) closeBtn.setAttribute('aria-expanded', String(isMapVisible));
+            if (openBtn) openBtn.setAttribute('aria-expanded', String(isMapVisible));
+            if (container) container.classList.toggle('map-hidden', !isMapVisible);
+            updateCollectionCount();
+            if (isMapVisible) renderCollectionMap();
+        }
+
+        function switchMapLayout(layout, shouldSave = true) {
+            currentLayout = layout === 'keyboard' ? 'keyboard' : 'abc';
+            isMapVisible = true;
+            syncMapControlsUI();
+            if (shouldSave) saveMapState();
+        }
+
+        function setMapVisible(visible, shouldSave = true) {
+            isMapVisible = Boolean(visible);
+            syncMapControlsUI();
+            if (shouldSave) saveMapState();
         }
 
         function createSlot(c) {
@@ -556,7 +491,8 @@
         }
 
         function renderCollectionMap() {
-            if (currentLayout === 'hide') return;
+            updateCollectionCount();
+            if (!isMapVisible) return;
             const grid = document.getElementById('collectionGrid');
             if (!grid) return;
             grid.innerHTML = "";
@@ -582,6 +518,7 @@
                 const m = ProgressManager.getStepAlphabetMastery('abc_read');
                 cleared = new Set(m.cleared);
             }
+            updateCollectionCount();
         }
 
         function setQuestionOrder(order) {
@@ -604,23 +541,12 @@
                 const rem = (window.ProgressManager && typeof ProgressManager.getStepAlphabetMastery === 'function')
                     ? ProgressManager.getStepAlphabetMastery('abc_read').remainingCount
                     : 26;
-                orderLabel = rem === 0 ? '26もじクリアずみ' : `にがて優先（のこり${rem}もじ）`;
+                orderLabel = rem === 0 ? '26もじクリアずみ' : `にがて・まだ（のこり${rem}もじ）`;
             }
             el.textContent = `${voiceLabel} ・ ${qLabel} ・ ${orderLabel}`;
         }
 
-        // DOM読み込み完了時の初期化
-        window.addEventListener('DOMContentLoaded', () => {
-            AppShell.bindSettingsDisclosure('#settings-toggle-btn', '#settings-panel');
-            const savedVoiceMode = SettingsManager.get('voiceMode') === 'en' ? 'native' : 'kana';
-            setVoiceMode(savedVoiceMode, false);
-            
-            gState.maxQuestions = SettingsManager.get('maxQuestions_read') || 5;
-            updateQCountUI();
-            syncClearedFromProgress();
-            setQuestionOrder(SettingsManager.get('alphabetOrder') || 'weak_first');
-            switchMapLayout(SettingsManager.getMapLayout('abc_read', 'abc'), false);
-        });
+        // DOM読み込み完了時の初期化は末尾の1か所に統合
 
         // こえのしゅるいを選択
         function setVoiceMode(mode, shouldSpeak = true) {
@@ -639,7 +565,7 @@
         // もんだいの数を選択
         function setQuestionCount(count) {
             gState.maxQuestions = count;
-            SettingsManager.set('maxQuestions_read', count);
+            SettingsManager.set('maxQuestions_abc_read', count);
             updateQCountUI();
             updateSettingsSummary();
             SpeechManager.unlock();
@@ -826,34 +752,51 @@
             showScreen('scr-result');
             
             const total = gState.maxQuestions;
+            const retryCount = total - gState.firstTryCorrectCount;
             const accuracy = Math.round((gState.firstTryCorrectCount / total) * 100);
+            const isPerfect = gState.retryLetters.size === 0;
+
+            const titleEl = document.getElementById('result-title');
+            if (titleEl) {
+                titleEl.textContent = isPerfect ? 'ぜんぶ いっぱつ！' : 'よく がんばったね！';
+            }
             
             // パーセント数値の適用
             document.getElementById('chart-per').innerText = `${accuracy}%`;
             
             // CSSコニックグラデーションによるドーナツグラフ描画
             const chart = document.getElementById('chart-graph');
-            chart.style.background = `conic-gradient(var(--success) 0% ${accuracy}%, #ffeaa7 ${accuracy}% 100%)`;
+            chart.style.background = `conic-gradient(var(--success) 0% ${accuracy}%, var(--retry-chart) ${accuracy}% 100%)`;
+
+            const legendEl = document.getElementById('chart-legend');
+            if (legendEl) {
+                legendEl.innerHTML = `
+                    <div class="abc-legend-item">
+                        <span class="abc-legend-swatch abc-legend-swatch--ok"></span>
+                        <span>いっぱつ: ${gState.firstTryCorrectCount}もん</span>
+                    </div>
+                    <div class="abc-legend-item">
+                        <span class="abc-legend-swatch abc-legend-swatch--retry"></span>
+                        <span>あきらめずに: ${retryCount}もん</span>
+                    </div>
+                `;
+            }
             
             // 苦手文字（選び直しが発生した文字）のチップ表示
             const reviewContent = document.getElementById('review-content');
-            if (gState.retryLetters.size === 0) {
-                reviewContent.innerHTML = `<div class="perfect-msg">👑 ぜんぶ いっぱつ！</div>`;
-                // パーフェクトファンファーレ効果音
+            if (isPerfect) {
+                reviewContent.innerHTML = '';
                 AudioManager.play('perfect');
             } else {
-                let html = `<div class="review-title">つぎに れんしゅう</div>`;
-                html += `<div class="miss-letters">`;
+                let html = `<div class="abc-review-box"><div class="abc-review-title">つぎに れんしゅう</div><div class="abc-miss-list">`;
                 gState.retryLetters.forEach(letter => {
-                    html += `<div class="miss-chip" data-char="${letter}">${letter} (${AlphabetReading.get(letter)})</div>`;
+                    html += `<span class="abc-miss-chip" data-char="${letter}">${letter} (${AlphabetReading.get(letter)})</span>`;
                 });
-                html += `</div>`;
+                html += `</div></div>`;
                 reviewContent.innerHTML = html;
-                
                 AudioManager.play('clear');
             }
             const isAllChars = total >= 26 || cleared.size >= 26;
-            const isPerfect = gState.retryLetters.size === 0;
             const recRes = ProgressManager.recordSession('abc_read', {
                 totalQuestions: total,
                 firstTryCorrect: gState.firstTryCorrectCount,
@@ -879,6 +822,16 @@
                 isPlaying: () => document.getElementById('scr-game').classList.contains('screen-active'),
                 hasProgress: () => sessionCleared.size > 0
             });
+            AppShell.bindSettingsDisclosure('#settings-toggle-btn', '#settings-panel');
+            AppShell.mountSoundNotice('#scr-game .char-container', 'いま おとが OFF です。おとを きくときは ON にしてね！');
+            const savedVoiceMode = SettingsManager.get('voiceMode') === 'en' ? 'native' : 'kana';
+            setVoiceMode(savedVoiceMode, false);
+            const savedCount = Number(SettingsManager.get('maxQuestions_abc_read') || SettingsManager.get('maxQuestions_read')) || 5;
+            gState.maxQuestions = [5, 10, 26].includes(savedCount) ? savedCount : 5;
+            updateQCountUI();
+            syncClearedFromProgress();
+            setQuestionOrder(SettingsManager.get('alphabetOrder') || 'weak_first');
+            applySavedMapLayout(SettingsManager.getMapLayout('abc_read', 'abc'));
             syncAlphabetScriptUI();
             window.addEventListener('settingsChanged', syncAlphabetScriptUI);
             window.addEventListener('storage', syncAlphabetScriptUI);

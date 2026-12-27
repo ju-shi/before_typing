@@ -139,6 +139,7 @@ const SettingsManager = {
         speed: 'normal', // 'slow' / 'normal' / 'fast'
         alphabetOrder: 'weak_first', // 'weak_first' (にがて・まだのもじ) / 'random'
         alphabetReadingScript: 'katakana', // 'katakana' (基本) / 'hiragana' (カタカナ未習得の子向け)
+        romajiStyle: 'kunrei', // 'kunrei' (くんれいしき) / 'hepburn' (ヘボンしき)
         mapLayouts: {}   // アプリ別 26マスコレクションマップ表示状態
     },
 
@@ -238,6 +239,76 @@ const AlphabetReading = {
 };
 
 // ----------------------------------------------------
+// 1.25 RomajiStyle (くんれいしき／ヘボンしきの一元管理)
+// ----------------------------------------------------
+const RomajiStyle = {
+    kunreiMap: {
+        'あ': 'A', 'い': 'I', 'う': 'U', 'え': 'E', 'お': 'O',
+        'か': 'KA', 'き': 'KI', 'く': 'KU', 'け': 'KE', 'こ': 'KO',
+        'さ': 'SA', 'し': 'SI', 'す': 'SU', 'せ': 'SE', 'そ': 'SO',
+        'た': 'TA', 'ち': 'TI', 'つ': 'TU', 'て': 'TE', 'と': 'TO',
+        'な': 'NA', 'に': 'NI', 'ぬ': 'NU', 'ね': 'NE', 'の': 'NO',
+        'は': 'HA', 'ひ': 'HI', 'ふ': 'HU', 'へ': 'HE', 'ほ': 'HO',
+        'ま': 'MA', 'み': 'MI', 'む': 'MU', 'め': 'ME', 'も': 'MO',
+        'や': 'YA', 'ゆ': 'YU', 'よ': 'YO',
+        'ら': 'RA', 'り': 'RI', 'る': 'RU', 'れ': 'RE', 'ろ': 'RO',
+        'わ': 'WA', 'を': 'WO', 'ん': 'NN',
+        // 濁音（20音）・半濁音（5音）
+        'が': 'GA', 'ぎ': 'GI', 'ぐ': 'GU', 'げ': 'GE', 'ご': 'GO',
+        'ざ': 'ZA', 'じ': 'ZI', 'ず': 'ZU', 'ぜ': 'ZE', 'ぞ': 'ZO',
+        'だ': 'DA', 'ぢ': 'DI', 'づ': 'DU', 'で': 'DE', 'ど': 'DO',
+        'ば': 'BA', 'び': 'BI', 'ぶ': 'BU', 'べ': 'BE', 'ぼ': 'BO',
+        'ぱ': 'PA', 'ぴ': 'PI', 'ぷ': 'PU', 'ぺ': 'PE', 'ぽ': 'PO',
+        // 拗音（33音：訓令式）
+        'きゃ': 'KYA', 'きゅ': 'KYU', 'きょ': 'KYO',
+        'しゃ': 'SYA', 'しゅ': 'SYU', 'しょ': 'SYO',
+        'ちゃ': 'TYA', 'ちゅ': 'TYU', 'ちょ': 'TYO',
+        'にゃ': 'NYA', 'にゅ': 'NYU', 'にょ': 'NYO',
+        'ひゃ': 'HYA', 'ひゅ': 'HYU', 'ひょ': 'HYO',
+        'みゃ': 'MYA', 'みゅ': 'MYU', 'みょ': 'MYO',
+        'りゃ': 'RYA', 'りゅ': 'RYU', 'りょ': 'RYO',
+        'ぎゃ': 'GYA', 'ぎゅ': 'GYU', 'ぎょ': 'GYO',
+        'じゃ': 'ZYA', 'じゅ': 'ZYU', 'じょ': 'ZYO',
+        'びゃ': 'BYA', 'びゅ': 'BYU', 'びょ': 'BYO',
+        'ぴゃ': 'PYA', 'ぴゅ': 'PYU', 'ぴょ': 'PYO'
+    },
+    hepburnDiff: {
+        'し': 'SHI',
+        'ち': 'CHI',
+        'つ': 'TSU',
+        'ふ': 'FU',
+        'じ': 'JI',
+        'しゃ': 'SHA', 'しゅ': 'SHU', 'しょ': 'SHO',
+        'ちゃ': 'CHA', 'ちゅ': 'CHU', 'ちょ': 'CHO',
+        'じゃ': 'JA', 'じゅ': 'JU', 'じょ': 'JO'
+    },
+
+    getStyle() {
+        return SettingsManager.get('romajiStyle') === 'hepburn' ? 'hepburn' : 'kunrei';
+    },
+
+    setStyle(style) {
+        const next = style === 'hepburn' ? 'hepburn' : 'kunrei';
+        SettingsManager.set('romajiStyle', next);
+        return next;
+    },
+
+    getLabel(style = null) {
+        const mode = style === 'hepburn' || style === 'kunrei' ? style : this.getStyle();
+        return mode === 'hepburn' ? 'ヘボンしき' : 'くんれいしき';
+    },
+
+    getKanaRomaji(kana, style = null) {
+        if (!kana) return '';
+        const mode = style === 'hepburn' || style === 'kunrei' ? style : this.getStyle();
+        if (mode === 'hepburn' && this.hepburnDiff[kana]) {
+            return this.hepburnDiff[kana];
+        }
+        return this.kunreiMap[kana] || '';
+    }
+};
+
+// ----------------------------------------------------
 // 1.3 GlobalSettings (全ゲーム共通の総合設定モーダル)
 // ----------------------------------------------------
 const GlobalSettings = {
@@ -287,6 +358,15 @@ const GlobalSettings = {
                     </div>
                 </div>
 
+                <div class="settings-row">
+                    <span class="settings-label">ローマじの かきかた</span>
+                    <div class="toggle-group">
+                        <button type="button" id="gs-romaji-kunrei" class="toggle-item" onclick="GlobalSettings.setRomajiStyle('kunrei')">くんれいしき<br><span class="gs-sub">（きほん）</span></button>
+                        <button type="button" id="gs-romaji-hepburn" class="toggle-item" onclick="GlobalSettings.setRomajiStyle('hepburn')">ヘボンしき</button>
+                    </div>
+                    <div class="global-settings-preview" id="gs-romaji-preview"></div>
+                </div>
+
                 <div class="global-settings-footer">
                     <button type="button" class="btn-pop" id="gs-close-btn" style="min-width: 140px; min-height: 48px;">とじる</button>
                 </div>
@@ -333,6 +413,11 @@ const GlobalSettings = {
         this.syncModalUI();
     },
 
+    setRomajiStyle(style) {
+        RomajiStyle.setStyle(style);
+        this.syncModalUI();
+    },
+
     syncModalUI() {
         const overlay = document.getElementById(this.MODAL_ID);
         if (!overlay) return;
@@ -340,6 +425,7 @@ const GlobalSettings = {
         const script = AlphabetReading.getScript();
         const soundOn = SoundController.isEnabled();
         const voiceMode = SettingsManager.get('voiceMode') === 'en' ? 'en' : 'ja';
+        const romajiStyle = RomajiStyle.getStyle();
 
         const kBtn = document.getElementById('gs-script-katakana');
         const hBtn = document.getElementById('gs-script-hiragana');
@@ -356,9 +442,19 @@ const GlobalSettings = {
         if (vJa) vJa.classList.toggle('active', voiceMode === 'ja');
         if (vEn) vEn.classList.toggle('active', voiceMode === 'en');
 
+        const rKunrei = document.getElementById('gs-romaji-kunrei');
+        const rHepburn = document.getElementById('gs-romaji-hepburn');
+        if (rKunrei) rKunrei.classList.toggle('active', romajiStyle === 'kunrei');
+        if (rHepburn) rHepburn.classList.toggle('active', romajiStyle === 'hepburn');
+
         const preview = document.getElementById('gs-reading-preview');
         if (preview) {
             preview.textContent = `れい：A ➜ ${AlphabetReading.get('A', script)} ／ B ➜ ${AlphabetReading.get('B', script)}`;
+        }
+
+        const romajiPreview = document.getElementById('gs-romaji-preview');
+        if (romajiPreview) {
+            romajiPreview.textContent = `れい：し ➜ ${RomajiStyle.getKanaRomaji('し', romajiStyle)} ／ つ ➜ ${RomajiStyle.getKanaRomaji('つ', romajiStyle)} ／ ふ ➜ ${RomajiStyle.getKanaRomaji('ふ', romajiStyle)}`;
         }
     },
 
@@ -589,11 +685,11 @@ const CelebrationManager = {
         if (MotionUtils.prefersReducedMotion()) return;
 
         const isBig = Boolean(
-            (resultInfo && (resultInfo.isFirstClear || resultInfo.isAllJustCleared)) ||
+            (resultInfo && (resultInfo.isFirstClear || resultInfo.isAllJustCleared || resultInfo.justUnlockedUra || resultInfo.justUnlockedUraMaster)) ||
             options.isPerfect
         );
         const colors = ['#0EA5E9', '#22C55E', '#FACC15', '#F97316', '#FB7185'];
-        const count = (resultInfo && resultInfo.isAllJustCleared) ? 44 : (isBig ? 32 : 18);
+        const count = (resultInfo && (resultInfo.isAllJustCleared || resultInfo.justUnlockedUra || resultInfo.justUnlockedUraMaster)) ? 44 : (isBig ? 32 : 18);
 
         for (let i = 0; i < count; i++) {
             const c = document.createElement('div');
@@ -711,10 +807,60 @@ const AudioManager = {
 };
 
 // ----------------------------------------------------
-// 3. SpeechManager (Web Speech API による読み上げ)
+// 3. SpeechManager (MP3優先 + Web Speech API フォールバック)
 // ----------------------------------------------------
 const SpeechManager = {
     voices: [],
+    audioCache: {},
+    missingAudioPaths: new Set(),
+    currentAudio: null,
+    playToken: 0,
+
+    // 日本語アルファベット読み（ひらがな・カタカナ）・開始合図 -> audio/ja/alphabet/{key}.mp3
+    jaAlphabetFileMap: {
+        // ひらがな（表記揺れ含む）
+        'えー': 'a', 'びー': 'b', 'しー': 'c', 'でー': 'd', 'でぃー': 'd',
+        'いー': 'e', 'えふ': 'f', 'じー': 'g', 'えいち': 'h', 'あい': 'i',
+        'じぇー': 'j', 'けー': 'k', 'える': 'l', 'えむ': 'm', 'えぬ': 'n',
+        'おー': 'o', 'ぴー': 'p', 'きゅー': 'q', 'あーる': 'r', 'えす': 's',
+        'てぃー': 't', 'ゆー': 'u', 'ぶい': 'v', 'ぶぃー': 'v', 'だぶりゅー': 'w',
+        'えっくす': 'x', 'わい': 'y', 'ぜっと': 'z',
+        // カタカナ（表記揺れ含む）
+        'エー': 'a', 'ビー': 'b', 'シー': 'c', 'デー': 'd', 'ディー': 'd',
+        'イー': 'e', 'エフ': 'f', 'ジー': 'g', 'エイチ': 'h', 'アイ': 'i',
+        'ジェー': 'j', 'ケー': 'k', 'エル': 'l', 'エム': 'm', 'エヌ': 'n',
+        'オー': 'o', 'ピー': 'p', 'キュー': 'q', 'アール': 'r', 'エス': 's',
+        'ティー': 't', 'ユー': 'u', 'ブイ': 'v', 'ブィー': 'v', 'ダブリュー': 'w',
+        'エックス': 'x', 'ワイ': 'y', 'ゼット': 'z',
+        // 開始合図
+        'スタート': 'start'
+    },
+
+    // もじあつめパズル全22語 -> audio/ja/words/{key}.mp3
+    jaWordFileMap: {
+        'ねこ': 'neko',
+        'いぬ': 'inu',
+        'とら': 'tora',
+        'うま': 'uma',
+        'かめ': 'kame',
+        'さる': 'saru',
+        'りんご': 'ringo',
+        'すいか': 'suika',
+        'めろん': 'meron',
+        'ぱん': 'pan',
+        'すし': 'sushi',
+        'くり': 'kuri',
+        'くるま': 'kuruma',
+        'ふね': 'fune',
+        'ばす': 'basu',
+        'たいや': 'taiya',
+        'ろけっと': 'roketto',
+        'ほん': 'hon',
+        'いす': 'isu',
+        'はな': 'hana',
+        'そら': 'sora',
+        'えんぴつ': 'enpitsu'
+    },
 
     initVoices() {
         if (!('speechSynthesis' in window)) return;
@@ -786,29 +932,49 @@ const SpeechManager = {
         'Z': 'zee'
     },
 
-    unlock() {
-        this.initVoices();
-        AudioManager.init();
-        if ('speechSynthesis' in window) {
-            window.speechSynthesis.cancel();
-            const u = new SpeechSynthesisUtterance('');
-            u.volume = 0;
-            window.speechSynthesis.speak(u);
+    resolveAudioPath(text, langMode) {
+        if (!text) return null;
+        const trimmed = String(text).trim();
+        if (!trimmed) return null;
+
+        if (langMode === 'en') {
+            const upper = trimmed.toUpperCase();
+            if (upper.length === 1 && upper >= 'A' && upper <= 'Z') {
+                return `audio/en/alphabet/${upper.toLowerCase()}.mp3`;
+            }
+            if (upper === 'READY') {
+                return 'audio/en/alphabet/ready.mp3';
+            }
+        } else if (langMode === 'ja') {
+            if (Object.prototype.hasOwnProperty.call(this.jaAlphabetFileMap, trimmed)) {
+                return `audio/ja/alphabet/${this.jaAlphabetFileMap[trimmed]}.mp3`;
+            }
+            if (Object.prototype.hasOwnProperty.call(this.jaWordFileMap, trimmed)) {
+                return `audio/ja/words/${this.jaWordFileMap[trimmed]}.mp3`;
+            }
+        }
+
+        return null;
+    },
+
+    stopAudio() {
+        if (this.currentAudio) {
+            try {
+                this.currentAudio.pause();
+                this.currentAudio.currentTime = 0;
+            } catch (e) {
+                // ignore
+            }
+            this.currentAudio = null;
         }
     },
 
-    speak(text, customLang = null) {
-        if (!SettingsManager.get('soundEnabled')) return;
+    speakWithWebSpeech(text, langMode) {
         if (!('speechSynthesis' in window)) return;
 
-        window.speechSynthesis.cancel();
-
-        const settings = SettingsManager.load();
-        const langMode = customLang || settings.voiceMode;
         let speakText = text;
-
         if (langMode === 'en') {
-            const charKey = text ? text.trim().toUpperCase() : '';
+            const charKey = text ? String(text).trim().toUpperCase() : '';
             if (charKey && this.englishLetterMap[charKey]) {
                 speakText = this.englishLetterMap[charKey];
             } else if (charKey && charKey.length === 1 && charKey >= 'A' && charKey <= 'Z') {
@@ -833,7 +999,91 @@ const SpeechManager = {
         window.speechSynthesis.speak(uttr);
     },
 
+    playAudioFile(path, token, onFallback) {
+        let audio = this.audioCache[path];
+        if (!audio) {
+            audio = new Audio(path);
+            audio.preload = 'auto';
+            this.audioCache[path] = audio;
+        }
+
+        let fellBack = false;
+        const triggerFallback = (markMissing) => {
+            if (fellBack || token !== this.playToken) return;
+            fellBack = true;
+            if (markMissing) {
+                this.missingAudioPaths.add(path);
+                delete this.audioCache[path];
+            }
+            if (this.currentAudio === audio) {
+                this.currentAudio = null;
+            }
+            onFallback();
+        };
+
+        audio.onerror = () => triggerFallback(true);
+        audio.onended = () => {
+            if (this.currentAudio === audio) {
+                this.currentAudio = null;
+            }
+        };
+
+        try {
+            audio.currentTime = 0;
+        } catch (e) {
+            // ignore
+        }
+
+        this.currentAudio = audio;
+        const playPromise = audio.play();
+        if (playPromise && typeof playPromise.catch === 'function') {
+            playPromise.catch(err => {
+                if (err && err.name === 'AbortError') {
+                    return;
+                }
+                if (err && err.name === 'NotAllowedError') {
+                    triggerFallback(false);
+                    return;
+                }
+                triggerFallback(true);
+            });
+        }
+    },
+
+    unlock() {
+        this.initVoices();
+        AudioManager.init();
+        if ('speechSynthesis' in window) {
+            window.speechSynthesis.cancel();
+            const u = new SpeechSynthesisUtterance('');
+            u.volume = 0;
+            window.speechSynthesis.speak(u);
+        }
+    },
+
+    speak(text, customLang = null) {
+        if (!SettingsManager.get('soundEnabled')) return;
+
+        this.cancel();
+        const token = this.playToken;
+
+        const settings = SettingsManager.load();
+        const langMode = customLang || settings.voiceMode;
+
+        const audioPath = this.resolveAudioPath(text, langMode);
+        if (audioPath && !this.missingAudioPaths.has(audioPath) && typeof Audio !== 'undefined') {
+            this.playAudioFile(audioPath, token, () => {
+                this.speakWithWebSpeech(text, langMode);
+            });
+            return;
+        }
+
+        this.speakWithWebSpeech(text, langMode);
+    },
+
     cancel() {
+        this.playToken++;
+        this.stopAudio();
         if ('speechSynthesis' in window) {
             window.speechSynthesis.cancel();
         }
@@ -932,7 +1182,7 @@ const AppShell = {
                 <span>ホームへ</span>
             </button>
             <div class="app-shell-center">
-                <span class="app-shell-step-badge">ステップ ${item.step}</span>
+                <span class="app-shell-step-badge" aria-label="ステップ ${item.step}">${item.step}</span>
                 <span class="app-shell-title">${item.title}</span>
             </div>
             <div class="app-shell-actions">
@@ -1064,9 +1314,22 @@ const AppShell = {
         const existing = container.querySelector('.result-nav-bar');
         if (existing) existing.remove();
 
-        const next = ProgressManager.getNextOf(appId);
         const nav = document.createElement('div');
         nav.className = 'result-nav-bar';
+
+        if (appId === 'roman0_ura' || appId === 'roman2_ura') {
+            const omoteFile = appId === 'roman2_ura' ? 'roman2.html' : 'roman0.html';
+            nav.innerHTML = `
+                <a href="index.html" class="result-nav-btn result-nav-btn--primary">
+                    <span>ホームへ もどる</span>
+                </a>
+                <a href="${omoteFile}" class="result-nav-btn result-nav-btn--secondary">おもて（50おん）へ</a>
+            `;
+            container.appendChild(nav);
+            return;
+        }
+
+        const next = ProgressManager.getNextOf(appId);
 
         if (next) {
             const isNextUnlocked = typeof ProgressManager.isStepUnlocked === 'function'

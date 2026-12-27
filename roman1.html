@@ -2,14 +2,14 @@
 <html lang="ja">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>ローマじ AIUEO｜キーボードへのみち 7F</title>
-    <link rel="stylesheet" href="css/common.css?v=3.6">
-    <link rel="stylesheet" href="css/tower-theme.css?v=3.8">
-    <link rel="stylesheet" href="css/progress.css?v=3.6">
-    <script src="js/common.js?v=3.6"></script>
-    <script src="js/progress_analytics.js?v=3.6"></script>
-    <script src="js/progress_ui.js?v=3.7"></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>ローマじ AIUEO｜キーボードへのみち 7</title>
+    <link rel="stylesheet" href="css/common.css?v=4.7">
+    <link rel="stylesheet" href="css/tower-theme.css?v=4.7">
+    <link rel="stylesheet" href="css/progress.css?v=4.7">
+    <script src="js/common.js?v=4.7"></script>
+    <script src="js/progress_analytics.js?v=4.7"></script>
+    <script src="js/progress_ui.js?v=4.7"></script>
     <style>
         body {
             display: flex;
@@ -86,11 +86,12 @@
         }
 
         .hit-effect {
-            position: absolute; font-size: 22px; font-weight: bold;
+            position: absolute; font-size: 20px; font-weight: 800;
+            transform: translateX(-50%); white-space: nowrap;
             pointer-events: none; animation: floatUp 0.6s forwards; z-index: 10;
-            text-shadow: 2px 2px 0 white;
+            text-shadow: 2px 2px 0 white, -2px -2px 0 white, 2px -2px 0 white, -2px 2px 0 white;
         }
-        @keyframes floatUp { from { opacity: 1; transform: translateY(0) scale(1); } to { opacity: 0; transform: translateY(-50px) scale(0.8); } }
+        @keyframes floatUp { from { opacity: 1; transform: translate(-50%, 0) scale(1); } to { opacity: 0; transform: translate(-50%, -44px) scale(0.9); } }
 
         /* 結果画面・分析パーツ */
         .result-card {
@@ -158,12 +159,12 @@
             transition: width 0.8s ease-out;
         }
 
-        /* 落ちる母音ターゲットの色 */
-        .target-a { background-color: var(--f-pinky-l); }
-        .target-i { background-color: var(--f-middle-r); }
-        .target-u { background-color: var(--f-index-r); }
-        .target-e { background-color: var(--f-middle-l); }
-        .target-o { background-color: var(--f-ring-r); }
+        /* 落ちる母音ターゲットの色（統一 WCAG AA カラー） */
+        .target-a { background-color: var(--vowel-a-bg) !important; color: #FFFFFF !important; border-color: rgba(0,0,0,0.22) !important; }
+        .target-i { background-color: var(--vowel-i-bg) !important; color: #FFFFFF !important; border-color: rgba(0,0,0,0.22) !important; }
+        .target-u { background-color: var(--vowel-u-bg) !important; color: #FFFFFF !important; border-color: rgba(0,0,0,0.22) !important; }
+        .target-e { background-color: var(--vowel-e-bg) !important; color: #FFFFFF !important; border-color: rgba(0,0,0,0.22) !important; }
+        .target-o { background-color: var(--vowel-o-bg) !important; color: #FFFFFF !important; border-color: rgba(0,0,0,0.22) !important; }
 
         .key-row { display: flex; justify-content: center; gap: clamp(2px, 0.8vw, 4px); margin-bottom: 4px; width: 100%; }
         .key {
@@ -215,7 +216,7 @@
         <div class="tower-game-card">
             <div class="tower-card-banner tower-card-banner--step-7">
                 <div class="tower-banner-inner">
-                    <span class="tower-banner-pill"><span>7だんめ・てっぺんエリア</span></span>
+                    <span class="tower-banner-pill"><span>7</span></span>
                     <h1 class="tower-banner-title">ローマじ AIUEO</h1>
                 </div>
             </div>
@@ -249,6 +250,14 @@
                 </div>
                 <div class="settings-collapsible hidden" id="settings-panel">
                     <div class="settings-card" style="text-align: left; max-width: none;">
+                        <div class="settings-row">
+                            <span class="settings-label">ローマじの かきかた</span>
+                            <div class="toggle-group">
+                                <button type="button" id="r1-style-kunrei" class="toggle-item active" onclick="setRomajiStyle('kunrei')">くんれいしき</button>
+                                <button type="button" id="r1-style-hepburn" class="toggle-item" onclick="setRomajiStyle('hepburn')">ヘボンしき</button>
+                            </div>
+                        </div>
+
                         <div class="settings-row">
                             <span class="settings-label">あそびかた</span>
                             <div class="toggle-group">
@@ -303,8 +312,8 @@
                     <img src="images/tower_mascot.png" alt="ひよこ けんちくし マスコット" onerror="this.style.display='none';">
                 </div>
                 <div style="text-align:left; flex:1; min-width:0;">
-                    <span class="tower-result-badge"><span>7だんめ クリア！</span></span>
-                    <h2 id="result-title" style="font-size:20px; font-weight:800; color:var(--text-main); margin:0;">けっか</h2>
+                    <span class="tower-result-badge"><span>7 クリア！</span></span>
+                    <h2 id="result-title" style="font-size:20px; font-weight:800; color:var(--text-main); margin:0;">よく がんばったね！</h2>
                 </div>
             </div>
             <div id="stats-area"></div>
@@ -354,7 +363,7 @@ let state = {
     timer: 60, interval: null, spawnTimer: null, 
     vowelMisses: {a:0, i:0, u:0, e:0, o:0}, 
     vowelTotal: {a:0, i:0, u:0, e:0, o:0},
-    activeBlocks: [], startTime: 0, isGameActive: false,
+    activeBlocks: [], startTime: 0, elapsedActiveSec: 0, isGameActive: false,
     isPaused: false
 };
 
@@ -381,14 +390,29 @@ kbLayout.forEach(row => {
     kbArea.appendChild(rowDiv);
 });
 
+function setRomajiStyle(style) {
+    RomajiStyle.setStyle(style);
+    syncRomajiStyleUI();
+}
+
+function syncRomajiStyleUI() {
+    const style = RomajiStyle.getStyle();
+    const kBtn = document.getElementById('r1-style-kunrei');
+    const hBtn = document.getElementById('r1-style-hepburn');
+    if (kBtn) kBtn.classList.toggle('active', style === 'kunrei');
+    if (hBtn) hBtn.classList.toggle('active', style === 'hepburn');
+    updateSettingsSummary();
+}
+
 function updateSettingsSummary() {
     const el = document.getElementById('settings-summary');
     if (!el) return;
+    const styleLabel = RomajiStyle.getLabel();
     const speedLabel = config.speed === 'slow' ? 'ゆっくり' : config.speed === 'fast' ? 'はやい' : 'ふつう';
     if (config.playMode === 'nomiss') {
-        el.textContent = `ノーミス ・ ${speedLabel}`;
+        el.textContent = `${styleLabel} ・ ノーミス ・ ${speedLabel}`;
     } else {
-        el.textContent = `じかんせい ・ ${speedLabel} ・ ${config.time}びょう`;
+        el.textContent = `${styleLabel} ・ じかんせい ・ ${speedLabel} ・ ${config.time}びょう`;
     }
 }
 
@@ -411,6 +435,7 @@ function setSpeed(val) {
 
 function setTime(val) {
     config.time = val;
+    SettingsManager.set('roman1_time', val);
     document.querySelectorAll('[id^="time-"]').forEach(el => el.classList.remove('active'));
     document.getElementById(`time-${val}`).classList.add('active');
     updateSettingsSummary();
@@ -419,12 +444,14 @@ function setTime(val) {
 function startGame(mode) {
     SpeechManager.unlock();
     ProgressManager.markPlayed('roman1');
+    clearInterval(state.interval);
+    clearTimeout(state.spawnTimer);
     state = {
         mode: mode, score: 0, combo: 0, maxCombo: 0,
         missCount: 0, thruCount: 0, clearCount: 0, 
         timer: config.time, vowelMisses: {a:0, i:0, u:0, e:0, o:0}, 
         vowelTotal: {a:0, i:0, u:0, e:0, o:0},
-        activeBlocks: [], startTime: Date.now(), isGameActive: true,
+        activeBlocks: [], startTime: Date.now(), elapsedActiveSec: 0, isGameActive: true,
         isPaused: false
     };
     
@@ -438,14 +465,21 @@ function startGame(mode) {
 
 function startTimer() {
     if(state.mode === 'time') {
+        document.getElementById('timer-display').innerText = `のこり: ${state.timer}`;
         state.interval = setInterval(() => {
             if(!!document.getElementById('quit-modal-common')) return; // 一時停止
             state.timer--;
+            state.elapsedActiveSec++;
             document.getElementById('timer-display').innerText = `のこり: ${state.timer}`;
             if(state.timer <= 0) endGame();
         }, 1000);
     } else {
-        document.getElementById('timer-display').innerText = `ノーミス！`;
+        document.getElementById('timer-display').innerText = `ノーミス！ 0びょう`;
+        state.interval = setInterval(() => {
+            if(!!document.getElementById('quit-modal-common')) return;
+            state.elapsedActiveSec++;
+            document.getElementById('timer-display').innerText = `ノーミス！ ${state.elapsedActiveSec}びょう`;
+        }, 1000);
     }
 }
 
@@ -474,12 +508,14 @@ function createBlock() {
     const c = consonants[Math.floor(Math.random()*consonants.length)];
     const v = vowels[Math.floor(Math.random()*vowels.length)];
     const comboText = c + v;
+    const kana = romanMap[comboText];
+    const displayRomaji = RomajiStyle.getKanaRomaji(kana);
     const el = document.createElement('div');
     el.className = `block target-${v}`;
     
     el.innerHTML = `
-        <div style="font-size:16px; opacity: 0.95; line-height: 1.2; margin-top: 2px;">${comboText.toUpperCase()}</div>
-        <div style="font-size:26px; font-weight: bold; line-height: 1.2; margin-bottom: 2px;">${romanMap[comboText]}</div>
+        <div style="font-size:15px; opacity: 0.96; line-height: 1.2; margin-top: 2px;">${displayRomaji}</div>
+        <div style="font-size:26px; font-weight: 800; line-height: 1.2; margin-bottom: 2px;">${kana}</div>
     `;
     
     const containerEl = document.getElementById('game-container');
@@ -537,7 +573,7 @@ function handleMiss(v) {
     state.vowelMisses[v]++;
     updateUI();
     AudioManager.play('ng');
-    showEffect("うちまちがい！", 310, "#e67e22"); 
+    showEffect("うちまちがい！", Math.max(40, getMissY() - 28), "#C2410C"); 
 }
 
 function handleThru(v, blockY) {
@@ -546,7 +582,7 @@ function handleThru(v, blockY) {
     state.vowelMisses[v]++;
     updateUI();
     AudioManager.play('ng');
-    showEffect("うちのがした！", 310, "#B45309"); 
+    showEffect("うちのがした！", Math.max(40, getMissY() - 28), "#92400E"); 
 }
 
 function removeBlock(index) {
@@ -590,13 +626,14 @@ function handleKeyInput(rawKey) {
     }
 
     if(vowels.includes(key)) {
+        if (state.activeBlocks.length === 0) return;
         const missY = getMissY();
         const hitIdx = state.activeBlocks.findIndex(b => b.v === key && b.y > -90 && b.y < missY);
         
         if(hitIdx !== -1) {
             const b = state.activeBlocks[hitIdx];
             let points = 100;
-            let msg = "GOOD!";
+            let msg = "いいかんじ！";
             let textColor = "#0277BD"; 
 
             state.combo++;
@@ -605,7 +642,7 @@ function handleKeyInput(rawKey) {
             state.clearCount++;
             AudioManager.play('ok');
             MicroReward.pop(document.getElementById('score-display'), { stars: 1 });
-            showEffect(msg, b.y, textColor);
+            showEffect(msg, Math.max(24, b.y), textColor);
             removeBlock(hitIdx);
         } else {
             handleMiss(key);
@@ -622,7 +659,7 @@ window.addEventListener('keydown', (e) => {
 function updateUI() {
     document.getElementById('score-display').innerText = state.score.toString().padStart(5, '0');
     const comboEl = document.getElementById('combo-display');
-    comboEl.innerText = state.combo > 1 ? `${state.combo} コンボ!` : "";
+    comboEl.innerText = state.combo > 1 ? `${state.combo} つづいたよ！` : "";
 }
 
 function endGame() {
@@ -642,11 +679,11 @@ function showResult() {
     switchScreen('result-screen');
     const stats = document.getElementById('stats-area');
     const analysis = document.getElementById('analysis-area');
-    const playTime = Math.floor((Date.now() - state.startTime) / 1000);
+    const playTime = Math.max(1, state.elapsedActiveSec || Math.floor((Date.now() - state.startTime) / 1000));
+    const isPerfect = state.missCount === 0 && state.thruCount === 0 && state.clearCount > 0;
 
-    const speedLabel = config.speed === 'slow' ? 'ゆっくり' : config.speed === 'fast' ? 'はやい' : 'ふつう';
-    document.getElementById('result-title').innerText = 
-        state.mode === 'time' ? `${config.time}びょう チャレンジ (${speedLabel})` : "ノーミス モード けっか";
+    document.getElementById('result-title').innerText =
+        isPerfect ? 'ぜんぶ ノーミス！' : 'よく がんばったね！';
 
     stats.innerHTML = `
         <div class="stat-grid">
@@ -663,19 +700,20 @@ function showResult() {
     `;
 
     analysis.innerHTML = `
-        <div class="stat-row" style="color:var(--caution);"><span>まちがえた かず</span><b>${state.missCount}かい</b></div>
+        <div class="stat-row" style="color:var(--caution-ink);"><span>まちがえた かず</span><b>${state.missCount}かい</b></div>
         <div class="stat-row" style="color:var(--text-sub);"><span>つぎに チャレンジ</span><b>${state.thruCount}もん</b></div>
         <h3 style="margin:14px 0 8px 0; font-weight: bold;">つぎに ためす ぼいん</h3>
     `;
     vowels.forEach(v => {
         const miss = state.vowelMisses[v];
-        const total = state.vowelTotal[v] || 1;
-        const missRate = (miss / total) * 100;
+        const total = state.vowelTotal[v] || 0;
+        const pct = total > 0 ? Math.max(0, Math.round(((total - miss) / total) * 100)) : 0;
+        const rightLabel = total > 0 ? `${pct}% せいかい` : 'まだ でていないよ';
         
         analysis.innerHTML += `
             <div style="display:flex; justify-content:space-between; font-size:14px; font-weight: bold; margin-top: 10px;">
-                <span>${v.toUpperCase()} (もういちど: ${miss})</span>
-                <span>${Math.round(100 - missRate)}% せいかい</span>
+                <span>${v.toUpperCase()}${total > 0 ? ` (もういちど: ${miss})` : ''}</span>
+                <span>${rightLabel}</span>
             </div>
             <div class="v-bar-container">
                 <div class="v-bar target-${v}" id="bar-${v}"></div>
@@ -683,11 +721,11 @@ function showResult() {
         `;
         setTimeout(() => {
             const bar = document.getElementById(`bar-${v}`);
-            if(bar) bar.style.width = (100 - missRate) + "%";
+            if(bar) bar.style.width = pct + "%";
         }, 100);
     });
 
-    if (state.missCount === 0 && state.thruCount === 0) {
+    if (isPerfect) {
         AudioManager.play('perfect');
     } else {
         AudioManager.play('clear');
@@ -700,7 +738,6 @@ function showResult() {
         detailsBtn.textContent = 'くわしく みる';
     }
     const isAllVowels = vowels.every(v => (state.vowelTotal[v] || 0) > 0);
-    const isPerfect = state.missCount === 0 && state.thruCount === 0 && state.clearCount > 0;
     const totalAttempts = state.clearCount + state.missCount + state.thruCount;
     const accuracy = totalAttempts > 0 ? Math.round((state.clearCount / totalAttempts) * 100) : 0;
     const vowelStats = {};
@@ -723,7 +760,7 @@ function showResult() {
         missCount: state.missCount,
         thruCount: state.thruCount,
         durationSec: Math.max(1, playTime),
-        settings: { speed: config.speed, mode: state.mode, time: config.time },
+        settings: { speed: config.speed, mode: state.mode, time: config.time, romajiStyle: RomajiStyle.getStyle() },
         itemsTested,
         itemMistakes,
         vowelStats,
@@ -735,7 +772,7 @@ function showResult() {
         ProgressUI.renderGameResultBanner(document.getElementById('progress-feedback-slot'), recRes);
     }
     CelebrationManager.celebrate(progressInfo, { isPerfect });
-    AppShell.mountResultNav('#result-screen', 'roman1');
+    AppShell.mountResultNav('#result-screen .result-card', 'roman1');
 }
 
 function switchScreen(id) {
@@ -754,7 +791,11 @@ window.addEventListener('DOMContentLoaded', () => {
     AppShell.bindDisclosure('#result-details-btn', '#result-details-panel', 'くわしく みる', 'くわしく とじる');
     const globalSpeed = SettingsManager.get('speed') || 'normal';
     setSpeed(globalSpeed);
-    updateSettingsSummary();
+    const savedTime = Number(SettingsManager.get('roman1_time')) || 60;
+    setTime(savedTime === 30 ? 30 : 60);
+    syncRomajiStyleUI();
+    window.addEventListener('settingsChanged', syncRomajiStyleUI);
+    window.addEventListener('storage', syncRomajiStyleUI);
 });
 </script>
 </body>

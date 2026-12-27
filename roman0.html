@@ -2,15 +2,14 @@
 <html lang="ja">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ローマじ つなぎ｜キーボードへのみち 5F</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="css/common.css?v=3.6">
-    <link rel="stylesheet" href="css/tower-theme.css?v=3.8">
-    <link rel="stylesheet" href="css/progress.css?v=3.6">
-    <script src="js/common.js?v=3.6"></script>
-    <script src="js/progress_analytics.js?v=3.6"></script>
-    <script src="js/progress_ui.js?v=3.7"></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>ローマじ つなぎ｜キーボードへのみち 5</title>
+    <link rel="stylesheet" href="css/common.css?v=4.7">
+    <link rel="stylesheet" href="css/tower-theme.css?v=4.7">
+    <link rel="stylesheet" href="css/progress.css?v=4.7">
+    <script src="js/common.js?v=4.7"></script>
+    <script src="js/progress_analytics.js?v=4.7"></script>
+    <script src="js/progress_ui.js?v=4.7"></script>
     <style>
         body {
             display: flex;
@@ -19,22 +18,159 @@
             justify-content: center;
             min-height: 100vh;
             margin: 0;
-            padding: 20px 0;
+            padding: 18px 12px;
         }
-        .slot {
-            width: 80px;
-            height: 100px;
-            border: 4px dashed var(--border-strong);
-            border-radius: 1.15rem;
+
+        .r0-app {
+            width: 100%;
+            max-width: 820px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 2;
+        }
+
+        .r0-start-card {
+            max-width: 620px;
+            margin: 0 auto;
+        }
+
+        .r0-start-card .tower-banner-title {
+            white-space: nowrap;
+            font-size: clamp(1.2rem, 4.6vw, 1.75rem);
+        }
+
+        .r0-start-card .mascot-bubble {
+            min-height: 56px;
+            display: flex;
+            align-items: center;
+        }
+
+        .r0-start-card .tower-preview-box {
+            min-height: 76px;
+        }
+
+        /* プレイ画面カード */
+        .r0-game-card {
+            position: relative;
+            padding: 22px 24px 26px 24px;
+            max-width: 720px;
+            margin: 0 auto;
+        }
+
+        .r0-hud {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 16px;
+            padding-bottom: 12px;
+            border-bottom: 2px solid var(--border-color);
+        }
+
+        .r0-hud-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .r0-hud-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 6px 12px;
+            border-radius: 12px;
+            background: var(--primary-soft);
+            border: 1.5px solid var(--primary-border);
+            color: var(--primary);
+            font-size: 14px;
+            font-weight: 800;
+            white-space: nowrap;
+        }
+
+        .r0-hud-pill--score {
+            background: var(--surface-subtle);
+            border-color: var(--border-color);
+            color: var(--text-main);
+        }
+
+        .r0-hud-pill--combo {
+            background: var(--sun-soft);
+            border-color: #FDBA74;
+            color: #9A3412;
+        }
+
+        .r0-hud-pill--combo.is-hidden {
+            visibility: hidden;
+        }
+
+        .r0-prompt-area {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin: 8px 0 18px 0;
+        }
+
+        .r0-target-kana {
+            font-size: clamp(4rem, 15vw, 5.8rem);
+            font-weight: 800;
+            line-height: 1.05;
+            color: var(--text-main);
+            margin-bottom: 18px;
+            white-space: nowrap;
+        }
+
+        .r0-target-kana.is-multi-kana {
+            font-size: clamp(3.1rem, 12vw, 4.8rem);
+        }
+
+        .r0-slots {
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 3rem;
+            gap: clamp(6px, 2vw, 14px);
+            min-height: 92px;
+        }
+
+        .r0-slots.is-three-slots {
+            gap: clamp(4px, 1.5vw, 10px);
+        }
+
+        .r0-slots.is-three-slots .slot {
+            width: clamp(50px, 16vw, 74px);
+            font-size: clamp(1.7rem, 7vw, 2.6rem);
+        }
+
+        .r0-slots.is-three-slots .r0-plus {
+            font-size: clamp(18px, 4.2vw, 28px);
+        }
+
+        .r0-plus {
+            font-size: clamp(22px, 5vw, 32px);
             font-weight: 800;
-            transition: all 0.2s;
+            color: #94A3B8;
+            line-height: 1;
+        }
+
+        .slot {
+            width: clamp(56px, 18vw, 78px);
+            height: clamp(72px, 21vw, 96px);
+            border: 3.5px dashed var(--border-strong);
+            border-radius: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: clamp(2rem, 8vw, 2.9rem);
+            font-weight: 800;
+            background: var(--surface-subtle);
+            color: var(--text-main);
+            transition: transform 160ms ease, border-color 160ms ease, background-color 160ms ease;
         }
 
         .slot.active {
+            border-style: solid;
             border-color: var(--primary);
             background-color: var(--primary-soft);
             transform: scale(1.05);
@@ -42,13 +178,128 @@
 
         .slot.filled {
             border-style: solid;
-            background-color: white;
-            border-color: #94a3b8;
+            background-color: #FFFFFF;
+            border-color: #94A3B8;
         }
 
-        .slot-consonant.filled { border-color: var(--miss); color: var(--miss); }
-        .slot-vowel.filled { border-color: var(--success); color: var(--success); }
+        .slot-consonant.filled {
+            border-color: var(--caution);
+            color: var(--caution-ink);
+        }
 
+        .slot-middle.filled {
+            border-color: #0284C7;
+            background-color: #F0F9FF;
+            color: #0369A1;
+        }
+
+        .slot-vowel.filled {
+            border-color: var(--success);
+            color: var(--success);
+        }
+
+        /* 表／裏 モード切替タブ（解放後のみ表示） */
+        .r0-mode-switcher {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 8px;
+            width: 100%;
+            padding: 5px;
+            border-radius: 16px;
+            background: var(--surface-subtle);
+            border: 2px solid var(--border-color);
+        }
+
+        .r0-mode-tab {
+            min-height: 48px;
+            padding: 8px 10px;
+            border-radius: 12px;
+            border: 2px solid transparent;
+            background: transparent;
+            color: var(--text-sub);
+            font-family: inherit;
+            font-size: 14px;
+            font-weight: 800;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            white-space: nowrap;
+            transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease, box-shadow 140ms ease;
+        }
+
+        .r0-mode-tab.active[data-variant="omote"] {
+            background: #D97706;
+            border-color: #92400E;
+            color: #FFFFFF;
+            box-shadow: 0 3px 0 #92400E;
+        }
+
+        .r0-mode-tab.active[data-variant="ura"] {
+            background: linear-gradient(135deg, #312E81 0%, #6D28D9 100%);
+            border-color: #F59E0B;
+            color: #FFFFFF;
+            box-shadow: 0 3px 0 #1E1B4B;
+        }
+
+        /* 裏モード時の星空アクセント */
+        body.r0-ura-mode {
+            background: linear-gradient(180deg, #E0E7FF 0%, #F5F3FF 45%, #EDE9FE 100%) !important;
+        }
+        body.r0-ura-mode .r0-start-card,
+        body.r0-ura-mode .r0-game-card,
+        body.r0-ura-mode .r0-result-card {
+            border-color: #A5B4FC;
+            box-shadow: 0 7px 0 rgba(99, 102, 241, 0.25), 0 14px 28px rgba(49, 46, 129, 0.12);
+        }
+        body.r0-ura-mode .tower-preview-box {
+            background: #F5F3FF;
+            border-color: #C4B5FD;
+        }
+        body.r0-ura-mode .r0-hud-pill {
+            background: #EEF2FF;
+            border-color: #A5B4FC;
+            color: #312E81;
+        }
+        body.r0-ura-mode .tower-result-badge {
+            background: #312E81;
+            color: #FDE047;
+            border-color: #F59E0B;
+        }
+        body.r0-ura-mode .tower-start-btn {
+            background: linear-gradient(180deg, #6366F1 0%, #4338CA 100%);
+            box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.35), 0 6px 0 #312E81, 0 10px 18px rgba(67, 56, 202, 0.28);
+        }
+        body.r0-ura-mode .app-shell-step-badge {
+            background: #312E81;
+            color: #FDE047;
+            border-color: #F59E0B;
+        }
+        .r0-preview-pair {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+        .r0-preview-stack {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            width: 100%;
+        }
+
+        .r0-guide-msg {
+            margin-top: 16px;
+            min-height: 30px;
+            font-size: clamp(1rem, 3.8vw, 1.2rem);
+            font-weight: 800;
+            color: var(--text-sub);
+        }
+
+        /* オンスクリーンキーボード */
         .keyboard {
             display: flex;
             flex-direction: column;
@@ -59,128 +310,355 @@
             margin: 0 auto;
             background: var(--surface-subtle);
             border: 2px solid var(--border-color);
-            padding: clamp(6px, 2vw, 15px);
+            padding: clamp(6px, 2vw, 14px);
             border-radius: 20px;
         }
+
         .kb-row {
             display: flex;
             gap: clamp(3px, 1vw, 6px);
             justify-content: center;
             width: 100%;
         }
+
         .key {
             width: calc((100% - 9 * clamp(3px, 1vw, 6px)) / 10);
-            max-width: 45px;
+            max-width: 46px;
             min-width: 26px;
-            height: clamp(40px, 11vw, 45px);
+            height: clamp(40px, 11vw, 46px);
             background: var(--surface);
             border-radius: 10px;
             display: flex;
             align-items: center;
             justify-content: center;
             font-weight: 800;
-            font-size: clamp(13px, 3.6vw, 1.1rem);
+            font-size: clamp(13px, 3.6vw, 1.05rem);
             padding: 0;
             border: 2px solid var(--border-color);
             border-bottom: 4px solid var(--border-strong);
             color: var(--text-main);
             cursor: pointer;
             touch-action: manipulation;
-            transition: all 0.1s;
-        }
-        .key.active { transform: translateY(2px); border-bottom-width: 1px; background-color: #fbbf24 !important; }
-
-        @media (max-width: 640px) {
-            body {
-                padding: 12px 6px;
-            }
-            #game-screen .game-card {
-                padding: 16px 10px 20px 10px;
-            }
-            #game-screen #target-kana {
-                font-size: 4.2rem;
-                margin-bottom: 14px;
-            }
-            .slot {
-                width: 68px;
-                height: 82px;
-                font-size: 2.4rem;
-            }
-            #guide-msg {
-                font-size: 1rem;
-                margin-top: 14px;
-            }
+            transition: transform 0.08s ease, border-bottom-width 0.08s ease, background-color 0.08s ease;
         }
 
-        .vowel-highlight { background-color: #d1fae5; border-color: var(--success); }
-        
-        /* 子音（1ステップ目）ヒントの強調アニメーション（3回で静止） */
-        .target-consonant { 
-            animation: pulse-consonant 1.0s 3; 
-            box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.35); 
-            border-color: var(--miss) !important;
-            background-color: #fef3c7 !important;
+        .key.active {
+            transform: translateY(2px);
+            border-bottom-width: 1px;
+            background-color: var(--gold) !important;
+            color: var(--gold-ink) !important;
         }
 
-        /* 母音（2ステップ目）ヒントの強調アニメーション（3回で静止） */
-        .target-vowel { 
-            animation: pulse-vowel 1.0s 3; 
-            box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.35); 
+        .vowel-highlight {
+            background-color: #DCFCE7;
+            border-color: var(--success);
+            color: #14532D;
+        }
+
+        .target-consonant {
+            animation: pulse-consonant 1.0s 3;
+            box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.35);
+            border-color: var(--caution) !important;
+            background-color: var(--caution-bg) !important;
+            color: var(--caution-ink) !important;
+        }
+
+        .target-middle {
+            animation: pulse-middle 1.0s 3;
+            box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.35);
+            border-color: #0284C7 !important;
+            background-color: #E0F2FE !important;
+            color: #0369A1 !important;
+        }
+
+        .target-vowel {
+            animation: pulse-vowel 1.0s 3;
+            box-shadow: 0 0 0 3px rgba(21, 128, 61, 0.35);
             border-color: var(--success) !important;
             background-color: var(--success-soft) !important;
+            color: #14532D !important;
         }
-        
+
         @keyframes pulse-consonant {
-            0% { transform: scale(1); background-color: var(--surface); }
-            50% { transform: scale(1.1); background-color: #FEF3C7; }
-            100% { transform: scale(1); background-color: var(--surface); }
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.08); }
+        }
+
+        @keyframes pulse-middle {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.08); }
         }
 
         @keyframes pulse-vowel {
-            0% { transform: scale(1); background-color: #d1fae5; }
-            50% { transform: scale(1.1); background-color: #a7f3d0; }
-            100% { transform: scale(1); background-color: #d1fae5; }
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.08); }
         }
 
+        @media (prefers-reduced-motion: reduce) {
+            .target-consonant,
+            .target-middle,
+            .target-vowel {
+                animation: none !important;
+            }
+        }
+
+        /* 設定パネル：行選択 */
+        .r0-row-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+
+        .r0-row-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .r0-ura-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+
+        .btn-ura-select {
+            min-height: 48px;
+            padding: 8px 6px;
+            border-radius: 12px;
+            border: 2px solid var(--border-color);
+            background: #FFFFFF;
+            color: var(--text-sub);
+            font-size: 13.5px;
+            font-weight: 800;
+            line-height: 1.25;
+            cursor: pointer;
+            transition: background-color var(--dur-instant) ease, color var(--dur-instant) ease, border-color var(--dur-instant) ease;
+        }
+
+        .btn-ura-select.is-selected {
+            background: #4338CA;
+            border-color: #312E81;
+            color: #FFFFFF;
+        }
+
+        .r0-mini-btn {
+            min-height: 44px;
+            padding: 6px 12px;
+            border-radius: 10px;
+            border: 1.5px solid var(--border-strong);
+            background: #FFFFFF;
+            color: var(--text-main);
+            font-size: 13px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: background-color var(--dur-instant) ease;
+        }
+
+        .r0-mini-btn:hover {
+            background: var(--surface-subtle);
+        }
+
+        .r0-row-grid {
+            display: grid;
+            grid-template-columns: repeat(5, minmax(0, 1fr));
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+
+        .btn-row-select {
+            min-height: 44px;
+            padding: 8px 4px;
+            border-radius: 12px;
+            border: 2px solid var(--border-color);
+            background: #FFFFFF;
+            color: var(--text-sub);
+            font-size: 14px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: background-color var(--dur-instant) ease, color var(--dur-instant) ease, border-color var(--dur-instant) ease;
+        }
+
+        .btn-row-select.is-selected {
+            background: var(--primary);
+            border-color: var(--primary-shadow);
+            color: #FFFFFF;
+        }
+
+        .r0-helper-text {
+            margin: 8px 0 0 0;
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--text-sub);
+        }
+
+        /* フィードバック（カード内ピル型・はみ出し防止） */
         .floating-text {
             position: absolute;
-            animation: floatUp 0.8s ease-out forwards;
+            top: 32%;
+            left: 50%;
+            transform: translateX(-50%);
+            max-width: calc(100% - 24px);
+            padding: 8px 18px;
+            border-radius: 9999px;
+            background: rgba(255, 255, 255, 0.96);
+            border: 2.5px solid currentColor;
+            box-shadow: 0 8px 20px rgba(30, 41, 59, 0.14);
+            font-weight: 800;
+            font-size: clamp(1.1rem, 4.5vw, 1.65rem);
+            white-space: nowrap;
             pointer-events: none;
-            font-weight: bold;
-            font-size: 2.2rem;
-            z-index: 100;
-        }
-        @keyframes floatUp {
-            from { opacity: 1; transform: translateY(0); }
-            to { opacity: 0; transform: translateY(-70px); }
+            z-index: 40;
+            animation: r0FloatUp 0.85s ease-out forwards;
         }
 
-        .btn-config.active-config {
-            background-color: var(--primary);
-            color: white;
-            border-color: var(--primary-hover);
+        @keyframes r0FloatUp {
+            0% { opacity: 0; transform: translate(-50%, 8px) scale(0.88); }
+            20% { opacity: 1; transform: translate(-50%, 0) scale(1.02); }
+            100% { opacity: 0; transform: translate(-50%, -44px) scale(0.95); }
+        }
+
+        /* リザルト画面 */
+        .r0-result-card {
+            max-width: 520px;
+            margin: 0 auto;
+            padding: 24px;
+        }
+
+        .r0-result-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .r0-stat-box {
+            padding: 12px 10px;
+            border-radius: 16px;
+            background: var(--primary-soft);
+            border: 1.5px solid var(--primary-border);
+            text-align: center;
+        }
+
+        .r0-stat-box--warm {
+            background: var(--sun-soft);
+            border-color: #FDBA74;
+        }
+
+        .r0-stat-label {
+            display: block;
+            font-size: 13px;
+            font-weight: 800;
+            color: var(--primary);
+            margin-bottom: 2px;
+        }
+
+        .r0-stat-box--warm .r0-stat-label {
+            color: #9A3412;
+        }
+
+        .r0-stat-value {
+            font-size: 28px;
+            font-weight: 800;
+            color: var(--text-main);
+            line-height: 1.15;
+        }
+
+        .r0-result-meta {
+            margin: 4px 0 12px 0;
+            font-size: 14px;
+            font-weight: 800;
+            color: var(--text-sub);
+        }
+
+        .r0-review-box {
+            background: var(--surface-subtle);
+            border: 1.5px solid var(--border-color);
+            border-radius: 16px;
+            padding: 12px;
+            margin: 0 auto 12px auto;
+        }
+
+        .r0-review-title {
+            margin: 0 0 8px 0;
+            font-size: 13.5px;
+            font-weight: 800;
+            color: var(--text-sub);
+        }
+
+        .r0-miss-list {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .r0-miss-chip {
+            display: inline-flex;
+            align-items: center;
+            padding: 5px 12px;
+            border-radius: 9999px;
+            background: var(--caution-bg);
+            border: 2px solid var(--caution-border);
+            color: var(--caution-ink);
+            font-size: 14px;
+            font-weight: 800;
+        }
+
+        @media (max-width: 520px) {
+            body {
+                padding: 12px 8px;
+            }
+            .r0-game-card,
+            .r0-result-card {
+                padding: 16px 12px 20px 12px;
+            }
+            .r0-row-grid {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+            }
+            .r0-ura-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+            .r0-mode-tab {
+                font-size: 13px;
+                padding: 8px 6px;
+            }
+            .r0-start-card .tower-preview-box {
+                min-height: 68px;
+            }
+            .r0-hud-pill {
+                font-size: 13px;
+                padding: 5px 10px;
+            }
         }
     </style>
 </head>
-<body class="tower-theme p-4 md:p-8 w-full flex flex-col items-center justify-center">
+<body class="tower-theme">
 
-    <div id="app" class="w-full max-w-4xl">
-        <!-- メニュー画面 -->
-        <div id="start-screen" class="tower-game-card" style="max-width: 620px;">
-            <div class="tower-card-banner tower-card-banner--step-5">
+    <div id="app" class="r0-app">
+        <!-- 1. スタート画面 -->
+        <div id="start-screen" class="tower-game-card r0-start-card" style="position: relative;">
+            <div id="r0-banner" class="tower-card-banner tower-card-banner--step-5">
                 <div class="tower-banner-inner">
-                    <span class="tower-banner-pill"><span>5だんめ・はしらエリア</span></span>
-                    <h1 class="tower-banner-title">ローマじ つなぎ</h1>
+                    <span id="r0-banner-pill" class="tower-banner-pill"><span>5</span></span>
+                    <h1 id="r0-banner-title" class="tower-banner-title">ローマじ つなぎ</h1>
                 </div>
             </div>
             <div class="tower-card-body">
+                <div id="r0-mode-switcher" class="r0-mode-switcher hidden" role="tablist" aria-label="おもて・うら モードきりかえ">
+                    <button type="button" class="r0-mode-tab active" data-variant="omote" role="tab" aria-selected="true" onclick="setVariant('omote')">おもて（50おん）</button>
+                    <button type="button" class="r0-mode-tab" data-variant="ura" role="tab" aria-selected="false" onclick="setVariant('ura')">✨ うら（てんてん・ゃゅょ）</button>
+                </div>
                 <div class="mascot-row">
                     <div class="mascot-avatar mascot-avatar--sm">
                         <img src="images/tower_mascot.png" alt="ひよこ けんちくし マスコット" onerror="this.style.display='none';">
                     </div>
-                    <div class="mascot-bubble">2つの アルファベットを つないで、ひらがなを つくろう！</div>
+                    <div id="r0-mascot-bubble" class="mascot-bubble">アルファベットを つないで、ひらがなを つくろう！</div>
                 </div>
-                <div class="tower-preview-box" aria-label="2つのもじで ローマじをつくる">
+                <div class="tower-preview-box" id="r0-preview-box" aria-label="もじを つないで ローマじをつくる">
                     <span class="preview-group preview-group--before">
                         <span class="keycap-preview">K</span>
                         <span class="tower-preview-arrow" aria-hidden="true">＋</span>
@@ -191,139 +669,194 @@
                         <span class="kana-tile-preview kana-tile-preview--step-5">か</span>
                     </span>
                 </div>
-                <button onclick="startGame()" class="tower-start-btn">
+                <button type="button" onclick="startGame()" class="tower-start-btn">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg>
                     <span>はじめる！</span>
                 </button>
                 <div class="settings-summary-bar">
-                    <span class="settings-summary-text" id="settings-summary">じゅんばん ・ 10もん ・ ヒントあり ・ 10行</span>
+                    <span class="settings-summary-text" id="settings-summary">くんれいしき ・ じゅんばん ・ 10もん</span>
                     <button type="button" class="settings-disclosure-btn" id="settings-toggle-btn" aria-expanded="false">せっていを かえる</button>
                 </div>
                 <div class="settings-collapsible hidden" id="settings-panel">
                     <div class="settings-card" style="text-align: left; max-width: none;">
                         <div class="settings-row">
-                            <span class="settings-label">もんだい の ならび</span>
+                            <span class="settings-label">ローマじの かきかた</span>
                             <div class="toggle-group">
-                                <button onclick="setConfig('mode', 'step', this)" class="toggle-item active">じゅんばん</button>
-                                <button onclick="setConfig('mode', 'random', this)" class="toggle-item">バラバラ</button>
+                                <button type="button" id="r0-style-kunrei" class="toggle-item active" onclick="setRomajiStyle('kunrei')">くんれいしき</button>
+                                <button type="button" id="r0-style-hepburn" class="toggle-item" onclick="setRomajiStyle('hepburn')">ヘボンしき</button>
+                            </div>
+                            <p id="r0-style-desc" class="r0-helper-text">れい：し ➜ SI ／ つ ➜ TU ／ ふ ➜ HU</p>
+                        </div>
+
+                        <div class="settings-row">
+                            <span class="settings-label">もんだいの ならび</span>
+                            <div class="toggle-group">
+                                <button type="button" onclick="setConfig('mode', 'step', this)" class="toggle-item active">じゅんばん</button>
+                                <button type="button" onclick="setConfig('mode', 'random', this)" class="toggle-item">バラバラ</button>
                             </div>
                         </div>
 
                         <div class="settings-row">
-                            <span class="settings-label">もんだい の かず</span>
+                            <span class="settings-label">もんだいの かず</span>
                             <div class="toggle-group">
-                                <button onclick="setConfig('count', 5, this)" class="toggle-item">5もん</button>
-                                <button onclick="setConfig('count', 10, this)" class="toggle-item active">10もん</button>
-                                <button onclick="setConfig('count', 20, this)" class="toggle-item">20もん</button>
-                                <button onclick="setConfig('count', 'all', this)" class="toggle-item">ぜんぶ</button>
+                                <button type="button" onclick="setConfig('count', 5, this)" class="toggle-item">5もん</button>
+                                <button type="button" onclick="setConfig('count', 10, this)" class="toggle-item active">10もん</button>
+                                <button type="button" onclick="setConfig('count', 20, this)" class="toggle-item">20もん</button>
+                                <button type="button" onclick="setConfig('count', 'all', this)" class="toggle-item">ぜんぶ</button>
                             </div>
                         </div>
 
                         <div class="settings-row">
                             <span class="settings-label">ヒント</span>
                             <div class="toggle-group">
-                                <button onclick="setConfig('hint', true, this)" class="toggle-item active">あり (ON)</button>
-                                <button onclick="setConfig('hint', false, this)" class="toggle-item">なし (OFF)</button>
+                                <button type="button" onclick="setConfig('hint', true, this)" class="toggle-item active">あり (ON)</button>
+                                <button type="button" onclick="setConfig('hint', false, this)" class="toggle-item">なし (OFF)</button>
                             </div>
-                            <p id="hint-desc" class="text-xs text-slate-500 mt-2">キーボードが ひかって ばしょを おしえるよ。</p>
+                            <p id="hint-desc" class="r0-helper-text">キーボードが ひかって ばしょを おしえるよ！</p>
                         </div>
 
-                        <div class="settings-row">
-                            <div class="flex justify-between items-center mb-2">
+                        <div id="r0-row-section-omote" class="settings-row">
+                            <div class="r0-row-head">
                                 <span class="settings-label" style="margin-bottom:0">れんしゅうする 行</span>
-                                <div class="flex gap-2 text-xs">
-                                    <button onclick="selectAllRows(true)" class="px-2 py-1 bg-white border border-slate-300 rounded text-slate-700 hover:bg-slate-100 font-bold">すべて</button>
-                                    <button onclick="selectAllRows(false)" class="px-2 py-1 bg-white border border-slate-300 rounded text-slate-700 hover:bg-slate-100 font-bold">あ行だけ</button>
+                                <div class="r0-row-actions">
+                                    <button type="button" onclick="selectAllRows(true)" class="r0-mini-btn">すべて</button>
+                                    <button type="button" onclick="selectAllRows(false)" class="r0-mini-btn">あ行だけ</button>
                                 </div>
                             </div>
-                            <div class="grid grid-cols-3 sm:grid-cols-5 gap-2 mb-2">
-                                <button onclick="toggleRowSelection('a', this)" data-row="a" class="btn-row-select px-2 py-2.5 bg-sky-600 text-white border-2 border-sky-700 font-bold text-sm rounded-xl transition-colors">あ行</button>
-                                <button onclick="toggleRowSelection('ka', this)" data-row="ka" class="btn-row-select px-2 py-2.5 bg-sky-600 text-white border-2 border-sky-700 font-bold text-sm rounded-xl transition-colors">か行</button>
-                                <button onclick="toggleRowSelection('sa', this)" data-row="sa" class="btn-row-select px-2 py-2.5 bg-sky-600 text-white border-2 border-sky-700 font-bold text-sm rounded-xl transition-colors">さ行</button>
-                                <button onclick="toggleRowSelection('ta', this)" data-row="ta" class="btn-row-select px-2 py-2.5 bg-sky-600 text-white border-2 border-sky-700 font-bold text-sm rounded-xl transition-colors">た行</button>
-                                <button onclick="toggleRowSelection('na', this)" data-row="na" class="btn-row-select px-2 py-2.5 bg-sky-600 text-white border-2 border-sky-700 font-bold text-sm rounded-xl transition-colors">な行</button>
-                                <button onclick="toggleRowSelection('ha', this)" data-row="ha" class="btn-row-select px-2 py-2.5 bg-sky-600 text-white border-2 border-sky-700 font-bold text-sm rounded-xl transition-colors">は行</button>
-                                <button onclick="toggleRowSelection('ma', this)" data-row="ma" class="btn-row-select px-2 py-2.5 bg-sky-600 text-white border-2 border-sky-700 font-bold text-sm rounded-xl transition-colors">ま行</button>
-                                <button onclick="toggleRowSelection('ya', this)" data-row="ya" class="btn-row-select px-2 py-2.5 bg-sky-600 text-white border-2 border-sky-700 font-bold text-sm rounded-xl transition-colors">や行</button>
-                                <button onclick="toggleRowSelection('ra', this)" data-row="ra" class="btn-row-select px-2 py-2.5 bg-sky-600 text-white border-2 border-sky-700 font-bold text-sm rounded-xl transition-colors">ら行</button>
-                                <button onclick="toggleRowSelection('wa', this)" data-row="wa" class="btn-row-select px-2 py-2.5 bg-sky-600 text-white border-2 border-sky-700 font-bold text-sm rounded-xl transition-colors">わをん</button>
+                            <div class="r0-row-grid">
+                                <button type="button" onclick="toggleRowSelection('a', this)" data-row="a" class="btn-row-select is-selected">あ行</button>
+                                <button type="button" onclick="toggleRowSelection('ka', this)" data-row="ka" class="btn-row-select is-selected">か行</button>
+                                <button type="button" onclick="toggleRowSelection('sa', this)" data-row="sa" class="btn-row-select is-selected">さ行</button>
+                                <button type="button" onclick="toggleRowSelection('ta', this)" data-row="ta" class="btn-row-select is-selected">た行</button>
+                                <button type="button" onclick="toggleRowSelection('na', this)" data-row="na" class="btn-row-select is-selected">な行</button>
+                                <button type="button" onclick="toggleRowSelection('ha', this)" data-row="ha" class="btn-row-select is-selected">は行</button>
+                                <button type="button" onclick="toggleRowSelection('ma', this)" data-row="ma" class="btn-row-select is-selected">ま行</button>
+                                <button type="button" onclick="toggleRowSelection('ya', this)" data-row="ya" class="btn-row-select is-selected">や行</button>
+                                <button type="button" onclick="toggleRowSelection('ra', this)" data-row="ra" class="btn-row-select is-selected">ら行</button>
+                                <button type="button" onclick="toggleRowSelection('wa', this)" data-row="wa" class="btn-row-select is-selected">わをん</button>
                             </div>
-                            <p id="row-desc" class="text-xs text-slate-600 font-bold">ぜんぶの 行を まぜて れんしゅうするよ！</p>
+                            <p id="row-desc" class="r0-helper-text">ぜんぶの 行を まぜて れんしゅうするよ！</p>
+                        </div>
+
+                        <div id="r0-row-section-ura" class="settings-row hidden">
+                            <div class="r0-row-head">
+                                <span class="settings-label" style="margin-bottom:0">れんしゅうする グループ</span>
+                                <div class="r0-row-actions">
+                                    <button type="button" onclick="selectUraGroupPreset('daku')" class="r0-mini-btn">てんてん・まる</button>
+                                    <button type="button" onclick="selectUraGroupPreset('yoon')" class="r0-mini-btn">ちいさい ゃゅょ</button>
+                                    <button type="button" onclick="selectUraGroupPreset('all')" class="r0-mini-btn">ぜんぶ</button>
+                                </div>
+                            </div>
+                            <div class="r0-ura-grid">
+                                <button type="button" onclick="toggleUraRowSelection('ga', this)" data-ura-row="ga" class="btn-ura-select is-selected">が行</button>
+                                <button type="button" onclick="toggleUraRowSelection('za', this)" data-ura-row="za" class="btn-ura-select is-selected">ざ行</button>
+                                <button type="button" onclick="toggleUraRowSelection('da', this)" data-ura-row="da" class="btn-ura-select is-selected">だ行<br><small>（ぢ・づ含む）</small></button>
+                                <button type="button" onclick="toggleUraRowSelection('ba', this)" data-ura-row="ba" class="btn-ura-select is-selected">ば行</button>
+                                <button type="button" onclick="toggleUraRowSelection('pa', this)" data-ura-row="pa" class="btn-ura-select is-selected">ぱ行</button>
+                                <button type="button" onclick="toggleUraRowSelection('yoon1', this)" data-ura-row="yoon1" class="btn-ura-select">きゃ・しゃ<br>ちゃ</button>
+                                <button type="button" onclick="toggleUraRowSelection('yoon2', this)" data-ura-row="yoon2" class="btn-ura-select">にゃ・ひゃ<br>みゃ・りゃ</button>
+                                <button type="button" onclick="toggleUraRowSelection('yoon3', this)" data-ura-row="yoon3" class="btn-ura-select">ぎゃ・じゃ<br>びゃ・ぴゃ</button>
+                            </div>
+                            <p id="ura-row-desc" class="r0-helper-text">えらんだグループ：が行・ざ行・だ行・ば行・ぱ行（25おん）</p>
                         </div>
                     </div>
                 </div>
             </div>
         </div>
 
-        <!-- ゲーム画面 -->
+        <!-- 2. ゲーム画面 -->
         <div id="game-screen" class="hidden">
-            <div class="game-card p-6 md:p-10 relative">
-                <div class="flex justify-between items-center mb-8">
-                    <div class="text-2xl font-bold text-blue-500">スコア: <span id="score">0</span></div>
-                    <div class="text-2xl font-bold text-orange-500" id="combo-container" style="visibility:hidden;"><span id="combo">0</span> れんぞく！</div>
-                    <div class="flex gap-2 items-center">
-                        <button onclick="Navigation.showQuitModal(() => location.reload(), { title: 'せっていに もどる？', confirmLabel: 'せっていへ' })" class="btn-pop btn-pop-gray" style="padding: 8px 18px; font-size: 14px;">おわる</button>
+            <div class="game-card r0-game-card">
+                <div class="r0-hud">
+                    <div class="r0-hud-group">
+                        <span class="r0-hud-pill" id="q-progress">もんだい: 1 / 10</span>
+                        <span class="r0-hud-pill r0-hud-pill--score">スコア: <span id="score">0</span></span>
+                        <span class="r0-hud-pill r0-hud-pill--combo is-hidden" id="combo-container"><span id="combo">0</span> れんぞく！</span>
                     </div>
+                    <button type="button" onclick="Navigation.showQuitModal(() => resetToTitle(), { title: 'せっていに もどる？', confirmLabel: 'せっていへ' })" class="game-quit-btn">おわる</button>
                 </div>
 
-                <div class="flex flex-col items-center mb-10">
-                    <div id="target-kana" class="text-8xl mb-6 font-bold text-gray-800">か</div>
-                    
-                    <div class="flex gap-4 items-center" id="slots-container">
-                        <div id="slot-1" class="slot slot-consonant"></div>
-                        <div id="plus-sign" class="text-4xl flex items-center text-gray-300">＋</div>
-                        <div id="slot-2" class="slot slot-vowel"></div>
-                    </div>
-                    <div id="guide-msg" class="mt-6 text-xl text-gray-500 h-8 font-medium"></div>
+                <div class="r0-prompt-area">
+                    <div id="target-kana" class="r0-target-kana">か</div>
+                    <div class="r0-slots" id="slots-container"></div>
+                    <div id="guide-msg" class="r0-guide-msg"></div>
                 </div>
 
-                <div id="keyboard-area" class="mt-4"></div>
+                <div id="keyboard-area"></div>
             </div>
         </div>
 
-        <!-- リザルト画面 -->
-        <div id="result-screen" class="hidden game-card p-4 sm:p-8 text-center">
+        <!-- 3. リザルト画面 -->
+        <div id="result-screen" class="hidden game-card r0-result-card">
             <div class="tower-result-hero tower-result-hero--compact">
                 <div class="mascot-avatar mascot-avatar--sm">
                     <img src="images/tower_mascot.png" alt="ひよこ けんちくし マスコット" onerror="this.style.display='none';">
                 </div>
                 <div style="text-align:left; flex:1; min-width:0;">
-                    <span class="tower-result-badge"><span>5だんめ クリア！</span></span>
-                    <h2 class="text-2xl font-bold" style="color: var(--text-main); margin:0;">けっか</h2>
+                    <span id="r0-result-badge" class="tower-result-badge"><span>5 クリア！</span></span>
+                    <h2 id="result-title" style="font-size: 1.45rem; font-weight: 800; color: var(--text-main); margin:0;">よく がんばったね！</h2>
                 </div>
             </div>
-            
-            <div class="grid grid-cols-2 gap-3 mb-3">
-                <div class="bg-blue-50 p-3 sm:p-4 rounded-2xl">
-                    <p class="text-sm text-blue-600 font-bold mb-1">せいかくさ</p>
-                    <p class="text-3xl font-bold text-blue-700"><span id="final-accuracy">0</span>%</p>
-                </div>
-                <div class="bg-orange-50 p-3 sm:p-4 rounded-2xl">
-                    <p class="text-sm text-orange-600 font-bold mb-1">といた かず</p>
-                    <p class="text-3xl font-bold text-orange-700"><span id="final-count">0</span>もん</p>
-                </div>
-            </div>
-            <p class="text-sm font-bold text-slate-600 mb-4">⏱ <span id="final-time">0</span>びょう ／ とくてん <span id="final-score">0</span></p>
 
-            <p class="text-base font-extrabold text-slate-700 mb-3" id="feedback-text"></p>
-            
-            <div id="result-stats" class="text-center max-w-md mx-auto mb-4 bg-slate-50 p-4 rounded-2xl border border-slate-200">
+            <div class="r0-result-grid">
+                <div class="r0-stat-box">
+                    <span class="r0-stat-label">せいかくさ</span>
+                    <span class="r0-stat-value"><span id="final-accuracy">0</span>%</span>
+                </div>
+                <div class="r0-stat-box r0-stat-box--warm">
+                    <span class="r0-stat-label">といた かず</span>
+                    <span class="r0-stat-value"><span id="final-count">0</span>もん</span>
+                </div>
             </div>
-            <div id="progress-feedback-slot" class="mb-3" style="width: 100%;"></div>
+            <p class="r0-result-meta">⏱ <span id="final-time">0</span>びょう ／ とくてん <span id="final-score">0</span></p>
+
+            <div id="result-stats"></div>
+            <div id="progress-feedback-slot" style="width: 100%; margin-bottom: 10px;"></div>
 
             <div class="result-sub-actions">
-                <button onclick="location.reload()" class="result-sub-btn">もういちど</button>
+                <button type="button" onclick="startGame()" class="result-sub-btn">もういちど</button>
+                <button type="button" onclick="resetToTitle()" class="result-sub-btn">せっていへ</button>
             </div>
         </div>
     </div>
 
     <script>
         const config = {
+            variant: 'omote', // 'omote' | 'ura'
             hint: true,
             mode: 'step',
             count: 10,
-            selectedRows: ['a', 'ka', 'sa', 'ta', 'na', 'ha', 'ma', 'ya', 'ra', 'wa'] // 初期状態はぜんぶ
+            selectedRowsOmote: ['a', 'ka', 'sa', 'ta', 'na', 'ha', 'ma', 'ya', 'ra', 'wa'],
+            selectedRowsUra: ['ga', 'za', 'da', 'ba', 'pa']
         };
+
+        const URA_GROUP_ORDER = ['ga', 'za', 'da', 'ba', 'pa', 'yoon1', 'yoon2', 'yoon3'];
+        const URA_GROUP_NAMES = {
+            ga: 'が行', za: 'ざ行', da: 'だ行', ba: 'ば行', pa: 'ぱ行',
+            yoon1: 'きゃ・しゃ・ちゃ', yoon2: 'にゃ・ひゃ・みゃ・りゃ', yoon3: 'ぎゃ・じゃ・びゃ・ぴゃ'
+        };
+
+        const URA_ROMAJI_DATA = [
+            // 濁音（20音）
+            { kana: 'が', row: 'ga' }, { kana: 'ぎ', row: 'ga' }, { kana: 'ぐ', row: 'ga' }, { kana: 'げ', row: 'ga' }, { kana: 'ご', row: 'ga' },
+            { kana: 'ざ', row: 'za' }, { kana: 'じ', row: 'za' }, { kana: 'ず', row: 'za' }, { kana: 'ぜ', row: 'za' }, { kana: 'ぞ', row: 'za' },
+            { kana: 'だ', row: 'da' }, { kana: 'ぢ', row: 'da' }, { kana: 'づ', row: 'da' }, { kana: 'で', row: 'da' }, { kana: 'ど', row: 'da' },
+            { kana: 'ば', row: 'ba' }, { kana: 'び', row: 'ba' }, { kana: 'ぶ', row: 'ba' }, { kana: 'べ', row: 'ba' }, { kana: 'ぼ', row: 'ba' },
+            // 半濁音（5音）
+            { kana: 'ぱ', row: 'pa' }, { kana: 'ぴ', row: 'pa' }, { kana: 'ぷ', row: 'pa' }, { kana: 'ぺ', row: 'pa' }, { kana: 'ぽ', row: 'pa' },
+            // 拗音（33音）
+            { kana: 'きゃ', row: 'yoon1' }, { kana: 'きゅ', row: 'yoon1' }, { kana: 'きょ', row: 'yoon1' },
+            { kana: 'しゃ', row: 'yoon1' }, { kana: 'しゅ', row: 'yoon1' }, { kana: 'しょ', row: 'yoon1' },
+            { kana: 'ちゃ', row: 'yoon1' }, { kana: 'ちゅ', row: 'yoon1' }, { kana: 'ちょ', row: 'yoon1' },
+            { kana: 'にゃ', row: 'yoon2' }, { kana: 'にゅ', row: 'yoon2' }, { kana: 'にょ', row: 'yoon2' },
+            { kana: 'ひゃ', row: 'yoon2' }, { kana: 'ひゅ', row: 'yoon2' }, { kana: 'ひょ', row: 'yoon2' },
+            { kana: 'みゃ', row: 'yoon2' }, { kana: 'みゅ', row: 'yoon2' }, { kana: 'みょ', row: 'yoon2' },
+            { kana: 'りゃ', row: 'yoon2' }, { kana: 'りゅ', row: 'yoon2' }, { kana: 'りょ', row: 'yoon2' },
+            { kana: 'ぎゃ', row: 'yoon3' }, { kana: 'ぎゅ', row: 'yoon3' }, { kana: 'ぎょ', row: 'yoon3' },
+            { kana: 'じゃ', row: 'yoon3' }, { kana: 'じゅ', row: 'yoon3' }, { kana: 'じょ', row: 'yoon3' },
+            { kana: 'びゃ', row: 'yoon3' }, { kana: 'びゅ', row: 'yoon3' }, { kana: 'びょ', row: 'yoon3' },
+            { kana: 'ぴゃ', row: 'yoon3' }, { kana: 'ぴゅ', row: 'yoon3' }, { kana: 'ぴょ', row: 'yoon3' }
+        ];
 
         const state = {
             isPlaying: false,
@@ -340,25 +873,21 @@
             totalKeyStrokes: 0,
             correctKeyStrokes: 0,
             startTime: 0,
-            endTime: 0
+            endTime: 0,
+            nextTimerId: null
         };
 
-        let showAdvanced = false;
-
         const ROMAJI_DATA = [
-            // あ行（母音のみ・1文字入力）
-            { kana: 'あ', romaji: 'A', row: 'a' }, { kana: 'い', romaji: 'I', row: 'a' }, { kana: 'う', romaji: 'U', row: 'a' }, { kana: 'え', romaji: 'E', row: 'a' }, { kana: 'お', romaji: 'O', row: 'a' },
-            // か行〜ま行（子音＋母音・2文字入力）
-            { kana: 'か', romaji: 'KA', row: 'ka' }, { kana: 'き', romaji: 'KI', row: 'ka' }, { kana: 'く', romaji: 'KU', row: 'ka' }, { kana: 'け', romaji: 'KE', row: 'ka' }, { kana: 'こ', romaji: 'KO', row: 'ka' },
-            { kana: 'さ', romaji: 'SA', row: 'sa' }, { kana: 'し', romaji: 'SI', row: 'sa' }, { kana: 'す', romaji: 'SU', row: 'sa' }, { kana: 'せ', romaji: 'SE', row: 'sa' }, { kana: 'そ', romaji: 'SO', row: 'sa' },
-            { kana: 'た', romaji: 'TA', row: 'ta' }, { kana: 'ち', romaji: 'TI', row: 'ta' }, { kana: 'つ', romaji: 'TU', row: 'ta' }, { kana: 'て', romaji: 'TE', row: 'ta' }, { kana: 'と', romaji: 'TO', row: 'ta' },
-            { kana: 'な', romaji: 'NA', row: 'na' }, { kana: 'に', romaji: 'NI', row: 'na' }, { kana: 'ぬ', romaji: 'NU', row: 'na' }, { kana: 'ね', romaji: 'NE', row: 'na' }, { kana: 'の', romaji: 'NO', row: 'na' },
-            { kana: 'は', romaji: 'HA', row: 'ha' }, { kana: 'ひ', romaji: 'HI', row: 'ha' }, { kana: 'ふ', romaji: 'HU', row: 'ha' }, { kana: 'へ', romaji: 'HE', row: 'ha' }, { kana: 'ほ', romaji: 'HO', row: 'ha' },
-            { kana: 'ま', romaji: 'MA', row: 'ma' }, { kana: 'み', romaji: 'MI', row: 'ma' }, { kana: 'む', romaji: 'MU', row: 'ma' }, { kana: 'め', romaji: 'ME', row: 'ma' }, { kana: 'も', romaji: 'MO', row: 'ma' },
-            // や行・ら行・わ・を・ん
-            { kana: 'や', romaji: 'YA', row: 'ya' }, { kana: 'ゆ', romaji: 'YU', row: 'ya' }, { kana: 'よ', romaji: 'YO', row: 'ya' },
-            { kana: 'ら', romaji: 'RA', row: 'ra' }, { kana: 'り', romaji: 'RI', row: 'ra' }, { kana: 'る', romaji: 'RU', row: 'ra' }, { kana: 'れ', romaji: 'RE', row: 'ra' }, { kana: 'ろ', romaji: 'RO', row: 'ra' },
-            { kana: 'わ', romaji: 'WA', row: 'wa' }, { kana: 'を', romaji: 'WO', row: 'wa' }, { kana: 'ん', romaji: 'NN', row: 'wa' }
+            { kana: 'あ', row: 'a' }, { kana: 'い', row: 'a' }, { kana: 'う', row: 'a' }, { kana: 'え', row: 'a' }, { kana: 'お', row: 'a' },
+            { kana: 'か', row: 'ka' }, { kana: 'き', row: 'ka' }, { kana: 'く', row: 'ka' }, { kana: 'け', row: 'ka' }, { kana: 'こ', row: 'ka' },
+            { kana: 'さ', row: 'sa' }, { kana: 'し', row: 'sa' }, { kana: 'す', row: 'sa' }, { kana: 'せ', row: 'sa' }, { kana: 'そ', row: 'sa' },
+            { kana: 'た', row: 'ta' }, { kana: 'ち', row: 'ta' }, { kana: 'つ', row: 'ta' }, { kana: 'て', row: 'ta' }, { kana: 'と', row: 'ta' },
+            { kana: 'な', row: 'na' }, { kana: 'に', row: 'na' }, { kana: 'ぬ', row: 'na' }, { kana: 'ね', row: 'na' }, { kana: 'の', row: 'na' },
+            { kana: 'は', row: 'ha' }, { kana: 'ひ', row: 'ha' }, { kana: 'ふ', row: 'ha' }, { kana: 'へ', row: 'ha' }, { kana: 'ほ', row: 'ha' },
+            { kana: 'ま', row: 'ma' }, { kana: 'み', row: 'ma' }, { kana: 'む', row: 'ma' }, { kana: 'め', row: 'ma' }, { kana: 'も', row: 'ma' },
+            { kana: 'や', row: 'ya' }, { kana: 'ゆ', row: 'ya' }, { kana: 'よ', row: 'ya' },
+            { kana: 'ら', row: 'ra' }, { kana: 'り', row: 'ra' }, { kana: 'る', row: 'ra' }, { kana: 'れ', row: 'ra' }, { kana: 'ろ', row: 'ra' },
+            { kana: 'わ', row: 'wa' }, { kana: 'を', row: 'wa' }, { kana: 'ん', row: 'wa' }
         ];
 
         const kbRows = [
@@ -382,27 +911,208 @@
 
         const vowels = ["A", "I", "U", "E", "O"];
 
-        // コマンドラインフィードバック（警告・アナウンス用）
+        function getCurrentRomaji(q) {
+            return RomajiStyle.getKanaRomaji(q.kana);
+        }
+
+        function setRomajiStyle(style) {
+            RomajiStyle.setStyle(style);
+            syncRomajiStyleUI();
+        }
+
+        function getActiveStepId() {
+            return config.variant === 'ura' ? 'roman0_ura' : 'roman0';
+        }
+
+        function getActiveRomajiData() {
+            return config.variant === 'ura' ? URA_ROMAJI_DATA : ROMAJI_DATA;
+        }
+
+        function getActiveSelectedRows() {
+            return config.variant === 'ura' ? config.selectedRowsUra : config.selectedRowsOmote;
+        }
+
+        const URA_PREVIEW_SAMPLES = ['が', 'ぱ', 'しゃ'];
+        let uraPreviewIndex = 0;
+        let uraPreviewTimerId = null;
+
+        function stopUraPreviewLoop() {
+            if (uraPreviewTimerId) {
+                clearInterval(uraPreviewTimerId);
+                uraPreviewTimerId = null;
+            }
+        }
+
+        function startUraPreviewLoop() {
+            stopUraPreviewLoop();
+            if (config.variant !== 'ura') return;
+            if (typeof MotionUtils !== 'undefined' && MotionUtils.prefersReducedMotion()) return;
+            const startScreen = document.getElementById('start-screen');
+            if (!startScreen || startScreen.classList.contains('hidden')) return;
+            uraPreviewTimerId = setInterval(() => {
+                const screen = document.getElementById('start-screen');
+                if (config.variant !== 'ura' || !screen || screen.classList.contains('hidden')) {
+                    stopUraPreviewLoop();
+                    return;
+                }
+                uraPreviewIndex = (uraPreviewIndex + 1) % URA_PREVIEW_SAMPLES.length;
+                renderPreviewBox();
+            }, 2400);
+        }
+
+        function renderPreviewBox() {
+            const box = document.getElementById('r0-preview-box');
+            if (!box) return;
+            if (config.variant === 'ura') {
+                const kStyle = RomajiStyle.getStyle();
+                const idx = uraPreviewIndex % URA_PREVIEW_SAMPLES.length;
+                const kana = URA_PREVIEW_SAMPLES[idx];
+                const romaji = RomajiStyle.getKanaRomaji(kana, kStyle);
+                const keyParts = romaji.split('').map((ch, i) =>
+                    `${i > 0 ? '<span class="tower-preview-arrow" aria-hidden="true">＋</span>' : ''}<span class="keycap-preview">${ch}</span>`
+                ).join('');
+                const dots = URA_PREVIEW_SAMPLES.map((_, i) => `<span class="ura-preview-dot${i === idx ? ' active' : ''}"></span>`).join('');
+                box.setAttribute('aria-label', 'てんてん・まる や ちいさい ゃゅょ を つなぐ');
+                box.innerHTML = `
+                    <span class="ura-preview-anim">
+                        <span class="preview-group preview-group--before">${keyParts}</span>
+                        <span class="preview-group preview-group--after">
+                            <span class="tower-preview-arrow" aria-hidden="true">＝</span>
+                            <span class="kana-tile-preview kana-tile-preview--ura">${kana}</span>
+                        </span>
+                    </span>
+                    <span class="ura-preview-dots" aria-hidden="true">${dots}</span>
+                `;
+            } else {
+                box.setAttribute('aria-label', 'もじを つないで ローマじをつくる');
+                box.innerHTML = `
+                    <span class="preview-group preview-group--before">
+                        <span class="keycap-preview">K</span>
+                        <span class="tower-preview-arrow" aria-hidden="true">＋</span>
+                        <span class="keycap-preview">A</span>
+                    </span>
+                    <span class="preview-group preview-group--after">
+                        <span class="tower-preview-arrow" aria-hidden="true">＝</span>
+                        <span class="kana-tile-preview kana-tile-preview--step-5">か</span>
+                    </span>
+                `;
+            }
+        }
+
+        function setVariant(nextVariant, updateUrl = true) {
+            const unlocked = typeof ProgressManager !== 'undefined' && typeof ProgressManager.isUraUnlocked === 'function' && ProgressManager.isUraUnlocked();
+            const targetVariant = (nextVariant === 'ura' && unlocked) ? 'ura' : 'omote';
+            config.variant = targetVariant;
+
+            const isUra = targetVariant === 'ura';
+            document.body.classList.toggle('r0-ura-mode', isUra);
+
+            const banner = document.getElementById('r0-banner');
+            if (banner) {
+                banner.classList.toggle('tower-card-banner--step-5', !isUra);
+                banner.classList.toggle('tower-card-banner--ura', isUra);
+            }
+            const pill = document.getElementById('r0-banner-pill');
+            if (pill) pill.innerHTML = isUra ? '<span>✨ EX</span>' : '<span>5</span>';
+            const title = document.getElementById('r0-banner-title');
+            if (title) title.textContent = isUra ? 'うら・ローマじ つなぎ' : 'ローマじ つなぎ';
+            document.title = isUra
+                ? 'うら・ローマじ つなぎ｜キーボードへのみち EX'
+                : 'ローマじ つなぎ｜キーボードへのみち 5';
+
+            const shellBadge = document.querySelector('#app-shell-bar .app-shell-step-badge');
+            if (shellBadge) shellBadge.textContent = isUra ? 'EX' : '5';
+            const shellTitle = document.querySelector('#app-shell-bar .app-shell-title');
+            if (shellTitle) shellTitle.textContent = isUra ? 'うら・ローマじ つなぎ' : 'ローマじ つなぎ';
+
+            const bubble = document.getElementById('r0-mascot-bubble');
+            if (bubble) {
+                bubble.textContent = isUra
+                    ? 'てんてん・まる・ゃゅょを つなごう！'
+                    : 'アルファベットを つないで、ひらがなを つくろう！';
+            }
+
+            const resultBadge = document.getElementById('r0-result-badge');
+            if (resultBadge) {
+                resultBadge.innerHTML = isUra ? '<span>✨ EX クリア！</span>' : '<span>5 クリア！</span>';
+            }
+
+            document.querySelectorAll('#r0-mode-switcher .r0-mode-tab').forEach(btn => {
+                const active = btn.getAttribute('data-variant') === targetVariant;
+                btn.classList.toggle('active', active);
+                btn.setAttribute('aria-selected', String(active));
+            });
+
+            const omoteSection = document.getElementById('r0-row-section-omote');
+            const uraSection = document.getElementById('r0-row-section-ura');
+            if (omoteSection) omoteSection.classList.toggle('hidden', isUra);
+            if (uraSection) uraSection.classList.toggle('hidden', !isUra);
+
+            if (updateUrl && window.history && typeof window.history.replaceState === 'function') {
+                const nextUrl = isUra ? 'roman0.html?mode=ura' : 'roman0.html';
+                window.history.replaceState(null, '', nextUrl);
+            }
+
+            syncRomajiStyleUI();
+            renderPreviewBox();
+            updateSettingsSummary();
+            if (isUra) {
+                startUraPreviewLoop();
+            } else {
+                stopUraPreviewLoop();
+            }
+        }
+
+        function syncVariantAvailability() {
+            const unlocked = typeof ProgressManager !== 'undefined' && typeof ProgressManager.isUraUnlocked === 'function' && ProgressManager.isUraUnlocked();
+            const switcher = document.getElementById('r0-mode-switcher');
+            if (switcher) switcher.classList.toggle('hidden', !unlocked);
+            if (!unlocked && config.variant === 'ura') {
+                setVariant('omote', true);
+            }
+        }
+
+        function syncRomajiStyleUI() {
+            const style = RomajiStyle.getStyle();
+            const kBtn = document.getElementById('r0-style-kunrei');
+            const hBtn = document.getElementById('r0-style-hepburn');
+            if (kBtn) kBtn.classList.toggle('active', style === 'kunrei');
+            if (hBtn) hBtn.classList.toggle('active', style === 'hepburn');
+
+            const desc = document.getElementById('r0-style-desc');
+            if (desc) {
+                desc.textContent = config.variant === 'ura'
+                    ? `れい：じ ➜ ${RomajiStyle.getKanaRomaji('じ', style)} ／ しゃ ➜ ${RomajiStyle.getKanaRomaji('しゃ', style)} ／ ちゃ ➜ ${RomajiStyle.getKanaRomaji('ちゃ', style)} ／ ぢ ➜ ${RomajiStyle.getKanaRomaji('ぢ', style)}`
+                    : `れい：し ➜ ${RomajiStyle.getKanaRomaji('し', style)} ／ つ ➜ ${RomajiStyle.getKanaRomaji('つ', style)} ／ ふ ➜ ${RomajiStyle.getKanaRomaji('ふ', style)}`;
+            }
+            renderPreviewBox();
+            updateSettingsSummary();
+        }
+
         function showFloatingTextOnMenu(text, color) {
             const el = document.createElement('div');
             el.className = 'floating-text';
             el.innerText = text;
             el.style.color = color;
-            el.style.left = '50%';
-            el.style.top = '15%';
-            el.style.transform = 'translateX(-50%)';
+            el.style.top = '18%';
             document.getElementById('start-screen').appendChild(el);
-            setTimeout(() => el.remove(), 1200);
+            setTimeout(() => el.remove(), 950);
         }
 
         function updateSettingsSummary() {
             const el = document.getElementById('settings-summary');
             if (!el) return;
+            const styleLabel = RomajiStyle.getLabel();
             const modeLabel = config.mode === 'random' ? 'バラバラ' : 'じゅんばん';
             const countLabel = config.count === 'all' ? 'ぜんぶ' : `${config.count}もん`;
             const hintLabel = config.hint ? 'ヒントあり' : 'ヒントなし';
-            const rowLabel = config.selectedRows.length === 10 ? '10行' : `${config.selectedRows.length}行`;
-            el.textContent = `${modeLabel} ・ ${countLabel} ・ ${hintLabel} ・ ${rowLabel}`;
+            if (config.variant === 'ura') {
+                const grpLabel = config.selectedRowsUra.length === URA_GROUP_ORDER.length ? '8グループ' : `${config.selectedRowsUra.length}グループ`;
+                el.textContent = `${styleLabel} ・ ${modeLabel} ・ ${countLabel} ・ ${hintLabel} ・ ${grpLabel}`;
+            } else {
+                const rowLabel = config.selectedRowsOmote.length === 10 ? '10行' : `${config.selectedRowsOmote.length}行`;
+                el.textContent = `${styleLabel} ・ ${modeLabel} ・ ${countLabel} ・ ${hintLabel} ・ ${rowLabel}`;
+            }
         }
 
         function setConfig(key, value, btn) {
@@ -413,89 +1123,99 @@
 
             if (key === 'hint') {
                 const desc = document.getElementById('hint-desc');
-                if (value === true) desc.innerText = "キーボードが ひかって ばしょを おしえるよ。";
-                else desc.innerText = "ヒントなしで じぶんの ちからを ためせるよ。";
+                desc.innerText = value
+                    ? "キーボードが ひかって ばしょを おしえるよ！"
+                    : "ヒントなしで じぶんの ちからを ためせるよ！";
             }
             updateSettingsSummary();
         }
 
-        // アコーディオンの開閉
-        function toggleAdvanced() {
-            showAdvanced = !showAdvanced;
-            const advSection = document.getElementById('advanced-settings');
-            const advBtnText = document.getElementById('advanced-btn-text');
-            if (showAdvanced) {
-                advSection.classList.remove('hidden');
-                advBtnText.innerText = '⚙️ こまかいルール（ヒント・ぎょう の せんたく）をとじる';
-            } else {
-                advSection.classList.add('hidden');
-                advBtnText.innerText = '⚙️ こまかいルール（ヒント・ぎょう の せんたく）をひらく';
-            }
-        }
-
-        // 行の複数トグル選択
         function toggleRowSelection(rowKey, btn) {
-            const index = config.selectedRows.indexOf(rowKey);
+            const index = config.selectedRowsOmote.indexOf(rowKey);
             if (index > -1) {
-                // すでに選択されている場合
-                if (config.selectedRows.length <= 1) {
-                    showFloatingTextOnMenu('1つは えらんでね！', '#d97706');
+                if (config.selectedRowsOmote.length <= 1) {
+                    showFloatingTextOnMenu('1つは えらんでね！', 'var(--caution-ink)');
                     return;
                 }
-                config.selectedRows.splice(index, 1);
-                btn.classList.remove('bg-sky-600', 'text-white', 'border-sky-700');
-                btn.classList.add('bg-white', 'text-slate-700', 'border-amber-200');
+                config.selectedRowsOmote.splice(index, 1);
+                btn.classList.remove('is-selected');
             } else {
-                // 新しく選択する場合
-                config.selectedRows.push(rowKey);
-                btn.classList.add('bg-sky-600', 'text-white', 'border-sky-700');
-                btn.classList.remove('bg-white', 'text-slate-700', 'border-amber-200');
+                config.selectedRowsOmote.push(rowKey);
+                btn.classList.add('is-selected');
             }
             updateRowSelectionUI();
         }
 
-        // すべてえらぶ / リセット
         function selectAllRows(select) {
             const rowKeys = ['a', 'ka', 'sa', 'ta', 'na', 'ha', 'ma', 'ya', 'ra', 'wa'];
             const buttons = document.querySelectorAll('.btn-row-select');
-            
             if (select) {
-                config.selectedRows = [...rowKeys];
-                buttons.forEach(btn => {
-                    btn.classList.add('bg-sky-600', 'text-white', 'border-sky-700');
-                    btn.classList.remove('bg-white', 'text-slate-700', 'border-amber-200');
-                });
+                config.selectedRowsOmote = [...rowKeys];
+                buttons.forEach(btn => btn.classList.add('is-selected'));
             } else {
-                // リセット時は「あ行」のみを選択した状態にする
-                config.selectedRows = ['a'];
+                config.selectedRowsOmote = ['a'];
                 buttons.forEach(btn => {
-                    const row = btn.getAttribute('data-row');
-                    if (row === 'a') {
-                        btn.classList.add('bg-sky-600', 'text-white', 'border-sky-700');
-                        btn.classList.remove('bg-white', 'text-slate-700', 'border-amber-200');
-                    } else {
-                        btn.classList.remove('bg-sky-600', 'text-white', 'border-sky-700');
-                        btn.classList.add('bg-white', 'text-slate-700', 'border-amber-200');
-                    }
+                    btn.classList.toggle('is-selected', btn.getAttribute('data-row') === 'a');
                 });
             }
             updateRowSelectionUI();
         }
 
-        // 選択された行のラベル説明更新
         function updateRowSelectionUI() {
             const desc = document.getElementById('row-desc');
-            if (config.selectedRows.length === 10) {
-                desc.innerText = "ぜんぶの 行（あ〜ん）を まぜて れんしゅうします！";
+            if (config.selectedRowsOmote.length === 10) {
+                desc.innerText = "ぜんぶの 行を まぜて れんしゅうするよ！";
             } else {
                 const rowNames = {
                     'a': 'あ', 'ka': 'か', 'sa': 'さ', 'ta': 'た', 'na': 'な',
                     'ha': 'は', 'ma': 'ま', 'ya': 'や', 'ra': 'ら', 'wa': 'わをん'
                 };
-                // 元の配列（五十音順）に合わせてソートして並べる
-                const sortedKeys = ['a', 'ka', 'sa', 'ta', 'na', 'ha', 'ma', 'ya', 'ra', 'wa'].filter(k => config.selectedRows.includes(k));
+                const sortedKeys = ['a', 'ka', 'sa', 'ta', 'na', 'ha', 'ma', 'ya', 'ra', 'wa'].filter(k => config.selectedRowsOmote.includes(k));
                 const selectedNames = sortedKeys.map(r => rowNames[r] + '行');
-                desc.innerText = `えらんだ行：${selectedNames.join('、')} を れんしゅうします！`;
+                desc.innerText = `えらんだ行：${selectedNames.join('、')} を れんしゅうするよ！`;
+            }
+            updateSettingsSummary();
+        }
+
+        function toggleUraRowSelection(rowKey, btn) {
+            const index = config.selectedRowsUra.indexOf(rowKey);
+            if (index > -1) {
+                if (config.selectedRowsUra.length <= 1) {
+                    showFloatingTextOnMenu('1つは えらんでね！', 'var(--caution-ink)');
+                    return;
+                }
+                config.selectedRowsUra.splice(index, 1);
+                btn.classList.remove('is-selected');
+            } else {
+                config.selectedRowsUra.push(rowKey);
+                btn.classList.add('is-selected');
+            }
+            updateUraRowSelectionUI();
+        }
+
+        function selectUraGroupPreset(preset) {
+            if (preset === 'daku') {
+                config.selectedRowsUra = ['ga', 'za', 'da', 'ba', 'pa'];
+            } else if (preset === 'yoon') {
+                config.selectedRowsUra = ['yoon1', 'yoon2', 'yoon3'];
+            } else {
+                config.selectedRowsUra = [...URA_GROUP_ORDER];
+            }
+            document.querySelectorAll('.btn-ura-select').forEach(btn => {
+                btn.classList.toggle('is-selected', config.selectedRowsUra.includes(btn.getAttribute('data-ura-row')));
+            });
+            updateUraRowSelectionUI();
+        }
+
+        function updateUraRowSelectionUI() {
+            const desc = document.getElementById('ura-row-desc');
+            if (!desc) return;
+            const totalCount = URA_ROMAJI_DATA.filter(q => config.selectedRowsUra.includes(q.row)).length;
+            if (config.selectedRowsUra.length === URA_GROUP_ORDER.length) {
+                desc.innerText = `ぜんぶの グループを まぜて れんしゅうするよ！（${totalCount}おん）`;
+            } else {
+                const sorted = URA_GROUP_ORDER.filter(k => config.selectedRowsUra.includes(k));
+                desc.innerText = `えらんだグループ：${sorted.map(k => URA_GROUP_NAMES[k]).join('・')}（${totalCount}おん）`;
             }
             updateSettingsSummary();
         }
@@ -528,16 +1248,43 @@
             area.appendChild(container);
         }
 
+        function clearNextTimer() {
+            if (state.nextTimerId) {
+                clearTimeout(state.nextTimerId);
+                state.nextTimerId = null;
+            }
+        }
+
+        function resetToTitle() {
+            clearNextTimer();
+            state.isPlaying = false;
+            state.isTransitioning = false;
+            document.getElementById('game-screen').classList.add('hidden');
+            document.getElementById('result-screen').classList.add('hidden');
+            document.getElementById('start-screen').classList.remove('hidden');
+            syncRomajiStyleUI();
+            if (config.variant === 'ura') startUraPreviewLoop();
+        }
+
         function startGame() {
+            clearNextTimer();
+            stopUraPreviewLoop();
             SpeechManager.unlock();
-            ProgressManager.markPlayed('roman0');
+            const activeStepId = getActiveStepId();
+            const activeData = getActiveRomajiData();
+            const activeRows = getActiveSelectedRows();
+            ProgressManager.markPlayed(activeStepId);
             document.getElementById('start-screen').classList.add('hidden');
+            document.getElementById('result-screen').classList.add('hidden');
             document.getElementById('game-screen').classList.remove('hidden');
             setupKeyboard();
+
             state.isPlaying = true;
             state.isTransitioning = false;
             state.score = 0;
+            state.combo = 0;
             state.currentIndex = 0;
+            state.currentStep = 0;
             state.correctCount = 0;
             state.totalKeyStrokes = 0;
             state.correctKeyStrokes = 0;
@@ -545,30 +1292,46 @@
             state.rowStats = {};
             state.currentQuestionHadMiss = false;
 
-            // 1. まず基本問題データを用意
-            let baseQuestions = [...ROMAJI_DATA];
-            
-            // 2. 選択された行のフィルターを適用 (複数行対応)
-            baseQuestions = baseQuestions.filter(q => config.selectedRows.includes(q.row));
+            const styleSnapshot = RomajiStyle.getStyle();
+            let baseQuestions = activeData
+                .filter(q => activeRows.includes(q.row))
+                .map(q => ({ kana: q.kana, row: q.row, romaji: RomajiStyle.getKanaRomaji(q.kana, styleSnapshot) }));
 
-            // 3. 並び順（順番かシャッフルか）
             if (config.mode === 'random') {
                 baseQuestions.sort(() => Math.random() - 0.5);
             }
-
-            // 4. 問題数設定の反映
             if (config.count !== 'all') {
-                baseQuestions = baseQuestions.slice(0, Math.min(baseQuestions.length, parseInt(config.count)));
+                baseQuestions = baseQuestions.slice(0, Math.min(baseQuestions.length, parseInt(config.count, 10)));
             }
+            if (baseQuestions.length === 0) {
+                baseQuestions = activeData.slice(0, 10).map(q => ({ kana: q.kana, row: q.row, romaji: RomajiStyle.getKanaRomaji(q.kana, styleSnapshot) }));
+            }
+
             state.questions = baseQuestions;
-
-            // 例外ガード
-            if (state.questions.length === 0) {
-                state.questions = [...ROMAJI_DATA].slice(0, config.count === 'all' ? ROMAJI_DATA.length : parseInt(config.count));
-            }
-
             state.startTime = Date.now();
+            updateUI();
             nextQuestion();
+        }
+
+        function renderSlots(romaji) {
+            const container = document.getElementById('slots-container');
+            container.innerHTML = '';
+            container.classList.toggle('is-three-slots', romaji.length >= 3);
+            for (let i = 0; i < romaji.length; i++) {
+                if (i > 0) {
+                    const plus = document.createElement('span');
+                    plus.className = 'r0-plus';
+                    plus.setAttribute('aria-hidden', 'true');
+                    plus.textContent = '＋';
+                    container.appendChild(plus);
+                }
+                const isLast = i === romaji.length - 1;
+                const roleClass = isLast ? 'slot-vowel' : (i === 0 ? 'slot-consonant' : 'slot-middle');
+                const slot = document.createElement('div');
+                slot.id = `slot-${i}`;
+                slot.className = `slot ${roleClass}${i === 0 ? ' active' : ''}`;
+                container.appendChild(slot);
+            }
         }
 
         function nextQuestion() {
@@ -580,58 +1343,42 @@
             }
             const q = state.questions[state.currentIndex];
             state.currentQuestionHadMiss = false;
-            document.getElementById('target-kana').innerText = q.kana;
-            
-            const s1 = document.getElementById('slot-1');
-            const s2 = document.getElementById('slot-2');
-            const plus = document.getElementById('plus-sign');
-            
-            if (q.romaji.length === 1) {
-                // あ行の場合：1文字スロット
-                s1.classList.add('hidden');
-                plus.classList.add('hidden');
-                
-                s2.innerText = '';
-                s2.className = 'slot slot-vowel active';
-                state.currentStep = 1; 
-            } else {
-                // 2文字スロット
-                s1.classList.remove('hidden');
-                plus.classList.remove('hidden');
-                
-                s1.innerText = ''; 
-                s1.className = 'slot slot-consonant active';
-                s2.innerText = ''; 
-                s2.className = 'slot slot-vowel';
-                state.currentStep = 0; 
-            }
-            
+            state.currentStep = 0;
+
+            document.getElementById('q-progress').textContent = `もんだい: ${state.currentIndex + 1} / ${state.questions.length}`;
+            const targetKanaEl = document.getElementById('target-kana');
+            targetKanaEl.innerText = q.kana;
+            targetKanaEl.classList.toggle('is-multi-kana', q.kana.length >= 2);
+            renderSlots(q.romaji);
             updateGuide();
             highlightTargetKey();
         }
 
         function updateGuide() {
             const q = state.questions[state.currentIndex];
-            const targetChar = q.romaji.length === 1 ? q.romaji[0] : q.romaji[state.currentStep];
             const msgEl = document.getElementById('guide-msg');
-            msgEl.innerText = `「${targetChar}」を うってみよう！`;
+            if (!q || !msgEl) return;
+            if (config.hint) {
+                const targetChar = q.romaji[state.currentStep];
+                msgEl.innerText = `「${targetChar}」を うってみよう！`;
+            } else {
+                msgEl.innerText = 'この ひらがなの ローマじを うってみよう！';
+            }
         }
 
         function highlightTargetKey() {
-            document.querySelectorAll('.key').forEach(k => k.classList.remove('target-consonant', 'target-vowel'));
-            if (!config.hint) return; 
+            document.querySelectorAll('.key').forEach(k => k.classList.remove('target-consonant', 'target-middle', 'target-vowel'));
+            if (!config.hint) return;
 
             const q = state.questions[state.currentIndex];
-            const targetChar = q.romaji.length === 1 ? q.romaji[0] : q.romaji[state.currentStep];
+            if (!q) return;
+            const targetChar = q.romaji[state.currentStep];
             const keyEl = document.getElementById(`key-${targetChar}`);
-            
-            if (keyEl) {
-                if (q.romaji.length === 1 || state.currentStep === 1) {
-                    keyEl.classList.add('target-vowel');
-                } else {
-                    keyEl.classList.add('target-consonant');
-                }
-            }
+            if (!keyEl) return;
+
+            const isVowelStep = state.currentStep === q.romaji.length - 1;
+            const roleClass = isVowelStep ? 'target-vowel' : (state.currentStep === 0 ? 'target-consonant' : 'target-middle');
+            keyEl.classList.add(roleClass);
         }
 
         function handleKeyInput(rawKey) {
@@ -651,13 +1398,12 @@
                 setTimeout(() => keyEl.classList.remove('active'), 100);
             }
 
-            const targetChar = q.romaji.length === 1 ? q.romaji[0] : q.romaji[state.currentStep];
-
+            const targetChar = q.romaji[state.currentStep];
             if (key === targetChar) {
                 state.correctKeyStrokes++;
                 handleSuccess(key);
             } else {
-                handleMiss(key);
+                handleMiss();
             }
         }
 
@@ -669,28 +1415,21 @@
         function handleSuccess(key) {
             AudioManager.playTone(440 + state.currentStep * 100, 'triangle', 0.15, 0.1);
             const q = state.questions[state.currentIndex];
-            
-            if (q.romaji.length === 1) {
-                const slot2 = document.getElementById('slot-2');
-                slot2.innerText = key;
-                slot2.classList.add('filled');
-                slot2.classList.remove('active');
-                
-                finishQuestion();
-            } else {
-                const slot = document.getElementById(`slot-${state.currentStep + 1}`);
+            const slot = document.getElementById(`slot-${state.currentStep}`);
+            if (slot) {
                 slot.innerText = key;
                 slot.classList.add('filled');
                 slot.classList.remove('active');
+            }
 
-                if (state.currentStep === 0) {
-                    state.currentStep = 1;
-                    document.getElementById('slot-2').classList.add('active');
-                    updateGuide();
-                    highlightTargetKey();
-                } else {
-                    finishQuestion();
-                }
+            if (state.currentStep < q.romaji.length - 1) {
+                state.currentStep++;
+                const nextSlot = document.getElementById(`slot-${state.currentStep}`);
+                if (nextSlot) nextSlot.classList.add('active');
+                updateGuide();
+                highlightTargetKey();
+            } else {
+                finishQuestion();
             }
         }
 
@@ -709,48 +1448,49 @@
             updateUI();
             showFloatingText('せいかい！', 'var(--success)');
             MicroReward.pop(document.getElementById('slots-container'));
-            
-            const waitTime = config.hint ? 750 : 400;
-            setTimeout(nextQuestion, waitTime);
+
+            const waitTime = config.hint ? 720 : 420;
+            state.nextTimerId = setTimeout(nextQuestion, waitTime);
         }
 
-        function handleMiss(key) {
+        function handleMiss() {
             AudioManager.play('ng');
             state.combo = 0;
             state.currentQuestionHadMiss = true;
             updateUI();
             showFloatingText('おしい！ もういちど', 'var(--caution-ink)');
             MicroReward.shake(document.getElementById('slots-container'));
-            
+
             const q = state.questions[state.currentIndex];
             if (q && q.row) {
                 if (!state.rowStats[q.row]) state.rowStats[q.row] = { tested: 0, correct: 0, misses: 0 };
                 state.rowStats[q.row].misses++;
             }
-            const currentStepChar = q.romaji.length === 1 ? q.romaji[0] : q.romaji[state.currentStep];
-            const missKey = q.kana + '(' + currentStepChar + ')';
+            const currentStepChar = q.romaji[state.currentStep];
+            const missKey = `${q.kana}(${currentStepChar})`;
             state.mistakes[missKey] = (state.mistakes[missKey] || 0) + 1;
         }
 
         function updateUI() {
             document.getElementById('score').innerText = state.score;
             document.getElementById('combo').innerText = state.combo;
-            document.getElementById('combo-container').style.visibility = state.combo > 1 ? 'visible' : 'hidden';
+            const comboEl = document.getElementById('combo-container');
+            if (comboEl) comboEl.classList.toggle('is-hidden', state.combo <= 1);
         }
 
         function showFloatingText(text, color) {
+            const card = document.querySelector('#game-screen .r0-game-card');
+            if (!card) return;
             const el = document.createElement('div');
             el.className = 'floating-text';
             el.innerText = text;
             el.style.color = color;
-            el.style.left = '50%';
-            el.style.top = '40%';
-            el.style.transform = 'translateX(-50%)';
-            document.getElementById('game-screen').appendChild(el);
-            setTimeout(() => el.remove(), 800);
+            card.appendChild(el);
+            setTimeout(() => el.remove(), 860);
         }
 
         function endGame() {
+            clearNextTimer();
             state.isPlaying = false;
             state.isTransitioning = false;
             state.endTime = Date.now();
@@ -759,7 +1499,7 @@
 
             document.getElementById('game-screen').classList.add('hidden');
             document.getElementById('result-screen').classList.remove('hidden');
-            
+
             document.getElementById('final-score').innerText = state.score;
             document.getElementById('final-count').innerText = state.correctCount;
             document.getElementById('final-time').innerText = timeTaken;
@@ -767,24 +1507,28 @@
 
             const stats = document.getElementById('result-stats');
             const missKeys = Object.keys(state.mistakes);
-            
+            const isPerfect = missKeys.length === 0 && state.correctCount > 0;
+            const titleEl = document.getElementById('result-title');
+            if (titleEl) {
+                titleEl.textContent = isPerfect ? 'ぜんぶ いっぱつ！' : 'よく がんばったね！';
+            }
+
             if (missKeys.length > 0) {
-                stats.innerHTML = '<p class="font-bold text-slate-700 mb-2 text-base">つぎに ためす もじ</p>' + 
-                                 '<div class="flex flex-wrap justify-center">' +
-                                 missKeys.map(k => `<span class="inline-block bg-amber-50 px-3 py-1.5 rounded-full m-1 text-amber-800 font-bold border border-amber-200">${k}</span>`).join('') +
-                                 '</div>';
-                document.getElementById('feedback-text').innerText = "よく がんばったね！";
+                stats.innerHTML = `<div class="r0-review-box"><p class="r0-review-title">つぎに ためす もじ</p><div class="r0-miss-list">${missKeys.map(k => `<span class="r0-miss-chip">${k}</span>`).join('')}</div></div>`;
                 AudioManager.play('clear');
             } else {
-                stats.innerHTML = '<p class="text-lg font-extrabold" style="color: var(--success);">👑 ミスなし クリア！</p>';
-                document.getElementById('feedback-text').innerText = "";
+                stats.innerHTML = '';
                 AudioManager.play('perfect');
             }
-            const isAllChars = (config.selectedRows.length === 10 && config.count === 'all') || state.correctCount >= ROMAJI_DATA.length;
-            const isPerfect = missKeys.length === 0 && state.correctCount > 0;
+
+            const activeStepId = getActiveStepId();
+            const activeData = getActiveRomajiData();
+            const activeRows = getActiveSelectedRows();
+            const allGroupsCount = config.variant === 'ura' ? URA_GROUP_ORDER.length : 10;
+            const isAllChars = (activeRows.length === allGroupsCount && config.count === 'all') || state.correctCount >= activeData.length;
             const missCount = Object.values(state.mistakes).reduce((a, b) => a + b, 0);
             const firstTryTotal = Object.values(state.rowStats).reduce((s, r) => s + (r.correct || 0), 0);
-            const recRes = ProgressManager.recordSession('roman0', {
+            const recRes = ProgressManager.recordSession(activeStepId, {
                 totalQuestions: state.questions.length,
                 clearCount: state.correctCount,
                 firstTryCorrect: firstTryTotal,
@@ -796,7 +1540,8 @@
                     mode: config.mode,
                     hint: config.hint,
                     questionCount: state.questions.length,
-                    selectedRows: [...config.selectedRows]
+                    selectedRows: [...activeRows],
+                    romajiStyle: RomajiStyle.getStyle()
                 },
                 itemsTested: state.questions.map(q => q.kana),
                 itemMistakes: { ...state.mistakes },
@@ -804,12 +1549,15 @@
                 allChars: isAllChars,
                 perfect: isPerfect
             });
-            const progressInfo = recRes ? recRes.progressInfo : ProgressManager.markCleared('roman0', { allChars: isAllChars, perfect: isPerfect });
+            const progressInfo = recRes ? recRes.progressInfo : ProgressManager.markCleared(activeStepId, { allChars: isAllChars, perfect: isPerfect });
+            if (recRes && recRes.justUnlockedUra) {
+                syncVariantAvailability();
+            }
             if (window.ProgressUI && recRes) {
                 ProgressUI.renderGameResultBanner(document.getElementById('progress-feedback-slot'), recRes);
             }
             CelebrationManager.celebrate(progressInfo, { isPerfect });
-            AppShell.mountResultNav('#result-screen', 'roman0');
+            AppShell.mountResultNav('#result-screen', activeStepId);
         }
 
         window.addEventListener('DOMContentLoaded', () => {
@@ -818,7 +1566,17 @@
                 hasProgress: () => state.correctCount > 0 || state.totalKeyStrokes > 0
             });
             AppShell.bindSettingsDisclosure('#settings-toggle-btn', '#settings-panel');
-            updateSettingsSummary();
+            const params = new URLSearchParams(window.location.search);
+            const requestedVariant = params.get('mode') === 'ura' ? 'ura' : 'omote';
+            syncVariantAvailability();
+            setVariant(requestedVariant, requestedVariant === 'ura');
+            updateUraRowSelectionUI();
+            window.addEventListener('settingsChanged', syncRomajiStyleUI);
+            window.addEventListener('progressChanged', syncVariantAvailability);
+            window.addEventListener('storage', () => {
+                syncVariantAvailability();
+                syncRomajiStyleUI();
+            });
         });
     </script>
 </body>

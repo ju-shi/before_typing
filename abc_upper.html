@@ -2,14 +2,14 @@
 <html lang="ja">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-    <title>おおもじあて｜キーボードへのみち 4F</title>
-    <link rel="stylesheet" href="css/common.css?v=3.6">
-    <link rel="stylesheet" href="css/tower-theme.css?v=3.8">
-    <link rel="stylesheet" href="css/progress.css?v=3.6">
-    <script src="js/common.js?v=3.6"></script>
-    <script src="js/progress_analytics.js?v=3.6"></script>
-    <script src="js/progress_ui.js?v=3.7"></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>おおもじあて｜キーボードへのみち 4</title>
+    <link rel="stylesheet" href="css/common.css?v=4.7">
+    <link rel="stylesheet" href="css/tower-theme.css?v=4.7">
+    <link rel="stylesheet" href="css/progress.css?v=4.7">
+    <script src="js/common.js?v=4.7"></script>
+    <script src="js/progress_analytics.js?v=4.7"></script>
+    <script src="js/progress_ui.js?v=4.7"></script>
     <style>
         body {
             min-height: 100vh;
@@ -21,30 +21,29 @@
             touch-action: manipulation;
         }
 
-        /* ゲームボード（上下2列のレスポンシブな折り返しレイアウト） */
+        /* ゲームボード（上下2列のレスポンシブ5列グリッド） */
         .game-board { 
             display: flex; 
             flex-direction: column; 
-            gap: 15px; 
-            padding: 20px; 
+            gap: 14px; 
+            padding: 18px 16px; 
             background: var(--surface); 
             border: 2.5px solid var(--border-color);
-            border-radius: 26px; 
+            border-radius: 24px; 
             box-shadow: 0 6px 0 rgba(234, 217, 190, 0.45); 
-            width: 95%; 
-            max-width: 620px; 
+            width: 100%; 
+            max-width: 600px; 
             align-items: center;
             margin: 0 auto;
         }
         
-        /* カードが横に1列に並ぶコンテナ */
+        /* カードが横に5列で必ず収まるコンテナ */
         .card-container { 
-            display: flex; 
-            flex-direction: row; 
-            flex-wrap: nowrap; 
-            justify-content: center; 
-            gap: 10px; 
-            width: 100%; 
+            display: grid;
+            grid-template-columns: repeat(5, minmax(0, 1fr));
+            gap: clamp(5px, 1.8vw, 10px); 
+            width: 100%;
+            align-items: center;
         }
 
         /* 矢印ガイド付きの仕切り線コンテナ */
@@ -52,21 +51,21 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            gap: 15px;
+            gap: 10px;
             width: 100%;
-            margin: 5px 0;
+            margin: 2px 0;
             user-select: none;
         }
         
         .board-arrow-text {
             font-size: 13px;
-            font-weight: bold;
-            color: #bdc3c7;
-            letter-spacing: 1px;
+            font-weight: 800;
+            color: var(--text-sub);
+            letter-spacing: 0.04em;
         }
 
         .board-arrow {
-            font-size: 16px;
+            font-size: 15px;
             color: var(--primary);
             display: inline-block;
             animation: bounceUp 0.6s 2 ease-in-out;
@@ -80,69 +79,74 @@
         
         /* ドラッグ/タップ用アルファベットカード */
         .draggable { 
-            width: 82px; height: 90px; background: var(--primary); color: #FFFFFF; 
+            width: 100%;
+            max-width: 86px;
+            justify-self: center;
+            height: clamp(68px, 19vw, 88px);
+            background: var(--primary); color: #FFFFFF; 
             display: flex; flex-direction: column; justify-content: center; align-items: center; 
             border-radius: 16px; cursor: grab;
             box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.28), 0 5px 0 var(--primary-shadow); 
             transition: transform var(--dur-instant) ease, box-shadow var(--dur-instant) ease;
             user-select: none;
+            touch-action: none;
         }
         .draggable:active { transform: translateY(3px); box-shadow: 0 2px 0 var(--primary-shadow); }
+        .draggable:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
         
         /* タブレット・スマホ用の選択中スタイル */
         .draggable.selected {
-            transform: scale(1.1) translateY(-5px);
-            box-shadow: 0 0 0 4px var(--primary), 0 10px 20px rgba(52, 152, 219, 0.4);
+            transform: scale(1.06) translateY(-4px);
+            box-shadow: 0 0 0 4px var(--gold), 0 8px 18px rgba(2, 119, 189, 0.35);
             z-index: 10;
         }
+        .draggable.is-dragging {
+            width: var(--drag-w, 72px);
+            max-width: none;
+            height: var(--drag-h, 76px);
+            opacity: 0.94;
+            cursor: grabbing;
+        }
 
-        .main-char { font-size: 38px; font-weight: 800; line-height: 1; }
-        .reading-char { font-size: 13px; margin-top: 4px; font-weight: normal; opacity: 0.9; }
+        .main-char { font-size: clamp(24px, 7vw, 38px); font-weight: 800; line-height: 1; }
+        .reading-char { font-size: clamp(11px, 2.7vw, 13px); margin-top: 3px; font-weight: 700; opacity: 0.96; white-space: nowrap; }
 
         /* ドロップゾーン */
         .dropzone { 
-            width: 88px; height: 80px; border: 2.5px dashed var(--border-strong); 
-            display: flex; justify-content: center; align-items: center; 
-            font-size: 40px; font-weight: 800; color: var(--text-sub); border-radius: 16px; 
+            width: 100%;
+            max-width: 86px;
+            justify-self: center;
+            height: clamp(68px, 19vw, 84px);
+            border: 2.5px dashed var(--border-strong); 
+            display: flex; justify-content: center; align-items: center; flex-direction: column;
+            font-size: clamp(26px, 7.5vw, 40px); font-weight: 800; color: var(--text-sub); border-radius: 16px; 
             background: var(--surface-subtle);
             transition: all var(--dur-instant) ease;
             cursor: pointer;
             user-select: none;
         }
+        .dropzone:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
         .dropzone.success { border-style: solid; border-color: var(--success); color: var(--success); background: var(--success-soft); }
+        .pair-main { font-size: clamp(20px, 5.5vw, 26px); font-weight: 800; line-height: 1.05; color: var(--success); }
+        .pair-sub { font-size: clamp(14px, 3.8vw, 17px); font-weight: 800; line-height: 1.1; color: var(--text-main); }
 
-        @keyframes pop { 50% { transform: scale(1.15); } }
-        
-        .btn { padding: 15px 40px; font-size: 20px; cursor: pointer; border-radius: 50px; border: none; background: var(--primary); color: white; font-weight: bold; box-shadow: 0 4px 15px rgba(0,0,0,0.1); transition: 0.3s; }
-        .btn:hover { transform: scale(1.05); }
+        #status-msg { font-size: 16px; font-weight: 800; color: var(--text-sub); margin-bottom: 10px; min-height: 24px; }
 
-        /* つぎのステージへボタン（画面中央にポップアップ配置） */
-        #nextBtn { 
-            position: fixed; 
-            top: 50%; 
-            left: 50%; 
-            transform: translate(-50%, -50%) scale(0.5); 
-            z-index: 600; 
-            background: var(--gold);
-            color: var(--gold-ink);
-            box-shadow: 0 6px 0 var(--gold-shadow), 0 14px 30px rgba(202, 138, 4, 0.35); 
-            font-size: clamp(20px, 5vw, 28px);
-            padding: 22px 50px;
-            border-radius: 60px;
-            border: 3px solid #FFFFFF;
-            visibility: hidden;
-            opacity: 0;
-            transition: all 280ms cubic-bezier(0.175, 0.885, 0.32, 1.275);
-            white-space: nowrap;
+        /* 盤面直下の「つぎの ステージへ！」アクション */
+        .stage-next-wrap {
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            margin-top: 14px;
         }
-        #nextBtn.show {
-            visibility: visible;
-            opacity: 1;
-            transform: translate(-50%, -50%) scale(1);
+        .stage-next-wrap.hidden {
+            display: none !important;
         }
-
-        .stats-card { background: #fff; padding: 20px; border-radius: 20px; border: 2px solid #eee; margin: 15px auto; box-shadow: 0 10px 20px rgba(0,0,0,0.05); width: 100%; max-width: 440px; }
-        .stat-detail { text-align: left; font-size: 16px; color: #555; margin: 10px 0; display: flex; justify-content: space-between; border-bottom: 1px dashed #eee; padding-bottom: 5px; }
+        #nextBtn {
+            min-height: 56px;
+            padding: 12px 28px;
+            font-size: 18px;
+        }
 
         /* アプリ別テーマカラー（おおもじ = Teal） */
         .collection-container {
@@ -151,101 +155,21 @@
             box-shadow: none !important;
         }
 
-        /* ドーナツグラフスタイル */
-        .donut-chart {
-            width: 140px;
-            height: 140px;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            position: relative;
-            margin: 15px auto;
-            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
-        }
-        .donut-chart::before {
-            content: "";
-            position: absolute;
-            width: 95px;
-            height: 95px;
-            background: white;
-            border-radius: 50%;
-        }
-        .donut-chart-text {
-            position: relative;
-            z-index: 1;
-            font-size: 24px;
-            font-weight: bold;
-            color: #333;
-            text-align: center;
-            line-height: 1.2;
-        }
-        .donut-chart-text span {
-            font-size: 13px;
-            display: block;
-            color: #7f8c8d;
-            font-weight: normal;
-        }
-
-        /* グラフの凡例 */
-        .legend-container {
-            display: flex;
-            justify-content: center;
-            gap: 15px;
-            margin: 10px 0;
-            font-size: 13px;
-            font-weight: bold;
-        }
-        .legend-item {
-            display: flex;
-            align-items: center;
-            gap: 5px;
-        }
-        .legend-color {
-            width: 12px;
-            height: 12px;
-            border-radius: 3px;
-        }
-
-        /* スマホ・極小画面用レイアウト調整 */
-        @media (max-width: 600px) {
-            .char-slot {
-                border-width: 1.5px;
-                border-radius: 4px;
-            }
-            .collection-container {
-                padding: 10px 5px;
-            }
+        @media (max-width: 480px) {
+            body { padding: 12px 10px; }
             .game-board {
                 gap: 10px;
-                padding: 12px;
+                padding: 12px 8px;
+                border-radius: 20px;
             }
             .card-container {
-                gap: 8px;
+                gap: 4px;
             }
-            .draggable {
-                width: 64px; height: 72px;
-                box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.28), 0 4px 0 var(--primary-shadow);
-                border-radius: 14px;
-            }
-            .draggable:active { transform: translateY(3px); }
-            .main-char { font-size: 28px; }
-            .reading-char { font-size: 10px; }
-            .dropzone {
-                width: 68px; height: 64px;
-                font-size: 30px;
-                border-radius: 10px;
+            .draggable, .dropzone {
+                border-radius: 12px;
                 border-width: 2px;
             }
-            .board-divider-container {
-                margin: 2px 0;
-            }
-            .board-arrow-text {
-                font-size: 11px;
-            }
-            .board-arrow {
-                font-size: 13px;
-            }
+            #status-msg { font-size: 14.5px; }
         }
     </style>
 </head>
@@ -254,7 +178,7 @@
         <div id="start-screen" class="screen screen-active">
             <div class="tower-card-banner tower-card-banner--step-4 tower-inline-banner">
                 <div class="tower-banner-inner">
-                    <span class="tower-banner-pill"><span>4だんめ・どだいエリア</span></span>
+                    <span class="tower-banner-pill"><span>4</span></span>
                     <h1 class="tower-banner-title">おおもじあて</h1>
                 </div>
             </div>
@@ -297,7 +221,7 @@
                             <div class="toggle-group">
                                 <button id="qNum5" class="toggle-item active" onclick="setQuestionNum(5)">5もん</button>
                                 <button id="qNum10" class="toggle-item" onclick="setQuestionNum(10)">10もん</button>
-                                <button id="qNumAll" class="toggle-item" onclick="setQuestionNum(26)">ぜんぶ</button>
+                                <button id="qNumAll" class="toggle-item" onclick="setQuestionNum(26)">ぜんぶ (26もん)</button>
                             </div>
                         </div>
 
@@ -315,12 +239,12 @@
 
         <div id="game-screen" class="screen">
             <div class="game-header">
-                <div id="q-counter">もんだい: 1 / 26</div>
+                <div id="q-counter">できた: 0 / 5</div>
                 <div id="score-counter">1かいで OK: 0</div>
                 <button type="button" class="game-quit-btn" onclick="Navigation.showQuitModal(() => goToStartScreen())">おわる</button>
             </div>
 
-            <div id="status-msg">こもじ を うえに はこぼう！</div>
+            <div id="status-msg">こもじを うえに はこぼう！</div>
 
             <!-- 上下グリッド式のゲームボード -->
             <div class="game-board">
@@ -338,19 +262,29 @@
                 <div class="card-container" id="sources"></div>
             </div>
 
-            <!-- 画面中央付近に表示される、押しやすいつぎのステージボタン -->
-            <button class="btn-pop btn-pop-success" id="nextBtn" onclick="startRound()">つぎの ステージへ！ ➔</button>
+            <!-- 盤面直下の押しやすいつぎのステージボタン -->
+            <div class="stage-next-wrap hidden" id="nextBtnWrap">
+                <button type="button" class="tower-start-btn" id="nextBtn" onclick="startRound()">つぎの ステージへ！ ➔</button>
+            </div>
 
             <div class="collection-container" id="collectionContainer">
                 <div class="collection-header">
-                    <div style="font-size: 11px; color: var(--text-sub); font-weight: bold; letter-spacing: 0.5px;">こたえたアルファベット</div>
-                    <div id="layoutControls">
-                        <button id="layoutHideBtn" class="layout-switch-btn" onclick="switchMapLayout('hide')">かくす</button>
-                        <button id="layoutAbcBtn" class="layout-switch-btn active" onclick="switchMapLayout('abc')">ABC</button>
-                        <button id="layoutKbdBtn" class="layout-switch-btn" onclick="switchMapLayout('keyboard')">キーボード</button>
+                    <div class="collection-title-group">
+                        <span class="collection-title">こたえた アルファベット</span>
+                        <span class="collection-count" id="collectionCount">0/26</span>
                     </div>
+                    <div class="collection-segment" id="layoutControls" role="group" aria-label="ならびかた">
+                        <button type="button" id="layoutAbcBtn" class="collection-seg-btn active" onclick="switchMapLayout('abc')">ABC</button>
+                        <button type="button" id="layoutKbdBtn" class="collection-seg-btn" onclick="switchMapLayout('keyboard')">キーボード</button>
+                    </div>
+                    <button type="button" id="layoutCloseBtn" class="collection-close-btn" onclick="setMapVisible(false)" aria-expanded="true">とじる ▲</button>
                 </div>
                 <div class="collection-grid" id="collectionGrid"></div>
+                <button type="button" id="layoutOpenBtn" class="collection-reopen-btn" onclick="setMapVisible(true)" aria-expanded="false">
+                    <span>こたえた アルファベットを みる</span>
+                    <span class="collection-count" id="collectionReopenCount">0/26</span>
+                    <span aria-hidden="true">▼</span>
+                </button>
             </div>
         </div>
 
@@ -360,8 +294,8 @@
                     <img src="images/tower_mascot.png" alt="ひよこ けんちくし マスコット" onerror="this.style.display='none';">
                 </div>
                 <div style="text-align:left; flex:1; min-width:0;">
-                    <span class="tower-result-badge"><span>4だんめ クリア！</span></span>
-                    <h2 class="result-title" style="font-size: 1.5rem; font-weight: 800; color: var(--text-main); margin: 0;">けっか</h2>
+                    <span class="tower-result-badge"><span>4 クリア！</span></span>
+                    <h2 id="result-title" class="result-title" style="font-size: 1.45rem; font-weight: 800; color: var(--text-main); margin: 0;">よく がんばったね！</h2>
                 </div>
             </div>
             <div id="result-content" style="width: 100%;"></div>
@@ -411,9 +345,9 @@
         ];
 
         let globalCleared = new Set(), sessionCleared = new Set(), startTime, roundSolved = 0;
-        let isSoundEnabled = SettingsManager.get('soundEnabled');
         let voiceMode = SettingsManager.get('voiceMode');
         let currentLayout = 'abc';
+        let isMapVisible = true;
         let totalQuestionsLimit = 5;
         let gameSessionList = [];
         let currentRoundLength = 0;
@@ -421,8 +355,11 @@
         let selectedChar = null;
         let selectedElement = null;
         let activeDragEl = null;
+        let isDragging = false;
+        let suppressClick = false;
         let touchStartX = 0, touchStartY = 0;
         let elStartX = 0, elStartY = 0;
+        let listenersBound = false;
 
         const alpha = Object.keys(charData);
 
@@ -433,6 +370,7 @@
                 const m = ProgressManager.getStepAlphabetMastery('abc_upper');
                 globalCleared = new Set(m.cleared);
             }
+            updateCollectionCount();
         }
 
         function setQuestionOrder(order) {
@@ -455,23 +393,19 @@
                 const rem = (window.ProgressManager && typeof ProgressManager.getStepAlphabetMastery === 'function')
                     ? ProgressManager.getStepAlphabetMastery('abc_upper').remainingCount
                     : 26;
-                orderLabel = rem === 0 ? '26もじクリアずみ' : `にがて優先（のこり${rem}もじ）`;
+                orderLabel = rem === 0 ? '26もじクリアずみ' : `にがて・まだ（のこり${rem}もじ）`;
             }
             el.textContent = `${voiceLabel} ・ ${qLabel} ・ ${orderLabel}`;
         }
 
         function setQuestionNum(num) {
             totalQuestionsLimit = num;
+            SettingsManager.set('maxQuestions_abc_upper', num);
             document.getElementById('qNum5').classList.toggle('active', num === 5);
             document.getElementById('qNum10').classList.toggle('active', num === 10);
             document.getElementById('qNumAll').classList.toggle('active', num === 26);
             updateSettingsSummary();
             if (window.SpeechManager) SpeechManager.unlock();
-        }
-
-        function toggleSoundMaster() {
-            SoundController.toggle();
-            updateSettingsUI();
         }
 
         function setVoiceMode(mode) {
@@ -484,27 +418,28 @@
 
         function updateSettingsUI() {
             const vMode = SettingsManager.get('voiceMode');
-            const mOn = document.getElementById('soundMasterBtn');
-            const mOff = document.getElementById('soundMasterBtnOff');
-            if (mOn && mOff) {
-                const enabled = SoundController.isEnabled();
-                mOn.classList.toggle('active', enabled);
-                mOff.classList.toggle('active', !enabled);
-            }
             document.getElementById('voiceModeJaBtn').classList.toggle('active', vMode === 'ja');
             document.getElementById('voiceModeEnBtn').classList.toggle('active', vMode === 'en');
             updateSettingsSummary();
         }
 
-        // ページロード時の初期設定復元
-        window.addEventListener('DOMContentLoaded', () => {
-            voiceMode = SettingsManager.get('voiceMode') || 'ja';
-            syncClearedFromProgress();
-            updateSettingsUI();
-            setQuestionOrder(SettingsManager.get('alphabetOrder') || 'weak_first');
-            AppShell.bindSettingsDisclosure('#settings-toggle-btn', '#settings-panel');
-            switchMapLayout(SettingsManager.getMapLayout('abc_upper', 'abc'), false);
-        });
+        function bindGlobalDragListeners() {
+            if (listenersBound) return;
+            listenersBound = true;
+            window.addEventListener('touchmove', handleWindowTouchMove, { passive: false });
+            window.addEventListener('touchend', handleWindowTouchEnd, { passive: false });
+            window.addEventListener('mousemove', handleWindowMouseMove);
+            window.addEventListener('mouseup', handleWindowMouseUp);
+            document.body.addEventListener('click', (e) => {
+                if (!e.target.closest('.draggable') && !e.target.closest('.dropzone') && selectedElement) {
+                    selectedElement.classList.remove('selected');
+                    selectedElement = null; selectedChar = null;
+                    const msgEl = document.getElementById('status-msg');
+                    msgEl.textContent = "こもじを えらんでね！";
+                    msgEl.style.color = "var(--text-sub)";
+                }
+            });
+        }
 
         // アルファベット音声の読み上げ
         function speakChar(char) {
@@ -516,22 +451,69 @@
             }
         }
 
-        function switchMapLayout(layout, shouldSave = true) {
-            currentLayout = layout;
-            const container = document.getElementById('collectionContainer');
-            document.getElementById('layoutHideBtn').classList.toggle('active', layout === 'hide');
-            document.getElementById('layoutAbcBtn').classList.toggle('active', layout === 'abc');
-            document.getElementById('layoutKbdBtn').classList.toggle('active', layout === 'keyboard');
-            if (layout === 'hide') { container.classList.add('map-hidden'); } 
-            else { container.classList.remove('map-hidden'); renderCollectionMap(); }
-            if (shouldSave) {
-                SettingsManager.setMapLayout('abc_upper', layout);
+        function updateCollectionCount() {
+            const count = new Set([...globalCleared, ...sessionCleared]).size;
+            const c1 = document.getElementById('collectionCount');
+            const c2 = document.getElementById('collectionReopenCount');
+            if (c1) c1.textContent = `${count}/26`;
+            if (c2) c2.textContent = `${count}/26`;
+        }
+
+        function saveMapState() {
+            SettingsManager.setMapLayout('abc_upper', isMapVisible ? currentLayout : `hide:${currentLayout}`);
+        }
+
+        function applySavedMapLayout(raw) {
+            const val = String(raw || 'abc');
+            if (val === 'hide:keyboard') {
+                currentLayout = 'keyboard';
+                isMapVisible = false;
+            } else if (val === 'hide' || val === 'hide:abc') {
+                currentLayout = 'abc';
+                isMapVisible = false;
+            } else if (val === 'keyboard') {
+                currentLayout = 'keyboard';
+                isMapVisible = true;
+            } else {
+                currentLayout = 'abc';
+                isMapVisible = true;
             }
+            syncMapControlsUI();
+        }
+
+        function syncMapControlsUI() {
+            const container = document.getElementById('collectionContainer');
+            const abcBtn = document.getElementById('layoutAbcBtn');
+            const kbdBtn = document.getElementById('layoutKbdBtn');
+            const closeBtn = document.getElementById('layoutCloseBtn');
+            const openBtn = document.getElementById('layoutOpenBtn');
+            if (abcBtn) abcBtn.classList.toggle('active', currentLayout === 'abc');
+            if (kbdBtn) kbdBtn.classList.toggle('active', currentLayout === 'keyboard');
+            if (closeBtn) closeBtn.setAttribute('aria-expanded', String(isMapVisible));
+            if (openBtn) openBtn.setAttribute('aria-expanded', String(isMapVisible));
+            if (container) container.classList.toggle('map-hidden', !isMapVisible);
+            updateCollectionCount();
+            if (isMapVisible) renderCollectionMap();
+        }
+
+        function switchMapLayout(layout, shouldSave = true) {
+            currentLayout = layout === 'keyboard' ? 'keyboard' : 'abc';
+            isMapVisible = true;
+            syncMapControlsUI();
+            if (shouldSave) saveMapState();
+        }
+
+        function setMapVisible(visible, shouldSave = true) {
+            isMapVisible = Boolean(visible);
+            syncMapControlsUI();
+            if (shouldSave) saveMapState();
         }
 
         function renderCollectionMap() {
-            if (currentLayout === 'hide') return;
+            updateCollectionCount();
+            if (!isMapVisible) return;
             const grid = document.getElementById('collectionGrid');
+            if (!grid) return;
             grid.innerHTML = "";
             if (currentLayout === 'abc') {
                 let row = document.createElement('div'); row.className = 'kbd-row';
@@ -557,57 +539,54 @@
 
         function initGame() {
             if (window.SpeechManager) SpeechManager.unlock();
-            window.addEventListener('touchmove', handleWindowTouchMove, { passive: false });
-            window.addEventListener('touchend', handleWindowTouchEnd, { passive: false });
-            window.addEventListener('mousemove', handleWindowMouseMove);
-            window.addEventListener('mouseup', handleWindowMouseUp);
-            document.body.addEventListener('click', (e) => {
-                if (!e.target.closest('.draggable') && !e.target.closest('.dropzone') && selectedElement) {
-                    selectedElement.classList.remove('selected');
-                    selectedElement = null; selectedChar = null;
-                    document.getElementById('status-msg').textContent = "こもじ を えらんでね！";
-                }
-            });
+            bindGlobalDragListeners();
             showScreen('game-screen');
             ProgressManager.markPlayed('abc_upper');
             syncClearedFromProgress();
+            const savedCount = Number(SettingsManager.get('maxQuestions_abc_upper')) || totalQuestionsLimit;
+            totalQuestionsLimit = [5, 10, 26].includes(savedCount) ? savedCount : 5;
             startTime = Date.now(); 
             sessionCleared.clear();
             gameSessionList = (window.ProgressManager && typeof ProgressManager.pickAlphabetQuestions === 'function')
                 ? ProgressManager.pickAlphabetQuestions('abc_upper', totalQuestionsLimit, questionOrder)
                 : [...alpha].sort(() => Math.random() - 0.5).slice(0, totalQuestionsLimit);
             attemptsPerChar = {};
+            selectedElement = null;
+            selectedChar = null;
             renderCollectionMap(); 
             startRound();
         }
 
         function selectCharCard(el, char) {
+            const msgEl = document.getElementById('status-msg');
+            msgEl.style.color = "var(--text-sub)";
             if (selectedElement) selectedElement.classList.remove('selected');
             if (selectedElement === el) {
                 selectedElement = null; selectedChar = null;
-                document.getElementById('status-msg').textContent = "こもじ を えらんでね！";
+                msgEl.textContent = "こもじを えらんでね！";
             } else {
                 selectedElement = el; selectedChar = char;
                 el.classList.add('selected');
-                document.getElementById('status-msg').textContent = `「${char.toLowerCase()}」を うえに はこぼう！`;
+                msgEl.textContent = `「${char.toLowerCase()}」を うえに はこぼう！`;
             }
         }
 
         function dropOn(dz, char) {
             if (!char) return;
             if (dz.classList.contains('success')) return;
+            const msgEl = document.getElementById('status-msg');
 
             if (dz.getAttribute('data-char') === char) {
                 dz.classList.add('success');
-                dz.textContent = char.toLowerCase();
+                dz.innerHTML = `<span class="pair-main">${char.toLowerCase()}</span><span class="pair-sub">${char}</span>`;
                 if (selectedElement) { selectedElement.style.visibility = 'hidden'; selectedElement.classList.remove('selected'); }
                 selectedElement = null; selectedChar = null;
                 sessionCleared.add(char);
                 globalCleared.add(char);
                 renderCollectionMap();
                 updateHeader();
-                document.getElementById('status-msg').textContent = "せいかい！";
-                document.getElementById('status-msg').style.color = "var(--success)";
+                msgEl.textContent = "せいかい！";
+                msgEl.style.color = "var(--success)";
                 AudioManager.play('ok');
                 MicroReward.pop(dz);
                 speakChar(char);
@@ -615,20 +594,20 @@
                 if (roundSolved >= currentRoundLength) {
                     const remaining = gameSessionList.filter(c => !sessionCleared.has(c));
                     if (remaining.length === 0) {
-                        document.getElementById('status-msg').textContent = "ゲームクリア！";
+                        msgEl.textContent = "ゲームクリア！";
                         setTimeout(() => {
                             showResult();
                         }, 750);
                     } else {
-                        document.getElementById('status-msg').textContent = "ステージクリア！";
-                        document.getElementById('nextBtn').classList.add('show');
+                        msgEl.textContent = "ステージクリア！";
+                        document.getElementById('nextBtnWrap').classList.remove('hidden');
                     }
                 }
             } else {
                 dz.style.borderColor = "var(--caution)";
                 dz.style.color = "var(--caution-ink)";
-                document.getElementById('status-msg').textContent = "おしい！ もういちど";
-                document.getElementById('status-msg').style.color = "var(--caution-ink)";
+                msgEl.textContent = "おしい！ もういちど";
+                msgEl.style.color = "var(--caution-ink)";
                 AudioManager.play('ng');
                 MicroReward.shake(dz);
                 attemptsPerChar[char] = (attemptsPerChar[char] || 0) + 1;
@@ -673,21 +652,24 @@
             attemptsPerChar = {};
             document.getElementById('sources').innerHTML = "";
             document.getElementById('targets').innerHTML = "";
-            document.getElementById('nextBtn').classList.remove('show');
+            document.getElementById('nextBtnWrap').classList.add('hidden');
             renderCollectionMap();
         }
 
         function updateHeader() {
-            document.getElementById('q-counter').innerText = `もんだい: ${sessionCleared.size} / ${totalQuestionsLimit}`;
+            document.getElementById('q-counter').innerText = `できた: ${sessionCleared.size} / ${totalQuestionsLimit}`;
             const failedCount = Object.keys(attemptsPerChar).filter(c => attemptsPerChar[c] > 0).length;
-            document.getElementById('score-counter').innerText = `1かいで OK: ${sessionCleared.size - failedCount}`;
+            document.getElementById('score-counter').innerText = `1かいで OK: ${Math.max(0, sessionCleared.size - failedCount)}`;
         }
 
         function startRound() {
             updateHeader();
             const src = document.getElementById('sources'), tgt = document.getElementById('targets');
+            const msgEl = document.getElementById('status-msg');
             src.innerHTML = ""; tgt.innerHTML = "";
-            document.getElementById('nextBtn').classList.remove('show');
+            msgEl.textContent = "こもじを うえに はこぼう！";
+            msgEl.style.color = "var(--text-sub)";
+            document.getElementById('nextBtnWrap').classList.add('hidden');
             roundSolved = 0;
             const remaining = gameSessionList.filter(c => !sessionCleared.has(c));
             if (remaining.length === 0) return showResult();
@@ -697,46 +679,95 @@
                 const d = document.createElement('div');
                 d.className = 'draggable';
                 d.setAttribute('data-char', c);
+                d.setAttribute('role', 'button');
+                d.setAttribute('tabindex', '0');
+                d.setAttribute('aria-label', `${c.toLowerCase()} ${AlphabetReading.get(c)}`);
                 d.innerHTML = `<span class="main-char">${c.toLowerCase()}</span><span class="reading-char">${AlphabetReading.get(c)}</span>`;
-                d.addEventListener('click', (e) => { e.stopPropagation(); selectCharCard(d, c); });
+                d.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    if (suppressClick) { suppressClick = false; return; }
+                    selectCharCard(d, c);
+                });
+                d.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        selectCharCard(d, c);
+                    }
+                });
                 d.addEventListener('touchstart', (e) => {
-                    e.stopPropagation(); selectCharCard(d, c); activeDragEl = d;
-                    const touch = e.touches[0]; touchStartX = touch.clientX; touchStartY = touch.clientY;
-                    const rect = d.getBoundingClientRect(); elStartX = rect.left; elStartY = rect.top;
-                    d.style.position = 'fixed'; d.style.left = `${elStartX}px`; d.style.top = `${elStartY}px`; d.style.zIndex = '1000';
-                    d.style.pointerEvents = 'none';
+                    e.stopPropagation();
+                    activeDragEl = d;
+                    isDragging = false;
+                    const touch = e.touches[0];
+                    touchStartX = touch.clientX;
+                    touchStartY = touch.clientY;
+                    const rect = d.getBoundingClientRect();
+                    elStartX = rect.left;
+                    elStartY = rect.top;
+                    d.style.setProperty('--drag-w', `${rect.width}px`);
+                    d.style.setProperty('--drag-h', `${rect.height}px`);
                 }, { passive: false });
                 d.addEventListener('mousedown', (e) => {
                     if (e.button !== 0) return;
                     e.preventDefault();
                     e.stopPropagation();
-                    selectCharCard(d, c);
                     activeDragEl = d;
+                    isDragging = false;
                     touchStartX = e.clientX;
                     touchStartY = e.clientY;
                     const rect = d.getBoundingClientRect();
                     elStartX = rect.left;
                     elStartY = rect.top;
-                    d.style.position = 'fixed';
-                    d.style.left = `${elStartX}px`;
-                    d.style.top = `${elStartY}px`;
-                    d.style.zIndex = '1000';
-                    d.style.pointerEvents = 'none';
+                    d.style.setProperty('--drag-w', `${rect.width}px`);
+                    d.style.setProperty('--drag-h', `${rect.height}px`);
                 });
                 src.appendChild(d);
             });
             [...current].sort(() => Math.random() - 0.5).forEach(c => {
                 const z = document.createElement('div');
-                z.className = 'dropzone'; z.textContent = c; z.setAttribute('data-char', c);
+                z.className = 'dropzone';
+                z.textContent = c;
+                z.setAttribute('data-char', c);
+                z.setAttribute('role', 'button');
+                z.setAttribute('tabindex', '0');
+                z.setAttribute('aria-label', `おおもじ ${c}`);
                 z.addEventListener('click', (e) => { e.stopPropagation(); if (selectedChar) dropOn(z, selectedChar); });
+                z.addEventListener('keydown', (e) => {
+                    if ((e.key === 'Enter' || e.key === ' ') && selectedChar) {
+                        e.preventDefault();
+                        dropOn(z, selectedChar);
+                    }
+                });
                 tgt.appendChild(z);
             });
         }
 
+        function startDraggingIfNeeded(clientX, clientY) {
+            if (!activeDragEl || isDragging) return;
+            const dist = Math.hypot(clientX - touchStartX, clientY - touchStartY);
+            if (dist < 8) return;
+            isDragging = true;
+            const char = activeDragEl.getAttribute('data-char');
+            if (selectedElement !== activeDragEl) {
+                if (selectedElement) selectedElement.classList.remove('selected');
+                selectedElement = activeDragEl;
+                selectedChar = char;
+                activeDragEl.classList.add('selected');
+            }
+            activeDragEl.classList.add('is-dragging');
+            activeDragEl.style.position = 'fixed';
+            activeDragEl.style.left = `${elStartX}px`;
+            activeDragEl.style.top = `${elStartY}px`;
+            activeDragEl.style.zIndex = '1000';
+            activeDragEl.style.pointerEvents = 'none';
+        }
+
         function handleWindowTouchMove(e) {
             if (!activeDragEl) return;
-            e.preventDefault();
             const touch = e.touches[0];
+            startDraggingIfNeeded(touch.clientX, touch.clientY);
+            if (!isDragging) return;
+            e.preventDefault();
             activeDragEl.style.left = `${elStartX + (touch.clientX - touchStartX)}px`;
             activeDragEl.style.top = `${elStartY + (touch.clientY - touchStartY)}px`;
         }
@@ -785,45 +816,68 @@
             return null;
         }
 
+        function finishDragOrTap(clientX, clientY) {
+            if (!activeDragEl) return;
+            const el = activeDragEl;
+            const char = el.getAttribute('data-char');
+            if (isDragging) {
+                const zone = findOverlappingDropzone(el, clientX, clientY);
+                el.style.pointerEvents = '';
+                el.classList.remove('is-dragging');
+                el.style.position = '';
+                el.style.left = '';
+                el.style.top = '';
+                el.style.zIndex = '';
+                if (zone) {
+                    dropOn(zone, char);
+                }
+                suppressClick = true;
+                setTimeout(() => { suppressClick = false; }, 120);
+            } else {
+                selectCharCard(el, char);
+                suppressClick = true;
+                setTimeout(() => { suppressClick = false; }, 120);
+            }
+            activeDragEl = null;
+            isDragging = false;
+        }
+
         function handleWindowTouchEnd(e) {
             if (!activeDragEl) return;
             const touch = e.changedTouches[0];
-            const zone = findOverlappingDropzone(activeDragEl, touch.clientX, touch.clientY);
-            activeDragEl.style.pointerEvents = '';
-            if (zone) dropOn(zone, selectedChar);
-            activeDragEl.style.position = ''; activeDragEl.style.left = ''; activeDragEl.style.top = ''; activeDragEl.style.zIndex = '';
-            activeDragEl = null;
+            finishDragOrTap(touch.clientX, touch.clientY);
         }
 
         function handleWindowMouseMove(e) {
             if (!activeDragEl) return;
+            startDraggingIfNeeded(e.clientX, e.clientY);
+            if (!isDragging) return;
             activeDragEl.style.left = `${elStartX + (e.clientX - touchStartX)}px`;
             activeDragEl.style.top = `${elStartY + (e.clientY - touchStartY)}px`;
         }
 
         function handleWindowMouseUp(e) {
             if (!activeDragEl) return;
-            const zone = findOverlappingDropzone(activeDragEl, e.clientX, e.clientY);
-            activeDragEl.style.pointerEvents = '';
-            if (zone) dropOn(zone, selectedChar);
-            activeDragEl.style.position = ''; activeDragEl.style.left = ''; activeDragEl.style.top = ''; activeDragEl.style.zIndex = '';
-            activeDragEl = null;
+            finishDragOrTap(e.clientX, e.clientY);
         }
 
         function showResult() {
-            document.getElementById('nextBtn').classList.remove('show');
+            document.getElementById('nextBtnWrap').classList.add('hidden');
             const totalTime = Math.floor((Date.now() - startTime) / 1000);
-            const min = Math.floor(totalTime / 60), sec = totalTime % 60;
-            const res = document.getElementById('result-screen');
             showScreen('result-screen');
 
             const totalPlayed = gameSessionList.length;
             const failedChars = Object.keys(attemptsPerChar).filter(c => attemptsPerChar[c] > 0);
-            const perfectCount = totalPlayed - failedChars.length;
+            const perfectCount = Math.max(0, totalPlayed - failedChars.length);
+            const retryCount = totalPlayed - perfectCount;
             const perfectRatio = totalPlayed > 0 ? Math.round((perfectCount / totalPlayed) * 100) : 0;
             const accuracyPercent = perfectRatio;
             const perfectAll = failedChars.length === 0;
-            const time = totalTime;
+
+            const titleEl = document.getElementById('result-title');
+            if (titleEl) {
+                titleEl.textContent = perfectAll ? 'ぜんぶ いっぱつ！' : 'よく がんばったね！';
+            }
 
             if (perfectAll) {
                 AudioManager.play('perfect');
@@ -832,45 +886,36 @@
             }
 
             let failedGuideHTML = "";
-            if (failedChars.length > 0) {
+            if (!perfectAll) {
                 failedGuideHTML = `
-                    <div style="margin-top: 15px; font-weight: bold; color: #555; font-size: 14px;">つぎに れんしゅう</div>
-                    <div style="display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: 8px;">
-                        ${failedChars.map(c => `
-                            <span style="background: #ffeaa7; color: #d35400; padding: 6px 12px; border-radius: 20px; font-weight: bold; font-size: 15px; border: 1px solid #f39c12; display: inline-flex; align-items: center; gap: 4px;">
-                                <strong style="font-size: 18px;">${c}</strong><span style="font-size:12px; font-weight:normal; opacity:0.8;">${c.toLowerCase()}</span>
-                            </span>
-                        `).join('')}
+                    <div class="abc-review-box">
+                        <div class="abc-review-title">つぎに れんしゅう</div>
+                        <div class="abc-miss-list">
+                            ${failedChars.map(c => `<span class="abc-miss-chip">${c.toLowerCase()} / ${c}</span>`).join('')}
+                        </div>
                     </div>
-                `;
-            } else {
-                failedGuideHTML = `
-                    <div style="margin-top: 15px; font-weight: bold; color: #b45309; font-size: 16px; animation: pop 0.5s 2 alternate;">👑 ぜんぶ いっぱつ！</div>
                 `;
             }
 
             document.getElementById('result-content').innerHTML = `
-                <div class="stats-card">
-                    <div class="donut-chart" style="background: conic-gradient(var(--success) 0% ${perfectRatio}%, var(--retry) ${perfectRatio}% 100%);">
-                        <div class="donut-chart-text">
-                            ${accuracyPercent}%
-                            <span>いっぱつ</span>
+                <div class="abc-result-card">
+                    <div class="abc-donut-chart" style="background: conic-gradient(var(--success) 0% ${perfectRatio}%, var(--retry-chart) ${perfectRatio}% 100%);">
+                        <div class="abc-donut-center">
+                            <span class="abc-donut-value">${accuracyPercent}%</span>
+                            <span class="abc-donut-label">いっぱつ</span>
                         </div>
                     </div>
-
-                    <div class="legend-container">
-                        <div class="legend-item">
-                            <div class="legend-color" style="background: var(--success);"></div>
-                            <span>いっぱつ</span>
+                    <div class="abc-result-legend">
+                        <div class="abc-legend-item">
+                            <span class="abc-legend-swatch abc-legend-swatch--ok"></span>
+                            <span>いっぱつ: ${perfectCount}もん</span>
                         </div>
-                        <div class="legend-item">
-                            <div class="legend-color" style="background: var(--retry);"></div>
-                            <span>あきらめずに</span>
+                        <div class="abc-legend-item">
+                            <span class="abc-legend-swatch abc-legend-swatch--retry"></span>
+                            <span>あきらめずに: ${retryCount}もん</span>
                         </div>
                     </div>
-
-                    <div style="display:flex; justify-content:center; gap:12px; font-size:14px; font-weight:800; color:var(--text-sub); padding:8px 0; margin-top:8px; border-top:1px dashed #eee;"><span>⏱ ${time}びょう</span><span>／</span><span>${perfectCount} / ${totalPlayed}もん</span></div>
-                    
+                    <div class="abc-result-meta"><span>⏱ ${totalTime}びょう</span><span>／</span><span>${perfectCount} / ${totalPlayed}もん</span></div>
                     ${failedGuideHTML}
                 </div>
             `;
@@ -913,6 +958,14 @@
                 isPlaying: () => document.getElementById('game-screen').classList.contains('screen-active'),
                 hasProgress: () => sessionCleared.size > 0
             });
+            AppShell.bindSettingsDisclosure('#settings-toggle-btn', '#settings-panel');
+            voiceMode = SettingsManager.get('voiceMode') || 'ja';
+            const savedCount = Number(SettingsManager.get('maxQuestions_abc_upper')) || 5;
+            setQuestionNum([5, 10, 26].includes(savedCount) ? savedCount : 5);
+            syncClearedFromProgress();
+            updateSettingsUI();
+            setQuestionOrder(SettingsManager.get('alphabetOrder') || 'weak_first');
+            applySavedMapLayout(SettingsManager.getMapLayout('abc_upper', 'abc'));
             syncAlphabetScriptUI();
             window.addEventListener('settingsChanged', syncAlphabetScriptUI);
             window.addEventListener('storage', syncAlphabetScriptUI);

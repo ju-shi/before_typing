@@ -67,7 +67,8 @@
             parentGoal: 'キーボードに並んでいる大文字A〜Zの形と読み方に慣れ、すべての文字を正しく見分けられる土台をつくります。',
             parentNextPreview: 'すべての大文字がわかると、次は「大文字と小文字の組み合わせ」へ進みます。',
             steps: ['abc_b', 'abc_read'],
-            prereqGroupId: null
+            prereqGroupId: null,
+            anyOrder: true
         },
         {
             id: 'group2',
@@ -77,7 +78,8 @@
             parentGoal: '英語やローマ字でよく見る小文字と、キーボード上の大文字を頭の中でパッとつなげられるようにします。',
             parentNextPreview: '大文字と小文字がつながると、いよいよ「ローマ字のしくみ」に進みます。',
             steps: ['abc_s', 'abc_upper'],
-            prereqGroupId: 'group1'
+            prereqGroupId: 'group1',
+            anyOrder: true
         },
         {
             id: 'group3',
@@ -87,7 +89,8 @@
             parentGoal: '「K＋A＝か」のように、2つのアルファベットを組み合わせてひらがなを作るルールを楽しく理解します。',
             parentNextPreview: 'ローマ字のしくみがわかると、最後はキーボードのキー位置に楽しく慣れるステップへ進みます。',
             steps: ['roman0', 'roman_puzzle'],
-            prereqGroupId: 'group2'
+            prereqGroupId: 'group2',
+            anyOrder: false
         },
         {
             id: 'group4',
@@ -97,7 +100,8 @@
             parentGoal: '本格的なタイピング（運指）レッスンの前段階として、母音や50音のキーがどこにあるかを遊びながら体で覚えます。',
             parentNextPreview: 'すべての準備が完了！この先の本格的なタイピングレッスンへ自信をもって進めます。',
             steps: ['roman1', 'roman2'],
-            prereqGroupId: 'group3'
+            prereqGroupId: 'group3',
+            anyOrder: false
         }
     ];
 
@@ -206,41 +210,106 @@
         STEP_ORDER.push(item.id);
     });
 
+    const URA_STEP_ID = 'roman0_ura';
+    const URA_MASTER_STEP_ID = 'roman2_ura';
+    const URA_ROW_ORDER = ['ga', 'za', 'da', 'ba', 'pa', 'yoon1', 'yoon2', 'yoon3'];
+    const URA_ROW_LABELS = {
+        ga: 'が行',
+        za: 'ざ行',
+        da: 'だ行',
+        ba: 'ば行',
+        pa: 'ぱ行',
+        yoon1: 'きゃ・しゃ・ちゃ',
+        yoon2: 'にゃ・ひゃ・みゃ・りゃ',
+        yoon3: 'ぎゃ・じゃ・びゃ・ぴゃ'
+    };
+    const URA_ROW_SHORT_LABELS = {
+        ga: 'が',
+        za: 'ざ',
+        da: 'だ',
+        ba: 'ば',
+        pa: 'ぱ',
+        yoon1: 'きゃ等',
+        yoon2: 'にゃ等',
+        yoon3: 'ぎゃ等'
+    };
+    const EX_STEPS = {
+        roman0_ura: {
+            id: 'roman0_ura',
+            isExtra: true,
+            number: 'EX',
+            step: 'EX',
+            file: 'roman0.html?mode=ura',
+            title: 'うら・ローマじ つなぎ',
+            desc: 'てんてん・まる・ちいさい「ゃゅょ」を つなぐ',
+            shortName: 'うらつなぎ',
+            device: 'keyboard',
+            phase: 2,
+            groupId: 'extra',
+            passHintKid: '3グループ いじょう クリア ＆ 10もんで 80%いじょう',
+            passHintAdult: '3グループ以上クリア（各80%以上）かつ 10問以上で正答率80%以上',
+            masterHintAdult: '全8グループクリア、または20問95%以上（ヒントOFFなら10問90%以上）',
+            parentSkill: '濁音・半濁音・拗音（きゃ・しゃ等）のローマ字の仕組みを理解する力'
+        },
+        roman2_ura: {
+            id: 'roman2_ura',
+            isExtra: true,
+            number: 'EX',
+            step: 'EX',
+            file: 'roman2.html?mode=ura',
+            title: 'うら・ローマじ マスター',
+            desc: 'てんてん・まる・ゃゅょを すばやく うつ',
+            shortName: 'うらマスター',
+            device: 'keyboard',
+            phase: 3,
+            groupId: 'extra',
+            passHintKid: '8グループ えらんで せいかいりつ 80%いじょう',
+            passHintAdult: '全8グループ選択で正答率80%以上（マスター：8グループ100%、パーフェクト：8グループ60秒ノーミス）',
+            masterHintAdult: '全8グループ選択で正答率100%（ノーミス）',
+            parentSkill: '濁音・半濁音・拗音のキー位置を実践的に定着させる力'
+        }
+    };
+    const EX_STEP_ORDER = [URA_STEP_ID, URA_MASTER_STEP_ID];
+
+    function getAnyStep(id) {
+        return STEPS[id] || EX_STEPS[id] || null;
+    }
+
     const SAMPLE_PRESETS = [
         {
             id: 'beginner',
             label: '① ゆい',
             title: '① はじめたばかり・ゆい',
             badge: '1〜2F中心',
-            desc: '1Fを克服しながら合格し、2Fの読みを練習し始めた段階。'
+            desc: '1Fを5問・10問の分割積み上げで合格し、2Fの読みを練習し始めた段階。'
         },
         {
             id: 'growing',
             label: '② たろう',
             title: '② ぐんぐん成長中・たろう',
-            badge: '1〜4F＋パズル体験',
-            desc: 'B/Dは克服済み、P/Qで混同あり。5F・6Fも少し試した段階。'
+            badge: '1〜4F＋5〜6F個別開放',
+            desc: 'B/D定着・C克服直後（👍グッド）・P/Q混同あり。5F・6Fを個別開放で体験中。'
         },
         {
             id: 'romaji',
             label: '③ はな',
             title: '③ ローマ字チャレンジ中・はな',
-            badge: '1〜7F合格・8F練習',
-            desc: 'アルファベットとパズルは安定。母音U/Oと8Fさ行を練習中。'
+            badge: '1〜7F合格・EXつなぎ出現',
+            desc: '5F全10行クリアで「EXうらつなぎ」が✨初出現！ヘボン式・6F3ジャンル・7Fノーミス・8Fさ行を練習中。'
         },
         {
             id: 'master',
             label: '④ そら',
             title: '④ タワーかんせい！・そら',
-            badge: '全8F合格・発展中',
-            desc: '全8段クリア済み。「はやい」やヒントOFF・ノーミスに挑戦中。'
+            badge: '全8F完成・EX挑戦中',
+            desc: '全8段マスター達成！自動開放された「EXうらつなぎ（合格）」「EXうらマスター（練習中）」に挑戦中。'
         },
         {
             id: 'all_perfect',
             label: '⑤ れお',
             title: '⑤ ぜんぶパーフェクト！・れお',
-            badge: '全8F虹色',
-            desc: '全8段すべて全範囲ノーミス達成！虹色タワーと特別ダンスを確認できます。'
+            badge: '全8F＋EX虹色',
+            desc: '全8段＋EXうら2種すべて全範囲ノーミス達成！虹色タワー・特別ダンス・6F全5ジャンル制覇を確認できます。'
         }
     ];
 
@@ -280,6 +349,10 @@
         STEP_ORDER.forEach(id => {
             steps[id] = createDefaultStepMeta();
         });
+        const extras = {};
+        EX_STEP_ORDER.forEach(id => {
+            extras[id] = createDefaultStepMeta();
+        });
         return {
             schemaVersion: SCHEMA_VERSION,
             userId: userId || 'local-default',
@@ -291,6 +364,7 @@
                 unlockMode: 'grouped'    // 'grouped' | 'free'
             },
             steps,
+            extras,
             sessions: []
         };
     }
@@ -334,9 +408,31 @@
             });
         }
 
+        if (raw.extras && typeof raw.extras === 'object') {
+            EX_STEP_ORDER.forEach(id => {
+                const s = raw.extras[id];
+                if (s && typeof s === 'object') {
+                    base.extras[id] = {
+                        played: Boolean(s.played || s.legacyCleared || (Number(s.playCount) || 0) > 0),
+                        legacyCleared: Boolean(s.legacyCleared),
+                        allChars: Boolean(s.allChars),
+                        perfect: Boolean(s.perfect),
+                        playCount: Math.max(0, Number(s.playCount) || 0),
+                        clearCount: Math.max(0, Number(s.clearCount) || 0),
+                        lastPlayedAt: typeof s.lastPlayedAt === 'string' ? s.lastPlayedAt : null,
+                        manualPassed: Boolean(s.manualPassed),
+                        manualPassedAt: typeof s.manualPassedAt === 'string' ? s.manualPassedAt : null,
+                        manualUnlocked: Boolean(s.manualUnlocked),
+                        manualUnlockedAt: typeof s.manualUnlockedAt === 'string' ? s.manualUnlockedAt : null,
+                        memo: typeof s.memo === 'string' ? s.memo : ''
+                    };
+                }
+            });
+        }
+
         if (Array.isArray(raw.sessions)) {
             base.sessions = raw.sessions
-                .filter(s => s && typeof s === 'object' && STEPS[s.stepId])
+                .filter(s => s && typeof s === 'object' && Boolean(STEPS[s.stepId] || EX_STEPS[s.stepId]))
                 .slice(-MAX_SESSIONS);
         }
 
@@ -349,12 +445,12 @@
         return idx > 0 ? key.slice(0, idx) : key;
     }
 
-    function computeRowMapFromSessions(sessions) {
+    function computeRowMapFromSessions(sessions, order = ROW_ORDER, labels = ROW_LABELS) {
         const map = {};
-        ROW_ORDER.forEach(rowKey => {
+        order.forEach(rowKey => {
             map[rowKey] = {
                 rowKey,
-                label: ROW_LABELS[rowKey],
+                label: labels[rowKey] || rowKey,
                 tested: 0,
                 correct: 0,
                 misses: 0,
@@ -392,7 +488,7 @@
                 });
             }
 
-            if (s.stepId === 'roman2' && s.clearCount >= 8 && s.accuracy >= 80) {
+            if ((s.stepId === 'roman2' || s.stepId === URA_MASTER_STEP_ID) && s.clearCount >= 8 && s.accuracy >= 80) {
                 selectedRows.forEach(rk => {
                     if (map[rk]) {
                         map[rk].cleared = true;
@@ -404,7 +500,7 @@
             }
         });
 
-        ROW_ORDER.forEach(rk => {
+        order.forEach(rk => {
             const r = map[rk];
             const denom = Math.max(r.tested, r.correct + r.misses);
             if (denom > 0) {
@@ -454,6 +550,29 @@
         return new Date(Date.now() - daysAgo * day - (hoursAgo || 0) * 3600000).toISOString();
     }
 
+    const ALL_50ON_KANA = [
+        'あ','い','う','え','お',
+        'か','き','く','け','こ',
+        'さ','し','す','せ','そ',
+        'た','ち','つ','て','と',
+        'な','に','ぬ','ね','の',
+        'は','ひ','ふ','へ','ほ',
+        'ま','み','む','め','も',
+        'や','ゆ','よ',
+        'ら','り','る','れ','ろ',
+        'わ','を','ん'
+    ];
+    const ALL_URA_KANA = [
+        'が','ぎ','ぐ','げ','ご',
+        'ざ','じ','ず','ぜ','ぞ',
+        'だ','ぢ','づ','で','ど',
+        'ば','び','ぶ','べ','ぼ',
+        'ぱ','ぴ','ぷ','ぺ','ぽ',
+        'きゃ','きゅ','きょ','しゃ','しゅ','しょ','ちゃ','ちゅ','ちょ',
+        'にゃ','にゅ','にょ','ひゃ','ひゅ','ひょ','みゃ','みゅ','みょ','りゃ','りゅ','りょ',
+        'ぎゃ','ぎゅ','ぎょ','じゃ','じゅ','じょ','びゃ','びゅ','びょ','ぴゃ','ぴゅ','ぴょ'
+    ];
+
     function buildSamplePresetData(presetId, userId) {
         const data = createEmptyData(userId || 'local-default');
         data.samplePresetId = presetId;
@@ -461,158 +580,182 @@
 
         if (presetId === 'beginner') {
             data.profileName = 'ゆい（テスト）';
-            data.steps.abc_b.memo = 'BとDの形が見分けられるようになってきた！';
+            data.steps.abc_b.memo = '5問・10問の分割積み上げで26文字クリア！BとDも定着。';
             data.steps.abc_read.memo = 'C/S・G/Jの音を次回いっしょに確認。';
             data.sessions = [
                 {
-                    id: 'bg_1', stepId: 'abc_b', timestamp: makeTs(4, 2),
+                    id: 'bg_1', stepId: 'abc_b', timestamp: makeTs(5, 2),
                     totalQuestions: 5, clearCount: 3, firstTryCorrect: 3, accuracy: 60,
-                    score: null, maxCombo: null, missCount: 3, thruCount: 0, durationSec: 52,
-                    settings: { voiceMode: 'ja', questionCount: 5 },
-                    itemsTested: ['A','B','D','G','E'],
-                    itemMistakes: { B: 1, D: 1, G: 1 }, rowStats: null, vowelStats: null
+                    score: null, maxCombo: null, missCount: 2, thruCount: 0, durationSec: 52,
+                    settings: { voiceMode: 'ja', questionCount: 5, questionOrder: 'weak_first' },
+                    itemsTested: ['A','B','D','E','G'],
+                    itemMistakes: { B: 1, D: 1 }, rowStats: null, vowelStats: null
                 },
                 {
-                    id: 'bg_2', stepId: 'abc_b', timestamp: makeTs(2, 1),
+                    id: 'bg_2', stepId: 'abc_b', timestamp: makeTs(3, 1),
                     totalQuestions: 10, clearCount: 7, firstTryCorrect: 7, accuracy: 70,
                     score: null, maxCombo: null, missCount: 4, thruCount: 0, durationSec: 94,
-                    settings: { voiceMode: 'ja', questionCount: 10 },
-                    itemsTested: ['A','B','C','D','E','F','G','H','I','J'],
-                    itemMistakes: { G: 2, J: 1, S: 1 }, rowStats: null, vowelStats: null
+                    settings: { voiceMode: 'ja', questionCount: 10, questionOrder: 'weak_first' },
+                    itemsTested: ['B','C','D','F','G','H','I','J','K','L'],
+                    itemMistakes: { C: 1, G: 2, J: 1 }, rowStats: null, vowelStats: null
                 },
                 {
-                    id: 'bg_3', stepId: 'abc_b', timestamp: makeTs(0, 3),
+                    id: 'bg_3', stepId: 'abc_b', timestamp: makeTs(1, 3),
                     totalQuestions: 10, clearCount: 8, firstTryCorrect: 8, accuracy: 80,
                     score: null, maxCombo: null, missCount: 2, thruCount: 0, durationSec: 81,
-                    settings: { voiceMode: 'ja', questionCount: 10 },
-                    itemsTested: ['A','B','D','E','G','H','J','K','M','N'],
+                    settings: { voiceMode: 'ja', questionCount: 10, questionOrder: 'weak_first' },
+                    itemsTested: ['B','C','D','G','J','M','N','O','P','Q'],
                     itemMistakes: { G: 1, J: 1 }, rowStats: null, vowelStats: null
                 },
                 {
-                    id: 'bg_3b', stepId: 'abc_b', timestamp: makeTs(0, 2.5),
-                    totalQuestions: 9, clearCount: 9, firstTryCorrect: 9, accuracy: 100,
-                    score: null, maxCombo: null, missCount: 0, thruCount: 0, durationSec: 68,
-                    settings: { voiceMode: 'ja', questionCount: 10, questionOrder: 'weak_first' },
-                    itemsTested: ['G','J','L','O','P','Q','R','T','U'],
-                    itemMistakes: {}, rowStats: null, vowelStats: null
-                },
-                {
-                    id: 'bg_3c', stepId: 'abc_b', timestamp: makeTs(0, 2),
-                    totalQuestions: 6, clearCount: 6, firstTryCorrect: 6, accuracy: 100,
-                    score: null, maxCombo: null, missCount: 0, thruCount: 0, durationSec: 46,
+                    id: 'bg_4', stepId: 'abc_b', timestamp: makeTs(0, 3),
+                    totalQuestions: 5, clearCount: 5, firstTryCorrect: 5, accuracy: 100,
+                    score: null, maxCombo: null, missCount: 0, thruCount: 0, durationSec: 42,
                     settings: { voiceMode: 'ja', questionCount: 5, questionOrder: 'weak_first' },
-                    itemsTested: ['V','W','X','Y','Z','S'],
+                    itemsTested: ['G','J','R','S','T'],
                     itemMistakes: {}, rowStats: null, vowelStats: null
                 },
                 {
-                    id: 'bg_4', stepId: 'abc_read', timestamp: makeTs(0, 1),
+                    id: 'bg_5', stepId: 'abc_b', timestamp: makeTs(0, 2.5),
+                    totalQuestions: 5, clearCount: 5, firstTryCorrect: 5, accuracy: 100,
+                    score: null, maxCombo: null, missCount: 0, thruCount: 0, durationSec: 39,
+                    settings: { voiceMode: 'ja', questionCount: 5, questionOrder: 'weak_first' },
+                    itemsTested: ['U','V','W','X','Y'],
+                    itemMistakes: {}, rowStats: null, vowelStats: null
+                },
+                {
+                    id: 'bg_6', stepId: 'abc_b', timestamp: makeTs(0, 2),
+                    totalQuestions: 5, clearCount: 5, firstTryCorrect: 5, accuracy: 100,
+                    score: null, maxCombo: null, missCount: 0, thruCount: 0, durationSec: 37,
+                    settings: { voiceMode: 'ja', questionCount: 5, questionOrder: 'weak_first' },
+                    itemsTested: ['Z','B','D','G','J'],
+                    itemMistakes: {}, rowStats: null, vowelStats: null
+                },
+                {
+                    id: 'bg_7', stepId: 'abc_read', timestamp: makeTs(0, 1),
                     totalQuestions: 10, clearCount: 6, firstTryCorrect: 6, accuracy: 60,
                     score: null, maxCombo: null, missCount: 5, thruCount: 0, durationSec: 88,
-                    settings: { voiceMode: 'ja', questionCount: 10 },
+                    settings: { voiceMode: 'ja', questionCount: 10, questionOrder: 'weak_first' },
                     itemsTested: ['A','B','C','D','G','J','L','M','N','S'],
                     itemMistakes: { C: 2, S: 1, G: 1, J: 1 }, rowStats: null, vowelStats: null
                 }
             ];
-            data.steps.abc_b.played = true; data.steps.abc_b.playCount = 5; data.steps.abc_b.clearCount = 5; data.steps.abc_b.allChars = true; data.steps.abc_b.lastPlayedAt = makeTs(0, 2);
+            data.steps.abc_b.played = true; data.steps.abc_b.playCount = 6; data.steps.abc_b.clearCount = 6; data.steps.abc_b.allChars = true; data.steps.abc_b.lastPlayedAt = makeTs(0, 2);
             data.steps.abc_read.played = true; data.steps.abc_read.playCount = 1; data.steps.abc_read.clearCount = 1; data.steps.abc_read.lastPlayedAt = makeTs(0, 1);
             return data;
         }
 
         if (presetId === 'romaji') {
             data.profileName = 'はな（テスト）';
-            data.steps.abc_b.manualPassed = true; data.steps.abc_b.manualPassedAt = makeTs(10);
-            data.steps.abc_read.manualPassed = true; data.steps.abc_read.manualPassedAt = makeTs(9);
-            data.steps.abc_s.manualPassed = true; data.steps.abc_s.manualPassedAt = makeTs(8);
-            data.steps.abc_upper.manualPassed = true; data.steps.abc_upper.manualPassedAt = makeTs(7);
+            data.steps.abc_b.manualPassed = true; data.steps.abc_b.manualPassedAt = makeTs(11);
+            data.steps.abc_read.manualPassed = true; data.steps.abc_read.manualPassedAt = makeTs(10);
+            data.steps.abc_s.manualPassed = true; data.steps.abc_s.manualPassedAt = makeTs(9);
+            data.steps.abc_upper.manualPassed = true; data.steps.abc_upper.manualPassedAt = makeTs(8);
             data.steps.roman0.manualPassed = true; data.steps.roman0.manualPassedAt = makeTs(5);
             data.steps.roman_puzzle.manualPassed = true; data.steps.roman_puzzle.manualPassedAt = makeTs(4);
-            data.steps.roman1.memo = '母音UとOのキー位置を「ゆっくり」で再確認。';
+            data.steps.roman0.memo = '50音10行ぜんぶクリア！ひみつの「うら・つなぎ」が出現。ヘボン式にも挑戦中。';
+            data.steps.roman_puzzle.memo = '3ジャンルクリア！ヘボン式の「いちご」「すし」「ふね」もよくできています。';
+            data.steps.roman1.memo = 'ノーミスモードも体験。母音UとOのキー位置を「ゆっくり」で再確認。';
             data.steps.roman2.memo = 'あ・か行はOK！次回はさ行だけ絞って練習予定。';
 
             data.sessions = [
                 {
-                    id: 'rm_1', stepId: 'abc_b', timestamp: makeTs(10, 1),
+                    id: 'rm_1', stepId: 'abc_b', timestamp: makeTs(11, 2),
                     totalQuestions: 26, clearCount: 25, firstTryCorrect: 25, accuracy: 96,
                     score: null, maxCombo: null, missCount: 1, thruCount: 0, durationSec: 138,
-                    settings: { voiceMode: 'en', questionCount: 26 },
+                    settings: { voiceMode: 'en', questionCount: 26, questionOrder: 'weak_first' },
                     itemsTested: ALPHABET.slice(), itemMistakes: { Q: 1 }, rowStats: null, vowelStats: null
                 },
                 {
-                    id: 'rm_2', stepId: 'abc_read', timestamp: makeTs(9, 1),
+                    id: 'rm_1b', stepId: 'abc_b', timestamp: makeTs(11, 1),
+                    totalQuestions: 5, clearCount: 5, firstTryCorrect: 5, accuracy: 100,
+                    score: null, maxCombo: null, missCount: 0, thruCount: 0, durationSec: 34,
+                    settings: { voiceMode: 'en', questionCount: 5, questionOrder: 'weak_first' },
+                    itemsTested: ['Q','A','E','I','O'], itemMistakes: {}, rowStats: null, vowelStats: null
+                },
+                {
+                    id: 'rm_2', stepId: 'abc_read', timestamp: makeTs(10, 1),
                     totalQuestions: 26, clearCount: 26, firstTryCorrect: 26, accuracy: 100,
                     score: null, maxCombo: null, missCount: 0, thruCount: 0, durationSec: 118,
-                    settings: { voiceMode: 'ja', questionCount: 26 },
+                    settings: { voiceMode: 'ja', questionCount: 26, questionOrder: 'weak_first' },
                     itemsTested: ALPHABET.slice(), itemMistakes: {}, rowStats: null, vowelStats: null
                 },
                 {
-                    id: 'rm_3', stepId: 'abc_s', timestamp: makeTs(8, 1),
+                    id: 'rm_3', stepId: 'abc_s', timestamp: makeTs(9, 1),
                     totalQuestions: 26, clearCount: 26, firstTryCorrect: 26, accuracy: 100,
                     score: null, maxCombo: null, missCount: 0, thruCount: 0, durationSec: 132,
-                    settings: { voiceMode: 'ja', questionCount: 26 },
+                    settings: { voiceMode: 'ja', questionCount: 26, questionOrder: 'weak_first' },
                     itemsTested: ALPHABET.slice(), itemMistakes: {}, rowStats: null, vowelStats: null
                 },
                 {
-                    id: 'rm_4', stepId: 'abc_upper', timestamp: makeTs(7, 1),
+                    id: 'rm_4', stepId: 'abc_upper', timestamp: makeTs(8, 1),
                     totalQuestions: 26, clearCount: 26, firstTryCorrect: 26, accuracy: 100,
                     score: null, maxCombo: null, missCount: 0, thruCount: 0, durationSec: 129,
-                    settings: { voiceMode: 'ja', questionCount: 26 },
+                    settings: { voiceMode: 'ja', questionCount: 26, questionOrder: 'weak_first' },
                     itemsTested: ALPHABET.slice(), itemMistakes: {}, rowStats: null, vowelStats: null
                 },
                 {
                     id: 'rm_5', stepId: 'roman0', timestamp: makeTs(6, 1),
-                    totalQuestions: 10, clearCount: 10, firstTryCorrect: 9, accuracy: 90,
-                    score: 1420, maxCombo: 6, missCount: 1, thruCount: 0, durationSec: 84,
-                    settings: { mode: 'step', hint: true, questionCount: 10, selectedRows: ['a','ka','sa','ta'] },
-                    itemsTested: ['あ','い','か','き','さ','し','た','ち','て','と'],
+                    totalQuestions: 20, clearCount: 20, firstTryCorrect: 19, accuracy: 95,
+                    score: 2640, maxCombo: 12, missCount: 1, thruCount: 0, durationSec: 136,
+                    settings: { mode: 'step', hint: true, questionCount: 20, selectedRows: ['a','ka','sa','ta','na'], romajiStyle: 'kunrei' },
+                    itemsTested: ['あ','い','う','え','か','き','く','け','さ','し','す','せ','そ','た','ち','つ','て','な','に','ぬ'],
                     itemMistakes: { 'し(S)': 1 },
-                    rowStats: { a:{tested:2,correct:2,misses:0}, ka:{tested:2,correct:2,misses:0}, sa:{tested:2,correct:1,misses:1}, ta:{tested:4,correct:4,misses:0} },
+                    rowStats: { a:{tested:4,correct:4,misses:0}, ka:{tested:4,correct:4,misses:0}, sa:{tested:5,correct:4,misses:1}, ta:{tested:4,correct:4,misses:0}, na:{tested:3,correct:3,misses:0} },
                     vowelStats: null
                 },
                 {
                     id: 'rm_6', stepId: 'roman0', timestamp: makeTs(5, 1),
-                    totalQuestions: 15, clearCount: 15, firstTryCorrect: 14, accuracy: 93,
-                    score: 2680, maxCombo: 9, missCount: 1, thruCount: 0, durationSec: 112,
-                    settings: { mode: 'random', hint: false, questionCount: 15, selectedRows: ['a','ka','sa','ta','na','ha'] },
-                    itemsTested: ['あ','う','お','か','く','さ','す','そ','た','な','に','は','ひ','ふ','ほ'],
-                    itemMistakes: { 'ふ(H)': 1 },
-                    rowStats: { a:{tested:3,correct:3,misses:0}, ka:{tested:2,correct:2,misses:0}, sa:{tested:3,correct:3,misses:0}, ta:{tested:1,correct:1,misses:0}, na:{tested:2,correct:2,misses:0}, ha:{tested:4,correct:3,misses:1} },
+                    totalQuestions: 20, clearCount: 20, firstTryCorrect: 19, accuracy: 95,
+                    score: 3680, maxCombo: 13, missCount: 1, thruCount: 0, durationSec: 142,
+                    settings: { mode: 'random', hint: false, questionCount: 20, selectedRows: ['ha','ma','ya','ra','wa'], romajiStyle: 'hepburn' },
+                    itemsTested: ['は','ひ','ふ','へ','ほ','ま','み','む','め','や','ゆ','よ','ら','り','る','れ','ろ','わ','を','ん'],
+                    itemMistakes: { 'ふ(F)': 1 },
+                    rowStats: { ha:{tested:5,correct:4,misses:1}, ma:{tested:4,correct:4,misses:0}, ya:{tested:3,correct:3,misses:0}, ra:{tested:5,correct:5,misses:0}, wa:{tested:3,correct:3,misses:0} },
                     vowelStats: null
                 },
                 {
-                    id: 'rm_7', stepId: 'roman_puzzle', timestamp: makeTs(4, 2),
+                    id: 'rm_7', stepId: 'roman_puzzle', timestamp: makeTs(4, 3),
                     totalQuestions: 5, clearCount: 5, firstTryCorrect: 5, accuracy: 100,
-                    score: null, maxCombo: null, missCount: 0, thruCount: 0, durationSec: 130,
-                    settings: { genre: 'animal', spellHint: true, guideGlow: true, shortestCount: 3 },
-                    itemsTested: ['ねこ','いぬ','とら','うま','かめ'], itemMistakes: {}, rowStats: null, vowelStats: null
+                    score: null, maxCombo: null, missCount: 0, thruCount: 0, durationSec: 126,
+                    settings: { genre: 'animal', spellHint: true, guideGlow: true, shortestCount: 3, romajiStyle: 'kunrei' },
+                    itemsTested: ['ねこ','いぬ','さる','くま','うさぎ'], itemMistakes: {}, rowStats: null, vowelStats: null
                 },
                 {
-                    id: 'rm_8', stepId: 'roman_puzzle', timestamp: makeTs(4, 1),
+                    id: 'rm_8', stepId: 'roman_puzzle', timestamp: makeTs(4, 2),
                     totalQuestions: 5, clearCount: 5, firstTryCorrect: 4, accuracy: 83,
                     score: null, maxCombo: null, missCount: 1, thruCount: 0, durationSec: 148,
-                    settings: { genre: 'food', spellHint: true, guideGlow: true, shortestCount: 2 },
-                    itemsTested: ['りんご','すいか','めろん','ぱん','すし'], itemMistakes: { 'めろん': 1 }, rowStats: null, vowelStats: null
+                    settings: { genre: 'food', spellHint: true, guideGlow: true, shortestCount: 2, romajiStyle: 'hepburn' },
+                    itemsTested: ['りんご','すいか','いちご','すし','たまご'], itemMistakes: { 'いちご': 1 }, rowStats: null, vowelStats: null
+                },
+                {
+                    id: 'rm_8b', stepId: 'roman_puzzle', timestamp: makeTs(4, 1),
+                    totalQuestions: 5, clearCount: 5, firstTryCorrect: 5, accuracy: 100,
+                    score: null, maxCombo: null, missCount: 0, thruCount: 0, durationSec: 134,
+                    settings: { genre: 'vehicle', spellHint: true, guideGlow: true, shortestCount: 4, romajiStyle: 'hepburn' },
+                    itemsTested: ['くるま','ふね','ばす','ひこうき','とらっく'], itemMistakes: {}, rowStats: null, vowelStats: null
                 },
                 {
                     id: 'rm_9', stepId: 'roman1', timestamp: makeTs(3, 1),
                     totalQuestions: 17, clearCount: 14, firstTryCorrect: 14, accuracy: 82,
                     score: 1850, maxCombo: 6, missCount: 2, thruCount: 1, durationSec: 60,
-                    settings: { speed: 'slow', mode: 'time', time: 60 },
+                    settings: { speed: 'slow', mode: 'time', time: 60, romajiStyle: 'kunrei' },
                     itemsTested: ['A','I','U','E','O'], itemMistakes: { U: 2, O: 1 }, rowStats: null,
                     vowelStats: { A:{total:4,misses:0}, I:{total:3,misses:0}, U:{total:4,misses:2}, E:{total:3,misses:0}, O:{total:3,misses:1} }
                 },
                 {
                     id: 'rm_10', stepId: 'roman1', timestamp: makeTs(2, 1),
-                    totalQuestions: 23, clearCount: 18, firstTryCorrect: 18, accuracy: 78,
-                    score: 2560, maxCombo: 7, missCount: 3, thruCount: 2, durationSec: 60,
-                    settings: { speed: 'normal', mode: 'time', time: 60 },
-                    itemsTested: ['A','I','U','E','O'], itemMistakes: { U: 3, O: 2 }, rowStats: null,
-                    vowelStats: { A:{total:5,misses:0}, I:{total:5,misses:0}, U:{total:5,misses:3}, E:{total:4,misses:0}, O:{total:4,misses:2} }
+                    totalQuestions: 10, clearCount: 9, firstTryCorrect: 9, accuracy: 90,
+                    score: 1340, maxCombo: 9, missCount: 1, thruCount: 0, durationSec: 28,
+                    settings: { speed: 'normal', mode: 'nomiss', time: 60, romajiStyle: 'kunrei' },
+                    itemsTested: ['A','I','U','E','O'], itemMistakes: { U: 1 }, rowStats: null,
+                    vowelStats: { A:{total:2,misses:0}, I:{total:2,misses:0}, U:{total:2,misses:1}, E:{total:2,misses:0}, O:{total:2,misses:0} }
                 },
                 {
                     id: 'rm_11', stepId: 'roman2', timestamp: makeTs(1, 1),
                     totalQuestions: 16, clearCount: 11, firstTryCorrect: 11, accuracy: 69,
                     score: 1920, maxCombo: 4, missCount: 4, thruCount: 1, durationSec: 60,
-                    settings: { speed: 'normal', mode: 'time', time: 60, selectedRows: ['a','ka','sa','ta'] },
+                    settings: { speed: 'normal', mode: 'time', time: 60, selectedRows: ['a','ka','sa','ta'], romajiStyle: 'kunrei' },
                     itemsTested: ['A','I','U','E','O','K','S','T'], itemMistakes: { S: 3, U: 2 },
                     rowStats: { a:{tested:4,correct:4,misses:0}, ka:{tested:4,correct:4,misses:0}, sa:{tested:4,correct:1,misses:3}, ta:{tested:4,correct:2,misses:2} },
                     vowelStats: { A:{total:4,success:4}, I:{total:3,success:3}, U:{total:4,success:2}, E:{total:2,success:2}, O:{total:3,success:2} }
@@ -621,20 +764,20 @@
                     id: 'rm_12', stepId: 'roman2', timestamp: makeTs(0, 1),
                     totalQuestions: 14, clearCount: 10, firstTryCorrect: 10, accuracy: 71,
                     score: 2110, maxCombo: 5, missCount: 3, thruCount: 1, durationSec: 60,
-                    settings: { speed: 'normal', mode: 'time', time: 60, selectedRows: ['sa','ta'] },
-                    itemsTested: ['A','I','U','E','O','S','T'], itemMistakes: { S: 2, U: 1, O: 1 },
+                    settings: { speed: 'normal', mode: 'time', time: 60, selectedRows: ['sa','ta'], romajiStyle: 'hepburn' },
+                    itemsTested: ['A','I','U','E','O','S','H','T'], itemMistakes: { S: 2, H: 1, U: 1, O: 1 },
                     rowStats: { sa:{tested:6,correct:3,misses:3}, ta:{tested:4,correct:3,misses:1} },
                     vowelStats: { A:{total:2,success:2}, I:{total:2,success:2}, U:{total:2,success:1}, E:{total:2,success:2}, O:{total:2,success:1} }
                 }
             ];
-            data.steps.abc_b.played = true; data.steps.abc_b.playCount = 1; data.steps.abc_b.allChars = true; data.steps.abc_b.lastPlayedAt = makeTs(10, 1);
-            data.steps.abc_read.played = true; data.steps.abc_read.playCount = 1; data.steps.abc_read.allChars = true; data.steps.abc_read.perfect = true; data.steps.abc_read.lastPlayedAt = makeTs(9, 1);
-            data.steps.abc_s.played = true; data.steps.abc_s.playCount = 1; data.steps.abc_s.allChars = true; data.steps.abc_s.perfect = true; data.steps.abc_s.lastPlayedAt = makeTs(8, 1);
-            data.steps.abc_upper.played = true; data.steps.abc_upper.playCount = 1; data.steps.abc_upper.allChars = true; data.steps.abc_upper.perfect = true; data.steps.abc_upper.lastPlayedAt = makeTs(7, 1);
-            data.steps.roman0.played = true; data.steps.roman0.playCount = 2; data.steps.roman0.lastPlayedAt = makeTs(5, 1);
-            data.steps.roman_puzzle.played = true; data.steps.roman_puzzle.playCount = 2; data.steps.roman_puzzle.perfect = false; data.steps.roman_puzzle.lastPlayedAt = makeTs(4, 1);
-            data.steps.roman1.played = true; data.steps.roman1.playCount = 2; data.steps.roman1.lastPlayedAt = makeTs(2, 1);
-            data.steps.roman2.played = true; data.steps.roman2.playCount = 2; data.steps.roman2.lastPlayedAt = makeTs(0, 1);
+            data.steps.abc_b.played = true; data.steps.abc_b.playCount = 2; data.steps.abc_b.clearCount = 2; data.steps.abc_b.allChars = true; data.steps.abc_b.lastPlayedAt = makeTs(11, 1);
+            data.steps.abc_read.played = true; data.steps.abc_read.playCount = 1; data.steps.abc_read.clearCount = 1; data.steps.abc_read.allChars = true; data.steps.abc_read.perfect = true; data.steps.abc_read.lastPlayedAt = makeTs(10, 1);
+            data.steps.abc_s.played = true; data.steps.abc_s.playCount = 1; data.steps.abc_s.clearCount = 1; data.steps.abc_s.allChars = true; data.steps.abc_s.perfect = true; data.steps.abc_s.lastPlayedAt = makeTs(9, 1);
+            data.steps.abc_upper.played = true; data.steps.abc_upper.playCount = 1; data.steps.abc_upper.clearCount = 1; data.steps.abc_upper.allChars = true; data.steps.abc_upper.perfect = true; data.steps.abc_upper.lastPlayedAt = makeTs(8, 1);
+            data.steps.roman0.played = true; data.steps.roman0.playCount = 2; data.steps.roman0.clearCount = 2; data.steps.roman0.allChars = true; data.steps.roman0.lastPlayedAt = makeTs(5, 1);
+            data.steps.roman_puzzle.played = true; data.steps.roman_puzzle.playCount = 3; data.steps.roman_puzzle.clearCount = 3; data.steps.roman_puzzle.perfect = false; data.steps.roman_puzzle.lastPlayedAt = makeTs(4, 1);
+            data.steps.roman1.played = true; data.steps.roman1.playCount = 2; data.steps.roman1.clearCount = 2; data.steps.roman1.lastPlayedAt = makeTs(2, 1);
+            data.steps.roman2.played = true; data.steps.roman2.playCount = 2; data.steps.roman2.clearCount = 2; data.steps.roman2.lastPlayedAt = makeTs(0, 1);
             return data;
         }
 
@@ -644,71 +787,100 @@
                 data.steps[id].played = true;
                 data.steps[id].allChars = true;
                 data.steps[id].perfect = ['abc_b', 'abc_read', 'abc_s', 'abc_upper', 'roman_puzzle'].includes(id);
-                data.steps[id].playCount = id === 'roman2' ? 3 : 2;
-                data.steps[id].clearCount = id === 'roman2' ? 3 : 2;
+                data.steps[id].playCount = id === 'roman_puzzle' ? 4 : 2;
+                data.steps[id].clearCount = id === 'roman_puzzle' ? 4 : 2;
                 data.steps[id].manualPassed = true;
                 data.steps[id].manualPassedAt = makeTs(10 - idx);
                 data.steps[id].lastPlayedAt = makeTs(Math.max(0, 7 - idx), 1);
             });
-            data.steps.roman2.memo = '全10行クリア！スピード「はやい」でも安定して入力できています。';
+            data.steps.roman2.playCount = 2; data.steps.roman2.clearCount = 2;
+            data.steps.roman0.playCount = 1; data.steps.roman0.clearCount = 1;
+            data.steps.roman1.playCount = 1; data.steps.roman1.clearCount = 1;
+            data.steps.abc_read.playCount = 1; data.steps.abc_read.clearCount = 1;
+            data.steps.abc_s.playCount = 1; data.steps.abc_s.clearCount = 1;
+            data.steps.abc_upper.playCount = 1; data.steps.abc_upper.clearCount = 1;
+            data.steps.roman2.memo = '全10行クリア！スピード「はやい」30秒で100%（60秒ノーミスでパーフェクト）。';
+            data.steps.roman_puzzle.memo = '4ジャンル制覇！全ジャンル10問ノーミス達成（残り「がっこう」）。';
             data.sessions = [
                 {
                     id: 'ms_1', stepId: 'abc_b', timestamp: makeTs(9, 1),
                     totalQuestions: 26, clearCount: 26, firstTryCorrect: 26, accuracy: 100,
                     score: null, maxCombo: null, missCount: 0, thruCount: 0, durationSec: 120,
-                    settings: { voiceMode: 'en', questionCount: 26 },
+                    settings: { voiceMode: 'en', questionCount: 26, questionOrder: 'weak_first' },
                     itemsTested: ALPHABET.slice(), itemMistakes: {}, rowStats: null, vowelStats: null
                 },
                 {
                     id: 'ms_2', stepId: 'abc_b', timestamp: makeTs(8, 1),
                     totalQuestions: 26, clearCount: 26, firstTryCorrect: 26, accuracy: 100,
                     score: null, maxCombo: null, missCount: 0, thruCount: 0, durationSec: 102,
-                    settings: { voiceMode: 'en', questionCount: 26 },
+                    settings: { voiceMode: 'en', questionCount: 26, questionOrder: 'random' },
                     itemsTested: ALPHABET.slice(), itemMistakes: {}, rowStats: null, vowelStats: null
                 },
                 {
                     id: 'ms_3', stepId: 'abc_read', timestamp: makeTs(7, 1),
                     totalQuestions: 26, clearCount: 26, firstTryCorrect: 26, accuracy: 100,
                     score: null, maxCombo: null, missCount: 0, thruCount: 0, durationSec: 98,
-                    settings: { voiceMode: 'ja', questionCount: 26 },
+                    settings: { voiceMode: 'ja', questionCount: 26, questionOrder: 'weak_first' },
                     itemsTested: ALPHABET.slice(), itemMistakes: {}, rowStats: null, vowelStats: null
                 },
                 {
                     id: 'ms_4', stepId: 'abc_s', timestamp: makeTs(6, 1),
                     totalQuestions: 26, clearCount: 26, firstTryCorrect: 26, accuracy: 100,
                     score: null, maxCombo: null, missCount: 0, thruCount: 0, durationSec: 145,
-                    settings: { voiceMode: 'en', questionCount: 26 },
+                    settings: { voiceMode: 'en', questionCount: 26, questionOrder: 'weak_first' },
                     itemsTested: ALPHABET.slice(), itemMistakes: {}, rowStats: null, vowelStats: null
                 },
                 {
                     id: 'ms_5', stepId: 'abc_upper', timestamp: makeTs(5, 1),
                     totalQuestions: 26, clearCount: 26, firstTryCorrect: 26, accuracy: 100,
                     score: null, maxCombo: null, missCount: 0, thruCount: 0, durationSec: 140,
-                    settings: { voiceMode: 'en', questionCount: 26 },
+                    settings: { voiceMode: 'en', questionCount: 26, questionOrder: 'weak_first' },
                     itemsTested: ALPHABET.slice(), itemMistakes: {}, rowStats: null, vowelStats: null
                 },
                 {
                     id: 'ms_6', stepId: 'roman0', timestamp: makeTs(4, 1),
-                    totalQuestions: 25, clearCount: 25, firstTryCorrect: 24, accuracy: 96,
-                    score: 4520, maxCombo: 18, missCount: 1, thruCount: 0, durationSec: 132,
-                    settings: { mode: 'random', hint: false, questionCount: 25, selectedRows: ROW_ORDER.slice() },
-                    itemsTested: ['あ','か','さ','た','な','は','ま','や','ら','わ'],
+                    totalQuestions: 20, clearCount: 20, firstTryCorrect: 19, accuracy: 95,
+                    score: 4120, maxCombo: 18, missCount: 1, thruCount: 0, durationSec: 126,
+                    settings: { mode: 'random', hint: false, questionCount: 20, selectedRows: ROW_ORDER.slice(), romajiStyle: 'kunrei' },
+                    itemsTested: ['あ','い','か','き','さ','す','た','て','な','の','は','ほ','ま','み','や','よ','ら','る','わ','ん'],
                     itemMistakes: { 'ん(N)': 1 },
-                    rowStats: { a:{tested:3,correct:3,misses:0}, ka:{tested:3,correct:3,misses:0}, sa:{tested:3,correct:3,misses:0}, ta:{tested:3,correct:3,misses:0}, na:{tested:3,correct:3,misses:0}, ha:{tested:3,correct:3,misses:0}, ma:{tested:2,correct:2,misses:0}, ya:{tested:2,correct:2,misses:0}, ra:{tested:2,correct:2,misses:0}, wa:{tested:1,correct:0,misses:1} },
+                    rowStats: { a:{tested:2,correct:2,misses:0}, ka:{tested:2,correct:2,misses:0}, sa:{tested:2,correct:2,misses:0}, ta:{tested:2,correct:2,misses:0}, na:{tested:2,correct:2,misses:0}, ha:{tested:2,correct:2,misses:0}, ma:{tested:2,correct:2,misses:0}, ya:{tested:2,correct:2,misses:0}, ra:{tested:2,correct:2,misses:0}, wa:{tested:2,correct:1,misses:1} },
                     vowelStats: null
                 },
                 {
-                    id: 'ms_7', stepId: 'roman_puzzle', timestamp: makeTs(3, 1),
+                    id: 'ms_7a', stepId: 'roman_puzzle', timestamp: makeTs(3, 4),
                     totalQuestions: 5, clearCount: 5, firstTryCorrect: 5, accuracy: 100,
-                    score: null, maxCombo: null, missCount: 0, thruCount: 0, durationSec: 108,
-                    settings: { genre: 'all', spellHint: false, guideGlow: false, shortestCount: 4 },
-                    itemsTested: ['ろけっと','えんぴつ','りんご','くるま','ねこ'], itemMistakes: {}, rowStats: null, vowelStats: null
+                    score: null, maxCombo: null, missCount: 0, thruCount: 0, durationSec: 104,
+                    settings: { genre: 'animal', spellHint: true, guideGlow: true, shortestCount: 4, romajiStyle: 'kunrei' },
+                    itemsTested: ['ねこ','いぬ','とら','くま','ぺんぎん'], itemMistakes: {}, rowStats: null, vowelStats: null
+                },
+                {
+                    id: 'ms_7b', stepId: 'roman_puzzle', timestamp: makeTs(3, 3),
+                    totalQuestions: 5, clearCount: 5, firstTryCorrect: 5, accuracy: 100,
+                    score: null, maxCombo: null, missCount: 0, thruCount: 0, durationSec: 112,
+                    settings: { genre: 'food', spellHint: true, guideGlow: true, shortestCount: 4, romajiStyle: 'kunrei' },
+                    itemsTested: ['りんご','めろん','ばなな','くり','みかん'], itemMistakes: {}, rowStats: null, vowelStats: null
+                },
+                {
+                    id: 'ms_7c', stepId: 'roman_puzzle', timestamp: makeTs(3, 2),
+                    totalQuestions: 5, clearCount: 5, firstTryCorrect: 5, accuracy: 100,
+                    score: null, maxCombo: null, missCount: 0, thruCount: 0, durationSec: 118,
+                    settings: { genre: 'vehicle', spellHint: false, guideGlow: true, shortestCount: 5, romajiStyle: 'hepburn' },
+                    itemsTested: ['くるま','ふね','ばいく','よっと','そり'], itemMistakes: {}, rowStats: null, vowelStats: null
+                },
+                {
+                    id: 'ms_7d', stepId: 'roman_puzzle', timestamp: makeTs(3, 1),
+                    totalQuestions: 10, clearCount: 10, firstTryCorrect: 10, accuracy: 100,
+                    score: null, maxCombo: null, missCount: 0, thruCount: 0, durationSec: 184,
+                    settings: { genre: 'all', spellHint: false, guideGlow: false, shortestCount: 8, romajiStyle: 'hepburn' },
+                    itemsTested: ['ねこ','うさぎ','りんご','すし','くるま','ろけっと','ふね','えんぴつ','がっこう','ぴあの'],
+                    itemMistakes: {}, rowStats: null, vowelStats: null
                 },
                 {
                     id: 'ms_8', stepId: 'roman1', timestamp: makeTs(2, 1),
                     totalQuestions: 23, clearCount: 22, firstTryCorrect: 22, accuracy: 96,
                     score: 4210, maxCombo: 15, missCount: 1, thruCount: 0, durationSec: 60,
-                    settings: { speed: 'fast', mode: 'time', time: 60 },
+                    settings: { speed: 'fast', mode: 'time', time: 60, romajiStyle: 'kunrei' },
                     itemsTested: ['A','I','U','E','O'], itemMistakes: { E: 1 }, rowStats: null,
                     vowelStats: { A:{total:5,misses:0}, I:{total:5,misses:0}, U:{total:4,misses:0}, E:{total:5,misses:1}, O:{total:4,misses:0} }
                 },
@@ -716,7 +888,7 @@
                     id: 'ms_9', stepId: 'roman2', timestamp: makeTs(1, 1),
                     totalQuestions: 28, clearCount: 25, firstTryCorrect: 25, accuracy: 89,
                     score: 6820, maxCombo: 14, missCount: 2, thruCount: 1, durationSec: 60,
-                    settings: { speed: 'fast', mode: 'time', time: 60, selectedRows: ['a','ka','sa','ta','na'] },
+                    settings: { speed: 'fast', mode: 'time', time: 60, selectedRows: ['a','ka','sa','ta','na'], romajiStyle: 'kunrei' },
                     itemsTested: ['A','I','U','E','O','K','S','T','N'], itemMistakes: { N: 1, U: 1 },
                     rowStats: { a:{tested:6,correct:6,misses:0}, ka:{tested:5,correct:5,misses:0}, sa:{tested:5,correct:4,misses:1}, ta:{tested:5,correct:5,misses:0}, na:{tested:4,correct:4,misses:0} },
                     vowelStats: { A:{total:6,success:6}, I:{total:5,success:5}, U:{total:6,success:5}, E:{total:5,success:5}, O:{total:6,success:5} }
@@ -725,12 +897,52 @@
                     id: 'ms_10', stepId: 'roman2', timestamp: makeTs(0, 1),
                     totalQuestions: 16, clearCount: 16, firstTryCorrect: 16, accuracy: 100,
                     score: 5240, maxCombo: 16, missCount: 0, thruCount: 0, durationSec: 30,
-                    settings: { speed: 'fast', mode: 'time', time: 30, selectedRows: ROW_ORDER.slice() },
+                    settings: { speed: 'fast', mode: 'time', time: 30, selectedRows: ROW_ORDER.slice(), romajiStyle: 'kunrei' },
                     itemsTested: ['A','I','U','E','O','K','S','T','N','H','M','Y','R','W'], itemMistakes: {},
                     rowStats: { a:{tested:2,correct:2,misses:0}, ka:{tested:2,correct:2,misses:0}, sa:{tested:2,correct:2,misses:0}, ta:{tested:2,correct:2,misses:0}, na:{tested:1,correct:1,misses:0}, ha:{tested:2,correct:2,misses:0}, ma:{tested:1,correct:1,misses:0}, ya:{tested:1,correct:1,misses:0}, ra:{tested:2,correct:2,misses:0}, wa:{tested:1,correct:1,misses:0} },
                     vowelStats: { A:{total:4,success:4}, I:{total:3,success:3}, U:{total:3,success:3}, E:{total:3,success:3}, O:{total:3,success:3} }
+                },
+                {
+                    id: 'ms_ura_1', stepId: URA_STEP_ID, timestamp: makeTs(0, 0.8),
+                    totalQuestions: 20, clearCount: 20, firstTryCorrect: 18, accuracy: 91,
+                    score: 2850, maxCombo: 11, missCount: 2, thruCount: 0, durationSec: 108,
+                    settings: { mode: 'random', hint: true, questionCount: 20, selectedRows: ['ga','za','da','ba','pa'], romajiStyle: 'kunrei' },
+                    itemsTested: ['が','ぎ','ぐ','げ','ざ','じ','ず','ぜ','だ','ぢ','づ','で','ば','び','ぶ','べ','ぱ','ぴ','ぷ','ぺ'],
+                    itemMistakes: { 'ぢ(D)': 1, 'づ(D)': 1 },
+                    rowStats: { ga:{tested:4,correct:4,misses:0}, za:{tested:4,correct:4,misses:0}, da:{tested:4,correct:2,misses:2}, ba:{tested:4,correct:4,misses:0}, pa:{tested:4,correct:4,misses:0} },
+                    vowelStats: null
+                },
+                {
+                    id: 'ms_ura_2', stepId: URA_STEP_ID, timestamp: makeTs(0, 0.5),
+                    totalQuestions: 9, clearCount: 9, firstTryCorrect: 8, accuracy: 89,
+                    score: 1680, maxCombo: 6, missCount: 1, thruCount: 0, durationSec: 64,
+                    settings: { mode: 'step', hint: true, questionCount: 9, selectedRows: ['yoon1'], romajiStyle: 'hepburn' },
+                    itemsTested: ['きゃ','きゅ','きょ','しゃ','しゅ','しょ','ちゃ','ちゅ','ちょ'],
+                    itemMistakes: { 'しゃ(H)': 1 },
+                    rowStats: { yoon1:{tested:9,correct:8,misses:1} },
+                    vowelStats: null
+                },
+                {
+                    id: 'ms_ura_m_1', stepId: URA_MASTER_STEP_ID, timestamp: makeTs(0, 0.3),
+                    totalQuestions: 22, clearCount: 20, firstTryCorrect: 20, accuracy: 91,
+                    score: 4120, maxCombo: 12, missCount: 2, thruCount: 0, durationSec: 30,
+                    settings: { speed: 'normal', mode: 'time', time: 30, selectedRows: ['ga','za','da','ba','pa','yoon1'], romajiStyle: 'hepburn' },
+                    itemsTested: ['A','I','U','E','O','G','Z','D','B','P','K','S','C','H','Y'],
+                    itemMistakes: { H: 1, D: 1 },
+                    rowStats: { ga:{tested:3,correct:3,misses:0}, za:{tested:3,correct:3,misses:0}, da:{tested:5,correct:4,misses:1}, ba:{tested:3,correct:3,misses:0}, pa:{tested:3,correct:3,misses:0}, yoon1:{tested:5,correct:4,misses:1} },
+                    vowelStats: { A:{total:5,success:5}, I:{total:4,success:4}, U:{total:4,success:4}, E:{total:3,success:3}, O:{total:4,success:4} }
                 }
             ];
+            data.extras[URA_STEP_ID].played = true;
+            data.extras[URA_STEP_ID].playCount = 2;
+            data.extras[URA_STEP_ID].clearCount = 2;
+            data.extras[URA_STEP_ID].lastPlayedAt = makeTs(0, 0.5);
+            data.extras[URA_STEP_ID].memo = '濁音・半濁音・きゃ/しゃ/ちゃ合格！だ行の「ぢ/づ」を少し確認中。';
+            data.extras[URA_MASTER_STEP_ID].played = true;
+            data.extras[URA_MASTER_STEP_ID].playCount = 1;
+            data.extras[URA_MASTER_STEP_ID].clearCount = 1;
+            data.extras[URA_MASTER_STEP_ID].lastPlayedAt = makeTs(0, 0.3);
+            data.extras[URA_MASTER_STEP_ID].memo = '6グループで練習中（全8グループ選択＋80%以上で合格）。';
             return data;
         }
 
@@ -740,12 +952,14 @@
                 data.steps[id].played = true;
                 data.steps[id].allChars = true;
                 data.steps[id].perfect = true;
-                data.steps[id].playCount = 2;
-                data.steps[id].clearCount = 2;
+                data.steps[id].playCount = id === 'roman_puzzle' ? 5 : 1;
+                data.steps[id].clearCount = id === 'roman_puzzle' ? 5 : 1;
                 data.steps[id].manualPassed = true;
                 data.steps[id].manualPassedAt = makeTs(8 - idx);
                 data.steps[id].lastPlayedAt = makeTs(Math.max(0, 7 - idx), 1);
             });
+            data.steps.roman0.memo = '全50音46文字をヒントOFFノーミスで完全制覇！';
+            data.steps.roman_puzzle.memo = '全5ジャンル制覇！全ジャンル10問もおてほんOFFノーミス達成！';
             data.steps.roman2.memo = '全8段すべて全範囲ノーミス達成！レインボーマスター！';
             data.sessions = [
                 {
@@ -778,41 +992,121 @@
                 },
                 {
                     id: 'ap_5', stepId: 'roman0', timestamp: makeTs(3, 1),
-                    totalQuestions: 25, clearCount: 25, firstTryCorrect: 25, accuracy: 100,
-                    score: 5200, maxCombo: 25, missCount: 0, thruCount: 0, durationSec: 118,
-                    settings: { mode: 'random', hint: false, questionCount: 25, selectedRows: ROW_ORDER.slice() },
-                    itemsTested: ['あ','か','さ','た','な','は','ま','や','ら','わ'],
+                    totalQuestions: 46, clearCount: 46, firstTryCorrect: 46, accuracy: 100,
+                    score: 9850, maxCombo: 46, missCount: 0, thruCount: 0, durationSec: 210,
+                    settings: { mode: 'random', hint: false, questionCount: 46, selectedRows: ROW_ORDER.slice(), romajiStyle: 'kunrei' },
+                    itemsTested: ALL_50ON_KANA.slice(),
                     itemMistakes: {},
-                    rowStats: { a:{tested:3,correct:3,misses:0}, ka:{tested:3,correct:3,misses:0}, sa:{tested:3,correct:3,misses:0}, ta:{tested:3,correct:3,misses:0}, na:{tested:3,correct:3,misses:0}, ha:{tested:3,correct:3,misses:0}, ma:{tested:2,correct:2,misses:0}, ya:{tested:2,correct:2,misses:0}, ra:{tested:2,correct:2,misses:0}, wa:{tested:1,correct:1,misses:0} },
+                    rowStats: { a:{tested:5,correct:5,misses:0}, ka:{tested:5,correct:5,misses:0}, sa:{tested:5,correct:5,misses:0}, ta:{tested:5,correct:5,misses:0}, na:{tested:5,correct:5,misses:0}, ha:{tested:5,correct:5,misses:0}, ma:{tested:5,correct:5,misses:0}, ya:{tested:3,correct:3,misses:0}, ra:{tested:5,correct:5,misses:0}, wa:{tested:3,correct:3,misses:0} },
                     vowelStats: null
                 },
                 {
-                    id: 'ap_6', stepId: 'roman_puzzle', timestamp: makeTs(2, 1),
+                    id: 'ap_6a', stepId: 'roman_puzzle', timestamp: makeTs(2, 5),
+                    totalQuestions: 5, clearCount: 5, firstTryCorrect: 5, accuracy: 100,
+                    score: null, maxCombo: null, missCount: 0, thruCount: 0, durationSec: 88,
+                    settings: { genre: 'animal', spellHint: false, guideGlow: false, shortestCount: 5, romajiStyle: 'kunrei' },
+                    itemsTested: ['ねこ','いぬ','とら','ぱんだ','うさぎ'],
+                    itemMistakes: {}, rowStats: null, vowelStats: null
+                },
+                {
+                    id: 'ap_6b', stepId: 'roman_puzzle', timestamp: makeTs(2, 4),
+                    totalQuestions: 5, clearCount: 5, firstTryCorrect: 5, accuracy: 100,
+                    score: null, maxCombo: null, missCount: 0, thruCount: 0, durationSec: 92,
+                    settings: { genre: 'food', spellHint: false, guideGlow: false, shortestCount: 5, romajiStyle: 'hepburn' },
+                    itemsTested: ['りんご','すいか','いちご','すし','みかん'],
+                    itemMistakes: {}, rowStats: null, vowelStats: null
+                },
+                {
+                    id: 'ap_6c', stepId: 'roman_puzzle', timestamp: makeTs(2, 3),
+                    totalQuestions: 5, clearCount: 5, firstTryCorrect: 5, accuracy: 100,
+                    score: null, maxCombo: null, missCount: 0, thruCount: 0, durationSec: 96,
+                    settings: { genre: 'vehicle', spellHint: false, guideGlow: false, shortestCount: 5, romajiStyle: 'hepburn' },
+                    itemsTested: ['くるま','ふね','ろけっと','ひこうき','とらっく'],
+                    itemMistakes: {}, rowStats: null, vowelStats: null
+                },
+                {
+                    id: 'ap_6d', stepId: 'roman_puzzle', timestamp: makeTs(2, 2),
                     totalQuestions: 5, clearCount: 5, firstTryCorrect: 5, accuracy: 100,
                     score: null, maxCombo: null, missCount: 0, thruCount: 0, durationSec: 94,
-                    settings: { genre: 'all', spellHint: false, guideGlow: false, shortestCount: 5 },
-                    itemsTested: ['ろけっと','えんぴつ','りんご','くるま','ねこ'],
+                    settings: { genre: 'school', spellHint: false, guideGlow: false, shortestCount: 5, romajiStyle: 'hepburn' },
+                    itemsTested: ['えんぴつ','がっこう','かばん','とけい','ぴあの'],
+                    itemMistakes: {}, rowStats: null, vowelStats: null
+                },
+                {
+                    id: 'ap_6e', stepId: 'roman_puzzle', timestamp: makeTs(2, 1),
+                    totalQuestions: 10, clearCount: 10, firstTryCorrect: 10, accuracy: 100,
+                    score: null, maxCombo: null, missCount: 0, thruCount: 0, durationSec: 162,
+                    settings: { genre: 'all', spellHint: false, guideGlow: false, shortestCount: 10, romajiStyle: 'hepburn' },
+                    itemsTested: ['ねこ','ぺんぎん','すし','いちご','ふね','ろけっと','えんぴつ','がっこう','とけい','はさみ'],
                     itemMistakes: {}, rowStats: null, vowelStats: null
                 },
                 {
                     id: 'ap_7', stepId: 'roman1', timestamp: makeTs(1, 1),
                     totalQuestions: 24, clearCount: 24, firstTryCorrect: 24, accuracy: 100,
                     score: 4860, maxCombo: 24, missCount: 0, thruCount: 0, durationSec: 60,
-                    settings: { speed: 'fast', mode: 'time', time: 60 },
+                    settings: { speed: 'fast', mode: 'time', time: 60, romajiStyle: 'kunrei' },
                     itemsTested: ['A','I','U','E','O'], itemMistakes: {}, rowStats: null,
                     vowelStats: { A:{total:5,misses:0}, I:{total:5,misses:0}, U:{total:5,misses:0}, E:{total:5,misses:0}, O:{total:4,misses:0} }
                 },
                 {
                     id: 'ap_8', stepId: 'roman2', timestamp: makeTs(0, 1),
-                    totalQuestions: 25, clearCount: 25, firstTryCorrect: 25, accuracy: 100,
-                    score: 7950, maxCombo: 25, missCount: 0, thruCount: 0, durationSec: 60,
-                    settings: { speed: 'fast', mode: 'time', time: 60, selectedRows: ROW_ORDER.slice() },
+                    totalQuestions: 30, clearCount: 30, firstTryCorrect: 30, accuracy: 100,
+                    score: 9150, maxCombo: 30, missCount: 0, thruCount: 0, durationSec: 60,
+                    settings: { speed: 'fast', mode: 'time', time: 60, selectedRows: ROW_ORDER.slice(), romajiStyle: 'kunrei' },
                     itemsTested: ['A','I','U','E','O','K','S','T','N','H','M','Y','R','W'],
                     itemMistakes: {},
-                    rowStats: { a:{tested:3,correct:3,misses:0}, ka:{tested:3,correct:3,misses:0}, sa:{tested:3,correct:3,misses:0}, ta:{tested:3,correct:3,misses:0}, na:{tested:2,correct:2,misses:0}, ha:{tested:3,correct:3,misses:0}, ma:{tested:2,correct:2,misses:0}, ya:{tested:2,correct:2,misses:0}, ra:{tested:2,correct:2,misses:0}, wa:{tested:2,correct:2,misses:0} },
-                    vowelStats: { A:{total:5,success:5}, I:{total:5,success:5}, U:{total:5,success:5}, E:{total:5,success:5}, O:{total:5,success:5} }
+                    rowStats: { a:{tested:3,correct:3,misses:0}, ka:{tested:3,correct:3,misses:0}, sa:{tested:3,correct:3,misses:0}, ta:{tested:3,correct:3,misses:0}, na:{tested:3,correct:3,misses:0}, ha:{tested:3,correct:3,misses:0}, ma:{tested:3,correct:3,misses:0}, ya:{tested:3,correct:3,misses:0}, ra:{tested:3,correct:3,misses:0}, wa:{tested:3,correct:3,misses:0} },
+                    vowelStats: { A:{total:6,success:6}, I:{total:6,success:6}, U:{total:6,success:6}, E:{total:6,success:6}, O:{total:6,success:6} }
+                },
+                {
+                    id: 'ap_ura_1', stepId: URA_STEP_ID, timestamp: makeTs(0, 0.6),
+                    totalQuestions: 58, clearCount: 58, firstTryCorrect: 58, accuracy: 100,
+                    score: 14800, maxCombo: 58, missCount: 0, thruCount: 0, durationSec: 268,
+                    settings: { mode: 'random', hint: false, questionCount: 58, selectedRows: URA_ROW_ORDER.slice(), romajiStyle: 'kunrei' },
+                    itemsTested: ALL_URA_KANA.slice(),
+                    itemMistakes: {},
+                    rowStats: { ga:{tested:5,correct:5,misses:0}, za:{tested:5,correct:5,misses:0}, da:{tested:5,correct:5,misses:0}, ba:{tested:5,correct:5,misses:0}, pa:{tested:5,correct:5,misses:0}, yoon1:{tested:9,correct:9,misses:0}, yoon2:{tested:12,correct:12,misses:0}, yoon3:{tested:12,correct:12,misses:0} },
+                    vowelStats: null
+                },
+                {
+                    id: 'ap_ura_2', stepId: URA_STEP_ID, timestamp: makeTs(0, 0.4),
+                    totalQuestions: 20, clearCount: 20, firstTryCorrect: 20, accuracy: 100,
+                    score: 5120, maxCombo: 20, missCount: 0, thruCount: 0, durationSec: 94,
+                    settings: { mode: 'random', hint: false, questionCount: 20, selectedRows: URA_ROW_ORDER.slice(), romajiStyle: 'hepburn' },
+                    itemsTested: ['が','ぎ','ざ','じ','だ','ぢ','ば','び','ぱ','ぴ','きゃ','しゃ','ちゃ','にゃ','ひゃ','みゃ','りゃ','ぎゃ','じゃ','ぴゃ'],
+                    itemMistakes: {},
+                    rowStats: { ga:{tested:2,correct:2,misses:0}, za:{tested:2,correct:2,misses:0}, da:{tested:2,correct:2,misses:0}, ba:{tested:2,correct:2,misses:0}, pa:{tested:2,correct:2,misses:0}, yoon1:{tested:3,correct:3,misses:0}, yoon2:{tested:4,correct:4,misses:0}, yoon3:{tested:3,correct:3,misses:0} },
+                    vowelStats: null
+                },
+                {
+                    id: 'ap_ura_m_1', stepId: URA_MASTER_STEP_ID, timestamp: makeTs(0, 0.2),
+                    totalQuestions: 24, clearCount: 24, firstTryCorrect: 24, accuracy: 100,
+                    score: 8420, maxCombo: 24, missCount: 0, thruCount: 0, durationSec: 60,
+                    settings: { speed: 'fast', mode: 'time', time: 60, selectedRows: URA_ROW_ORDER.slice(), romajiStyle: 'hepburn' },
+                    itemsTested: ['A','I','U','E','O','G','Z','D','B','P','K','S','C','H','N','M','R','J','Y'],
+                    itemMistakes: {},
+                    rowStats: { ga:{tested:3,correct:3,misses:0}, za:{tested:3,correct:3,misses:0}, da:{tested:3,correct:3,misses:0}, ba:{tested:3,correct:3,misses:0}, pa:{tested:3,correct:3,misses:0}, yoon1:{tested:3,correct:3,misses:0}, yoon2:{tested:3,correct:3,misses:0}, yoon3:{tested:3,correct:3,misses:0} },
+                    vowelStats: { A:{total:5,success:5}, I:{total:5,success:5}, U:{total:5,success:5}, E:{total:4,success:4}, O:{total:5,success:5} }
                 }
             ];
+            data.extras[URA_STEP_ID].played = true;
+            data.extras[URA_STEP_ID].allChars = true;
+            data.extras[URA_STEP_ID].perfect = true;
+            data.extras[URA_STEP_ID].playCount = 2;
+            data.extras[URA_STEP_ID].clearCount = 2;
+            data.extras[URA_STEP_ID].manualPassed = true;
+            data.extras[URA_STEP_ID].manualPassedAt = makeTs(0, 0.4);
+            data.extras[URA_STEP_ID].lastPlayedAt = makeTs(0, 0.4);
+            data.extras[URA_STEP_ID].memo = 'うら・ローマじつなぎも全58音（訓令式＆ヘボン式）ノーミス達成！';
+            data.extras[URA_MASTER_STEP_ID].played = true;
+            data.extras[URA_MASTER_STEP_ID].allChars = true;
+            data.extras[URA_MASTER_STEP_ID].perfect = true;
+            data.extras[URA_MASTER_STEP_ID].playCount = 1;
+            data.extras[URA_MASTER_STEP_ID].clearCount = 1;
+            data.extras[URA_MASTER_STEP_ID].manualPassed = true;
+            data.extras[URA_MASTER_STEP_ID].manualPassedAt = makeTs(0, 0.2);
+            data.extras[URA_MASTER_STEP_ID].lastPlayedAt = makeTs(0, 0.2);
+            data.extras[URA_MASTER_STEP_ID].memo = 'うら・ローマじマスターも全8グループ60秒ノーミス達成（ヘボン式）！';
             return data;
         }
 
@@ -822,17 +1116,18 @@
         data.steps.abc_b.manualPassed = true; data.steps.abc_b.manualPassedAt = makeTs(6);
         data.steps.abc_b.memo = '英語モードにも慣れてきてバッチリ！';
         data.steps.abc_read.manualPassed = true; data.steps.abc_read.manualPassedAt = makeTs(4);
-        data.steps.abc_s.memo = 'b と d は克服！p と q を次回少し確認。';
+        data.steps.abc_read.memo = '5問ずつの分割積み上げで26文字クリア！Cが克服直後（👍グッド）。';
+        data.steps.abc_s.memo = 'b と d は定着！p と q を次回少し確認。';
         data.steps.roman0.manualUnlocked = true; data.steps.roman0.manualUnlockedAt = makeTs(1);
         data.steps.roman_puzzle.manualUnlocked = true; data.steps.roman_puzzle.manualUnlockedAt = makeTs(1);
-        data.steps.roman_puzzle.memo = '先取りで個別開放。どうぶつ5問に挑戦！とら・かめで少し迷いあり。';
+        data.steps.roman_puzzle.memo = '先取りで個別開放。どうぶつ5問に挑戦！ぱんだ・かめで少し迷いあり。';
 
         data.sessions = [
             {
                 id: 'gr_1', stepId: 'abc_b', timestamp: makeTs(8, 2),
-                totalQuestions: 10, clearCount: 7, firstTryCorrect: 7, accuracy: 70,
+                totalQuestions: 10, clearCount: 6, firstTryCorrect: 6, accuracy: 60,
                 score: null, maxCombo: null, missCount: 4, thruCount: 0, durationSec: 78,
-                settings: { voiceMode: 'ja', questionCount: 10 },
+                settings: { voiceMode: 'ja', questionCount: 10, questionOrder: 'weak_first' },
                 itemsTested: ['A','B','C','D','G','H','J','M','N','S'],
                 itemMistakes: { B: 1, D: 1, G: 1, J: 1 }, rowStats: null, vowelStats: null
             },
@@ -840,7 +1135,7 @@
                 id: 'gr_2', stepId: 'abc_b', timestamp: makeTs(6, 2),
                 totalQuestions: 26, clearCount: 25, firstTryCorrect: 25, accuracy: 96,
                 score: null, maxCombo: null, missCount: 1, thruCount: 0, durationSec: 165,
-                settings: { voiceMode: 'en', questionCount: 26 },
+                settings: { voiceMode: 'en', questionCount: 26, questionOrder: 'random' },
                 itemsTested: ALPHABET.slice(), itemMistakes: { Q: 1 }, rowStats: null, vowelStats: null
             },
             {
@@ -854,39 +1149,47 @@
                 id: 'gr_3', stepId: 'abc_read', timestamp: makeTs(5, 2),
                 totalQuestions: 10, clearCount: 8, firstTryCorrect: 8, accuracy: 80,
                 score: null, maxCombo: null, missCount: 2, thruCount: 0, durationSec: 72,
-                settings: { voiceMode: 'ja', questionCount: 10 },
+                settings: { voiceMode: 'ja', questionCount: 10, questionOrder: 'weak_first' },
                 itemsTested: ['A','C','E','G','I','J','K','L','S','W'],
                 itemMistakes: { C: 1, G: 1 }, rowStats: null, vowelStats: null
             },
             {
-                id: 'gr_4', stepId: 'abc_read', timestamp: makeTs(4, 3),
-                totalQuestions: 9, clearCount: 9, firstTryCorrect: 9, accuracy: 100,
-                score: null, maxCombo: null, missCount: 0, thruCount: 0, durationSec: 58,
-                settings: { voiceMode: 'ja', questionCount: 10, questionOrder: 'weak_first' },
-                itemsTested: ['B','C','D','F','G','H','J','S','Z'],
-                itemMistakes: {}, rowStats: null, vowelStats: null
-            },
-            {
-                id: 'gr_4b', stepId: 'abc_read', timestamp: makeTs(4, 2),
-                totalQuestions: 6, clearCount: 6, firstTryCorrect: 6, accuracy: 100,
-                score: null, maxCombo: null, missCount: 0, thruCount: 0, durationSec: 42,
+                id: 'gr_4a', stepId: 'abc_read', timestamp: makeTs(4, 4),
+                totalQuestions: 5, clearCount: 5, firstTryCorrect: 5, accuracy: 100,
+                score: null, maxCombo: null, missCount: 0, thruCount: 0, durationSec: 38,
                 settings: { voiceMode: 'ja', questionCount: 5, questionOrder: 'weak_first' },
-                itemsTested: ['M','N','O','P','Q','R'],
+                itemsTested: ['C','G','B','D','F'],
                 itemMistakes: {}, rowStats: null, vowelStats: null
             },
             {
-                id: 'gr_4c', stepId: 'abc_read', timestamp: makeTs(4, 1),
+                id: 'gr_4b', stepId: 'abc_read', timestamp: makeTs(4, 3),
                 totalQuestions: 5, clearCount: 5, firstTryCorrect: 5, accuracy: 100,
                 score: null, maxCombo: null, missCount: 0, thruCount: 0, durationSec: 36,
                 settings: { voiceMode: 'ja', questionCount: 5, questionOrder: 'weak_first' },
-                itemsTested: ['T','U','V','X','Y'],
+                itemsTested: ['H','M','N','O','P'],
+                itemMistakes: {}, rowStats: null, vowelStats: null
+            },
+            {
+                id: 'gr_4c', stepId: 'abc_read', timestamp: makeTs(4, 2),
+                totalQuestions: 5, clearCount: 5, firstTryCorrect: 5, accuracy: 100,
+                score: null, maxCombo: null, missCount: 0, thruCount: 0, durationSec: 37,
+                settings: { voiceMode: 'ja', questionCount: 5, questionOrder: 'weak_first' },
+                itemsTested: ['Q','R','T','U','V'],
+                itemMistakes: {}, rowStats: null, vowelStats: null
+            },
+            {
+                id: 'gr_4d', stepId: 'abc_read', timestamp: makeTs(4, 1),
+                totalQuestions: 5, clearCount: 5, firstTryCorrect: 5, accuracy: 100,
+                score: null, maxCombo: null, missCount: 0, thruCount: 0, durationSec: 34,
+                settings: { voiceMode: 'ja', questionCount: 5, questionOrder: 'weak_first' },
+                itemsTested: ['X','Y','Z','B','D'],
                 itemMistakes: {}, rowStats: null, vowelStats: null
             },
             {
                 id: 'gr_5', stepId: 'abc_s', timestamp: makeTs(3, 3),
                 totalQuestions: 10, clearCount: 8, firstTryCorrect: 8, accuracy: 80,
                 score: null, maxCombo: null, missCount: 2, thruCount: 0, durationSec: 108,
-                settings: { voiceMode: 'ja', questionCount: 10 },
+                settings: { voiceMode: 'ja', questionCount: 10, questionOrder: 'weak_first' },
                 itemsTested: ['A','B','D','E','G','P','Q','R','T','Y'],
                 itemMistakes: { P: 1, Q: 1 }, rowStats: null, vowelStats: null
             },
@@ -894,15 +1197,15 @@
                 id: 'gr_6', stepId: 'abc_s', timestamp: makeTs(2, 1),
                 totalQuestions: 10, clearCount: 8, firstTryCorrect: 8, accuracy: 80,
                 score: null, maxCombo: null, missCount: 3, thruCount: 0, durationSec: 94,
-                settings: { voiceMode: 'ja', questionCount: 10 },
+                settings: { voiceMode: 'ja', questionCount: 10, questionOrder: 'weak_first' },
                 itemsTested: ['A','B','D','F','G','M','P','Q','R','U'],
                 itemMistakes: { P: 1, Q: 2 }, rowStats: null, vowelStats: null
             },
             {
                 id: 'gr_7', stepId: 'abc_upper', timestamp: makeTs(1, 2),
-                totalQuestions: 10, clearCount: 7, firstTryCorrect: 7, accuracy: 70,
+                totalQuestions: 10, clearCount: 6, firstTryCorrect: 6, accuracy: 60,
                 score: null, maxCombo: null, missCount: 4, thruCount: 0, durationSec: 102,
-                settings: { voiceMode: 'ja', questionCount: 10 },
+                settings: { voiceMode: 'ja', questionCount: 10, questionOrder: 'weak_first' },
                 itemsTested: ['A','B','D','E','G','I','L','P','Q','R'],
                 itemMistakes: { P: 1, Q: 1, L: 1, G: 1 }, rowStats: null, vowelStats: null
             },
@@ -910,7 +1213,7 @@
                 id: 'gr_8', stepId: 'roman0', timestamp: makeTs(0, 2),
                 totalQuestions: 10, clearCount: 10, firstTryCorrect: 8, accuracy: 80,
                 score: 1240, maxCombo: 5, missCount: 3, thruCount: 0, durationSec: 95,
-                settings: { mode: 'step', hint: true, questionCount: 10, selectedRows: ['a','ka','sa'] },
+                settings: { mode: 'step', hint: true, questionCount: 10, selectedRows: ['a','ka','sa'], romajiStyle: 'kunrei' },
                 itemsTested: ['あ','い','う','え','お','か','き','く','さ','し'],
                 itemMistakes: { 'し(S)': 2, 'く(K)': 1 },
                 rowStats: { a:{tested:5,correct:5,misses:0}, ka:{tested:3,correct:2,misses:1}, sa:{tested:2,correct:1,misses:2} },
@@ -920,17 +1223,17 @@
                 id: 'gr_9', stepId: 'roman_puzzle', timestamp: makeTs(0, 1),
                 totalQuestions: 5, clearCount: 5, firstTryCorrect: 3, accuracy: 71,
                 score: null, maxCombo: null, missCount: 2, thruCount: 0, durationSec: 162,
-                settings: { genre: 'animal', spellHint: true, guideGlow: true, shortestCount: 1 },
-                itemsTested: ['ねこ','いぬ','とら','うま','かめ'],
-                itemMistakes: { 'とら': 1, 'かめ': 1 }, rowStats: null, vowelStats: null
+                settings: { genre: 'animal', spellHint: true, guideGlow: true, shortestCount: 1, romajiStyle: 'kunrei' },
+                itemsTested: ['ねこ','いぬ','ぱんだ','うさぎ','かめ'],
+                itemMistakes: { 'ぱんだ': 1, 'かめ': 1 }, rowStats: null, vowelStats: null
             }
         ];
-        data.steps.abc_b.played = true; data.steps.abc_b.playCount = 3; data.steps.abc_b.allChars = true; data.steps.abc_b.lastPlayedAt = makeTs(6, 1);
-        data.steps.abc_read.played = true; data.steps.abc_read.playCount = 4; data.steps.abc_read.allChars = true; data.steps.abc_read.perfect = false; data.steps.abc_read.lastPlayedAt = makeTs(4, 1);
-        data.steps.abc_s.played = true; data.steps.abc_s.playCount = 2; data.steps.abc_s.lastPlayedAt = makeTs(2, 1);
-        data.steps.abc_upper.played = true; data.steps.abc_upper.playCount = 1; data.steps.abc_upper.lastPlayedAt = makeTs(1, 2);
-        data.steps.roman0.played = true; data.steps.roman0.playCount = 1; data.steps.roman0.lastPlayedAt = makeTs(0, 2);
-        data.steps.roman_puzzle.played = true; data.steps.roman_puzzle.playCount = 1; data.steps.roman_puzzle.lastPlayedAt = makeTs(0, 1);
+        data.steps.abc_b.played = true; data.steps.abc_b.playCount = 3; data.steps.abc_b.clearCount = 3; data.steps.abc_b.allChars = true; data.steps.abc_b.lastPlayedAt = makeTs(6, 1);
+        data.steps.abc_read.played = true; data.steps.abc_read.playCount = 5; data.steps.abc_read.clearCount = 5; data.steps.abc_read.allChars = true; data.steps.abc_read.perfect = false; data.steps.abc_read.lastPlayedAt = makeTs(4, 1);
+        data.steps.abc_s.played = true; data.steps.abc_s.playCount = 2; data.steps.abc_s.clearCount = 2; data.steps.abc_s.lastPlayedAt = makeTs(2, 1);
+        data.steps.abc_upper.played = true; data.steps.abc_upper.playCount = 1; data.steps.abc_upper.clearCount = 1; data.steps.abc_upper.lastPlayedAt = makeTs(1, 2);
+        data.steps.roman0.played = true; data.steps.roman0.playCount = 1; data.steps.roman0.clearCount = 1; data.steps.roman0.lastPlayedAt = makeTs(0, 2);
+        data.steps.roman_puzzle.played = true; data.steps.roman_puzzle.playCount = 1; data.steps.roman_puzzle.clearCount = 1; data.steps.roman_puzzle.lastPlayedAt = makeTs(0, 1);
         return data;
     }
 
@@ -952,6 +1255,14 @@
         LEARNING_GROUPS,
         STEPS,
         STEP_ORDER,
+        URA_STEP_ID,
+        URA_MASTER_STEP_ID,
+        URA_ROW_ORDER,
+        URA_ROW_LABELS,
+        URA_ROW_SHORT_LABELS,
+        EX_STEPS,
+        EX_STEP_ORDER,
+        getAnyStep,
         SAMPLE_PRESETS,
 
         _userId: 'local-default',
@@ -1068,11 +1379,13 @@
         },
 
         setManualPass(appId, passed) {
-            if (!STEPS[appId]) return false;
+            const isExtra = Boolean(EX_STEPS[appId]);
+            if (!STEPS[appId] && !isExtra) return false;
             const data = this.load();
             const boolVal = Boolean(passed);
-            data.steps[appId].manualPassed = boolVal;
-            data.steps[appId].manualPassedAt = boolVal ? nowIso() : null;
+            const bucket = isExtra ? data.extras : data.steps;
+            bucket[appId].manualPassed = boolVal;
+            bucket[appId].manualPassedAt = boolVal ? nowIso() : null;
             this.save(data, { action: 'manualPass', appId, passed: boolVal });
             return boolVal;
         },
@@ -1096,13 +1409,71 @@
         },
 
         setManualUnlock(appId, unlocked) {
-            if (!STEPS[appId]) return false;
+            const isExtra = Boolean(EX_STEPS[appId]);
+            if (!STEPS[appId] && !isExtra) return false;
             const data = this.load();
             const boolVal = Boolean(unlocked);
-            data.steps[appId].manualUnlocked = boolVal;
-            data.steps[appId].manualUnlockedAt = boolVal ? nowIso() : null;
+            const bucket = isExtra ? data.extras : data.steps;
+            bucket[appId].manualUnlocked = boolVal;
+            bucket[appId].manualUnlockedAt = boolVal ? nowIso() : null;
             this.save(data, { action: 'manualUnlock', appId, unlocked: boolVal });
             return boolVal;
+        },
+
+        getExtraUnlockInfo(appId, dataArg) {
+            const data = dataArg || this.load();
+            const meta = (data.extras && data.extras[appId]) || createDefaultStepMeta();
+            const manualUnlocked = Boolean(meta.manualUnlocked);
+            const roman0Ev = this.evaluateStep('roman0', data);
+            const roman2Ev = this.evaluateStep('roman2', data);
+            const hasPlayed = Boolean(meta.played || data.sessions.some(s => s.stepId === appId));
+
+            if (appId === URA_MASTER_STEP_ID) {
+                if (roman2Ev && roman2Ev.effectivePassed) {
+                    return { unlocked: true, reason: 'roman2_cleared', manualUnlocked, autoUnlocked: true };
+                }
+                if (manualUnlocked) {
+                    return { unlocked: true, reason: 'manual', manualUnlocked: true, autoUnlocked: false };
+                }
+                if (hasPlayed) {
+                    return { unlocked: true, reason: 'played', manualUnlocked, autoUnlocked: false };
+                }
+                return { unlocked: false, reason: 'locked', manualUnlocked: false, autoUnlocked: false };
+            }
+
+            if (roman0Ev && roman0Ev.clearedRowsCount >= 10) {
+                return { unlocked: true, reason: 'roman0_all_rows', manualUnlocked, autoUnlocked: true };
+            }
+            if (roman2Ev && roman2Ev.effectivePassed) {
+                return { unlocked: true, reason: 'roman2_cleared', manualUnlocked, autoUnlocked: true };
+            }
+            if (manualUnlocked) {
+                return { unlocked: true, reason: 'manual', manualUnlocked: true, autoUnlocked: false };
+            }
+            if (hasPlayed) {
+                return { unlocked: true, reason: 'played', manualUnlocked, autoUnlocked: false };
+            }
+            return { unlocked: false, reason: 'locked', manualUnlocked: false, autoUnlocked: false };
+        },
+
+        isExtraUnlocked(appId, dataArg) {
+            return this.getExtraUnlockInfo(appId, dataArg).unlocked;
+        },
+
+        getUraUnlockInfo(dataArg) {
+            return this.getExtraUnlockInfo(URA_STEP_ID, dataArg);
+        },
+
+        isUraUnlocked(dataArg) {
+            return this.getExtraUnlockInfo(URA_STEP_ID, dataArg).unlocked;
+        },
+
+        getUraMasterUnlockInfo(dataArg) {
+            return this.getExtraUnlockInfo(URA_MASTER_STEP_ID, dataArg);
+        },
+
+        isUraMasterUnlocked(dataArg) {
+            return this.getExtraUnlockInfo(URA_MASTER_STEP_ID, dataArg).unlocked;
         },
 
         setGroupManualUnlock(groupId, unlocked) {
@@ -1180,11 +1551,13 @@
         },
 
         setStepMemo(appId, memo) {
-            if (!STEPS[appId]) return '';
+            const isExtra = Boolean(EX_STEPS[appId]);
+            if (!STEPS[appId] && !isExtra) return '';
             const data = this.load();
-            data.steps[appId].memo = typeof memo === 'string' ? memo.slice(0, 200) : '';
+            const bucket = isExtra ? data.extras : data.steps;
+            bucket[appId].memo = typeof memo === 'string' ? memo.slice(0, 200) : '';
             this.save(data, { action: 'memo', appId });
-            return data.steps[appId].memo;
+            return bucket[appId].memo;
         },
 
         getStepWeakItems(appId, dataArg) {
@@ -1215,6 +1588,34 @@
                     s.totalQuestions >= 20 &&
                     s.missCount === 0 &&
                     s.accuracy === 100
+                );
+            }
+            if (appId === URA_STEP_ID) {
+                return Boolean(
+                    s.settings &&
+                    Array.isArray(s.settings.selectedRows) &&
+                    s.settings.selectedRows.length >= URA_ROW_ORDER.length &&
+                    s.totalQuestions >= 20 &&
+                    s.missCount === 0 &&
+                    s.accuracy === 100
+                );
+            }
+            if (appId === URA_MASTER_STEP_ID) {
+                const is8Groups = Boolean(
+                    s.settings &&
+                    Array.isArray(s.settings.selectedRows) &&
+                    s.settings.selectedRows.length >= URA_ROW_ORDER.length
+                );
+                const is60Sec = Boolean(
+                    (s.settings && s.settings.mode === 'time' && Number(s.settings.time) >= 60) ||
+                    Number(s.durationSec) >= 60
+                );
+                return Boolean(
+                    is8Groups &&
+                    is60Sec &&
+                    s.clearCount > 0 &&
+                    s.missCount === 0 &&
+                    s.thruCount === 0
                 );
             }
             if (appId === 'roman_puzzle') {
@@ -1255,8 +1656,117 @@
             return false;
         },
 
+        // ---- EXステップ評価ロジック（純粋関数）----
+        evaluateExtraStep(appId, dataArg) {
+            const step = EX_STEPS[appId];
+            if (!step) return null;
+            const data = dataArg || this.load();
+            const sessions = data.sessions.filter(s => s.stepId === appId);
+            const stepMeta = (data.extras && data.extras[appId]) || createDefaultStepMeta();
+            const advancementMode = data.settings.advancementMode || 'auto';
+            const today = nowIso();
+
+            const playCount = Math.max(sessions.length, stepMeta.playCount || 0);
+            const todayCount = sessions.filter(s => isSameLocalDay(s.timestamp, today)).length;
+            const latestSession = sessions.length > 0 ? sessions[sessions.length - 1] : null;
+            const lastPlayedAt = latestSession ? latestSession.timestamp : stepMeta.lastPlayedAt;
+
+            let bestAccuracy = 0;
+            let bestScore = null;
+            sessions.forEach(s => {
+                if ((Number(s.accuracy) || 0) > bestAccuracy) bestAccuracy = Number(s.accuracy) || 0;
+                if (s.score != null && (bestScore === null || s.score > bestScore)) {
+                    bestScore = s.score;
+                }
+            });
+
+            const rowMap = computeRowMapFromSessions(sessions, URA_ROW_ORDER, URA_ROW_LABELS);
+            const clearedGroupsCount = URA_ROW_ORDER.filter(rk => rowMap[rk].cleared).length;
+
+            let autoStars = 0;
+            if (sessions.length >= 1) {
+                autoStars = 1;
+                if (appId === URA_MASTER_STEP_ID) {
+                    const is8GroupSession = (s) => Boolean(
+                        s.settings &&
+                        Array.isArray(s.settings.selectedRows) &&
+                        s.settings.selectedRows.length >= URA_ROW_ORDER.length &&
+                        s.clearCount > 0
+                    );
+                    if (sessions.some(s => is8GroupSession(s) && s.accuracy >= 80)) {
+                        autoStars = 2;
+                    }
+                    if (sessions.some(s => is8GroupSession(s) && s.accuracy >= 100 && s.missCount === 0 && s.thruCount === 0)) {
+                        autoStars = 3;
+                    }
+                } else {
+                    if (clearedGroupsCount >= 3 && sessions.some(s => s.totalQuestions >= 10 && s.accuracy >= 80)) {
+                        autoStars = 2;
+                    }
+                    if (clearedGroupsCount >= URA_ROW_ORDER.length || sessions.some(s =>
+                        (s.totalQuestions >= 20 && s.accuracy >= 95) ||
+                        (s.totalQuestions >= 10 && s.settings && s.settings.hint === false && s.accuracy >= 90)
+                    )) {
+                        autoStars = 3;
+                    }
+                }
+            } else if (stepMeta.played || playCount > 0) {
+                autoStars = 1;
+            }
+
+            const fullPerfect = sessions.length > 0
+                ? sessions.some(s => this.isFullPerfectSession(appId, s))
+                : Boolean(stepMeta.perfect);
+            if (fullPerfect) autoStars = 3;
+            const noMissCount = sessions.filter(s => s.clearCount > 0 && s.missCount === 0 && s.thruCount === 0).length;
+
+            const autoPassed = autoStars >= 2;
+            const manualPassed = Boolean(stepMeta.manualPassed);
+            const effectivePassed = advancementMode === 'manual' ? manualPassed : autoPassed;
+            const master = Boolean(effectivePassed && autoStars === 3);
+
+            let status = 'not_started';
+            if (fullPerfect && effectivePassed) status = 'perfect';
+            else if (master) status = 'master';
+            else if (effectivePassed) status = 'passed';
+            else if (stepMeta.played || playCount > 0) status = 'in_progress';
+
+            const unlockInfo = this.getExtraUnlockInfo(appId, data);
+            return {
+                step,
+                stepId: appId,
+                isExtra: true,
+                playCount,
+                todayCount,
+                lastPlayedAt,
+                latestSession,
+                bestAccuracy,
+                bestScore,
+                autoStars,
+                autoPassed,
+                manualPassed,
+                manualPassedAt: stepMeta.manualPassedAt,
+                manualUnlocked: Boolean(stepMeta.manualUnlocked),
+                manualUnlockedAt: stepMeta.manualUnlockedAt,
+                memo: stepMeta.memo || '',
+                allChars: Boolean(stepMeta.allChars),
+                remainingLettersCount: null,
+                master,
+                perfect: fullPerfect,
+                noMissCount,
+                advancementMode,
+                effectivePassed,
+                status,
+                rowMap,
+                clearedRowsCount: clearedGroupsCount,
+                clearedGroupsCount,
+                unlockInfo
+            };
+        },
+
         // ---- 評価ロジック（純粋関数）----
         evaluateStep(appId, dataArg) {
+            if (EX_STEPS[appId]) return this.evaluateExtraStep(appId, dataArg);
             const step = STEPS[appId];
             if (!step) return null;
             const data = dataArg || this.load();
@@ -1435,7 +1945,8 @@
 
         // ---- 既存 common.js / index.html 互換API ----
         getRecord(appId) {
-            if (!appId || !STEPS[appId]) {
+            const isExtra = Boolean(EX_STEPS[appId]);
+            if (!appId || (!STEPS[appId] && !isExtra)) {
                 return {
                     played: false,
                     cleared: false,
@@ -1460,9 +1971,9 @@
                 };
             }
             const data = this.load();
-            const meta = data.steps[appId] || createDefaultStepMeta();
-            const ev = this.evaluateStep(appId, data);
-            const unlockInfo = this.getStepUnlockInfo(appId, data);
+            const meta = (isExtra ? data.extras[appId] : data.steps[appId]) || createDefaultStepMeta();
+            const ev = isExtra ? this.evaluateExtraStep(appId, data) : this.evaluateStep(appId, data);
+            const unlockInfo = isExtra ? this.getExtraUnlockInfo(appId, data) : this.getStepUnlockInfo(appId, data);
             return {
                 played: Boolean(meta.played || ev.playCount > 0),
                 cleared: ev.effectivePassed,
@@ -1471,7 +1982,7 @@
                 manualUnlocked: unlockInfo.manualUnlocked,
                 unlocked: unlockInfo.unlocked,
                 unlockReason: unlockInfo.reason,
-                lockMessageKid: unlockInfo.lockMessageKid,
+                lockMessageKid: unlockInfo.lockMessageKid || '',
                 remainingLettersCount: ev.remainingLettersCount,
                 autoStars: ev.autoStars,
                 allChars: Boolean(meta.allChars),
@@ -1488,9 +1999,10 @@
         },
 
         markPlayed(appId) {
-            if (!appId || !STEPS[appId]) return;
+            const isExtra = Boolean(EX_STEPS[appId]);
+            if (!appId || (!STEPS[appId] && !isExtra)) return;
             const data = this.load();
-            const meta = data.steps[appId];
+            const meta = isExtra ? data.extras[appId] : data.steps[appId];
             meta.played = true;
             meta.playCount = (meta.playCount || 0) + 1;
             meta.lastPlayedAt = nowIso();
@@ -1531,16 +2043,19 @@
         },
 
         recordSession(appId, payload = {}) {
-            const step = STEPS[appId];
+            const isExtra = Boolean(EX_STEPS[appId]);
+            const step = STEPS[appId] || EX_STEPS[appId];
             if (!step) {
                 console.warn('ProgressManager.recordSession: unknown appId', appId);
                 return null;
             }
 
             const data = this.load();
+            const wasUraUnlocked = this.isUraUnlocked(data);
+            const wasUraMasterUnlocked = this.isUraMasterUnlocked(data);
             const prevClearedCount = STEP_ORDER.filter(id => this.evaluateStep(id, data).effectivePassed).length;
             const wasAllCleared = prevClearedCount === STEP_ORDER.length;
-            const prevEval = this.evaluateStep(appId, data);
+            const prevEval = isExtra ? this.evaluateExtraStep(appId, data) : this.evaluateStep(appId, data);
             const prevWeakItems = this.getStepWeakItems(appId, data);
 
             const normalizedMistakes = {};
@@ -1576,7 +2091,7 @@
                 data.sessions = data.sessions.slice(-MAX_SESSIONS);
             }
 
-            const meta = data.steps[appId];
+            const meta = isExtra ? data.extras[appId] : data.steps[appId];
             meta.played = true;
             meta.playCount = Math.max((meta.playCount || 0), data.sessions.filter(s => s.stepId === appId).length);
             meta.clearCount = (meta.clearCount || 0) + 1;
@@ -1591,8 +2106,12 @@
             meta.lastPlayedAt = session.timestamp;
 
             const savedData = this.save(data, { action: 'recordSession', appId, session });
-            const nextEval = this.evaluateStep(appId, savedData);
+            const nextEval = isExtra ? this.evaluateExtraStep(appId, savedData) : this.evaluateStep(appId, savedData);
             const clearedCount = STEP_ORDER.filter(id => this.evaluateStep(id, savedData).effectivePassed).length;
+            const isNowUraUnlocked = this.isUraUnlocked(savedData);
+            const isNowUraMasterUnlocked = this.isUraMasterUnlocked(savedData);
+            const justUnlockedUra = !isExtra && !wasUraUnlocked && isNowUraUnlocked;
+            const justUnlockedUraMaster = !isExtra && !wasUraMasterUnlocked && isNowUraMasterUnlocked;
 
             // 苦手リベンジ（克服した文字）
             const mistakeBaseKeys = new Set(Object.keys(normalizedMistakes).map(extractBaseMistakeKey));
@@ -1606,12 +2125,14 @@
             const overcomeItems = Array.from(overcomeSet).slice(0, 6);
 
             const todayTotalPlays = savedData.sessions.filter(s => isSameLocalDay(s.timestamp, session.timestamp)).length;
-            const nextStepId = step.number < STEP_ORDER.length ? STEP_ORDER[step.number] : null;
+            const nextStepId = (!isExtra && step.number < STEP_ORDER.length) ? STEP_ORDER[step.number] : null;
             const nextStep = nextStepId ? STEPS[nextStepId] : null;
 
             const progressInfo = {
                 isFirstClear: !prevEval.effectivePassed && nextEval.effectivePassed,
-                isAllJustCleared: !wasAllCleared && clearedCount === STEP_ORDER.length,
+                isAllJustCleared: !isExtra && !wasAllCleared && clearedCount === STEP_ORDER.length,
+                justUnlockedUra,
+                justUnlockedUraMaster,
                 clearedCount
             };
 
@@ -1626,6 +2147,8 @@
                 justPassed: progressInfo.isFirstClear,
                 justMastered: !prevEval.master && nextEval.master,
                 justFullPerfect: !prevEval.perfect && nextEval.perfect,
+                justUnlockedUra,
+                justUnlockedUraMaster,
                 isSessionNoMiss,
                 isFullPerfect,
                 overcomeItems,
@@ -1638,10 +2161,15 @@
 
         hasAnyRecord() {
             const data = this.load();
-            return data.sessions.length > 0 || STEP_ORDER.some(id => {
-                const m = data.steps[id];
-                return m && (m.played || m.legacyCleared || m.manualPassed || m.playCount > 0);
-            });
+            return data.sessions.length > 0 ||
+                STEP_ORDER.some(id => {
+                    const m = data.steps[id];
+                    return m && (m.played || m.legacyCleared || m.manualPassed || m.playCount > 0);
+                }) ||
+                EX_STEP_ORDER.some(id => {
+                    const m = data.extras && data.extras[id];
+                    return m && (m.played || m.legacyCleared || m.manualPassed || m.playCount > 0);
+                });
         },
 
         getStatsSummary() {
@@ -1966,6 +2494,8 @@
         getRomajiAnalytics(dataArg) {
             const data = dataArg || this.load();
             const roman0Sessions = data.sessions.filter(s => s.stepId === 'roman0');
+            const uraSessions = data.sessions.filter(s => s.stepId === URA_STEP_ID);
+            const uraMasterSessions = data.sessions.filter(s => s.stepId === URA_MASTER_STEP_ID);
             const puzzleSessions = data.sessions.filter(s => s.stepId === 'roman_puzzle');
             const roman1Sessions = data.sessions.filter(s => s.stepId === 'roman1');
             const roman2Sessions = data.sessions.filter(s => s.stepId === 'roman2');
@@ -2020,6 +2550,38 @@
 
             const step5Rows = computeRowMapFromSessions(roman0Sessions);
             const step8Rows = computeRowMapFromSessions(roman2Sessions);
+            const uraRows = computeRowMapFromSessions(uraSessions, URA_ROW_ORDER, URA_ROW_LABELS);
+            const uraMasterRows = computeRowMapFromSessions(uraMasterSessions, URA_ROW_ORDER, URA_ROW_LABELS);
+
+            // 直近のミスが多い文字・キー（EX うら・ローマじつなぎ）
+            const uraRecentMissCounts = {};
+            uraSessions.slice(-10).forEach(s => {
+                Object.entries(s.itemMistakes || {}).forEach(([k, c]) => {
+                    const count = Number(c) || 0;
+                    if (count > 0) {
+                        uraRecentMissCounts[k] = (uraRecentMissCounts[k] || 0) + count;
+                    }
+                });
+            });
+            const uraTopMisses = Object.entries(uraRecentMissCounts)
+                .map(([key, count]) => ({ key, count }))
+                .sort((a, b) => b.count - a.count)
+                .slice(0, 8);
+
+            // 直近のミスが多いキー（EX うら・ローマじマスター）
+            const uraMasterRecentMissCounts = {};
+            uraMasterSessions.slice(-10).forEach(s => {
+                Object.entries(s.itemMistakes || {}).forEach(([k, c]) => {
+                    const count = Number(c) || 0;
+                    if (count > 0) {
+                        uraMasterRecentMissCounts[k] = (uraMasterRecentMissCounts[k] || 0) + count;
+                    }
+                });
+            });
+            const uraMasterTopMisses = Object.entries(uraMasterRecentMissCounts)
+                .map(([key, count]) => ({ key, count }))
+                .sort((a, b) => b.count - a.count)
+                .slice(0, 8);
 
             // 直近のミスが多い文字・キー（5F〜8F）
             const recentMissCounts = {};
@@ -2038,12 +2600,18 @@
 
             return {
                 roman0SessionCount: roman0Sessions.length,
+                uraSessionCount: uraSessions.length,
+                uraMasterSessionCount: uraMasterSessions.length,
                 puzzleSessionCount: puzzleSessions.length,
                 roman1SessionCount: roman1Sessions.length,
                 roman2SessionCount: roman2Sessions.length,
                 vowels: VOWELS.map(v => vowelTotals[v]),
                 step5Rows,
                 step8Rows,
+                uraRows,
+                uraMasterRows,
+                uraTopMisses,
+                uraMasterTopMisses,
                 puzzle: {
                     sessionCount: puzzleSessions.length,
                     genres: Array.from(puzzleGenres),
@@ -2077,7 +2645,7 @@
                 adviceList.push({
                     type: 'info',
                     title: 'まだ記録がありません',
-                    text: '1F「アルファベット A-Z」から始めてみましょう。「テストデータ比較」タブから4パターンの見え方を確認できます。'
+                    text: '1F「アルファベット A-Z」から始めてみましょう。「テストデータ比較」タブから5パターンの見え方を確認できます。'
                 });
             } else {
                 if (alphabet.overcomeList.length > 0) {
@@ -2194,6 +2762,10 @@
                 lastActiveAt,
                 recommendedStep,
                 evaluations,
+                uraEvaluation: this.evaluateExtraStep(URA_STEP_ID, data),
+                uraUnlockInfo: this.getUraUnlockInfo(data),
+                uraMasterEvaluation: this.evaluateExtraStep(URA_MASTER_STEP_ID, data),
+                uraMasterUnlockInfo: this.getUraMasterUnlockInfo(data),
                 alphabet,
                 romaji,
                 adviceList: adviceList.slice(0, 5),
@@ -2298,6 +2870,24 @@
             const clearedRows = ROW_ORDER.map(rk => summary.romaji.step8Rows[rk]).filter(r => r.cleared).map(r => r.label);
             if (clearedRows.length > 0) {
                 lines.push(`■ 8F クリア行: ${clearedRows.join('・')}`);
+            }
+            if (summary.uraEvaluation && summary.uraEvaluation.playCount > 0) {
+                const ue = summary.uraEvaluation;
+                const uMark = ue.status === 'perfect'
+                    ? '【パーフェクト】'
+                    : (ue.status === 'master'
+                        ? '【マスター】'
+                        : (ue.effectivePassed ? '【合格】' : '【練習中】'));
+                lines.push(`■ EX ${ue.step.title}: ${uMark} クリア ${ue.clearedGroupsCount}/${URA_ROW_ORDER.length}グループ (最高${ue.bestAccuracy}% / ${ue.playCount}回)${ue.memo ? ' / メモ: ' + ue.memo : ''}`);
+            }
+            if (summary.uraMasterEvaluation && summary.uraMasterEvaluation.playCount > 0) {
+                const ume = summary.uraMasterEvaluation;
+                const umMark = ume.status === 'perfect'
+                    ? '【パーフェクト】'
+                    : (ume.status === 'master'
+                        ? '【マスター】'
+                        : (ume.effectivePassed ? '【合格】' : '【練習中】'));
+                lines.push(`■ EX ${ume.step.title}: ${umMark} クリア ${ume.clearedGroupsCount}/${URA_ROW_ORDER.length}グループ (最高${ume.bestAccuracy}% / ${ume.playCount}回)${ume.memo ? ' / メモ: ' + ume.memo : ''}`);
             }
             return lines.join('\n');
         },

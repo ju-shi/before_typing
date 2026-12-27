@@ -5,12 +5,12 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>キーボードへのみち 〜A-Zからローマじマスターまで〜</title>
-    <link rel="stylesheet" href="css/common.css?v=3.6">
-    <link rel="stylesheet" href="css/tower-theme.css?v=3.9">
-    <link rel="stylesheet" href="css/progress.css?v=4.0">
-    <script src="js/common.js?v=3.8"></script>
-    <script src="js/progress_analytics.js?v=3.8"></script>
-    <script src="js/progress_ui.js?v=4.0"></script>
+    <link rel="stylesheet" href="css/common.css?v=4.7">
+    <link rel="stylesheet" href="css/tower-theme.css?v=4.7">
+    <link rel="stylesheet" href="css/progress.css?v=4.7">
+    <script src="js/common.js?v=4.7"></script>
+    <script src="js/progress_analytics.js?v=4.7"></script>
+    <script src="js/progress_ui.js?v=4.7"></script>
     <style>
         .tower-footer {
             position: relative;
@@ -165,8 +165,20 @@
                     <span id="global-settings-icon" aria-hidden="true"></span><span class="tower-settings-label">せってい</span>
                 </button>
                 <button type="button" class="sound-toggle-btn" onclick="SoundController.toggle()">おと: ON</button>
-                <button type="button" class="tower-parent-btn" onclick="ProgressUI.openParentModal()">おうちの人へ</button>
-                <button type="button" class="tower-supporter-btn" onclick="ProgressUI.openSupporterDashboard()">せんせい用</button>
+                <button type="button" class="tower-parent-btn" onclick="ProgressUI.openParentModal()" aria-label="おうちの人へ" title="おうちの人へ">
+                    <svg class="ui-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M3 10.5L12 3l9 7.5"/>
+                        <path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"/>
+                        <path d="M9.5 21v-6a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v6"/>
+                    </svg>
+                </button>
+                <button type="button" class="tower-supporter-btn" onclick="ProgressUI.openSupporterDashboard()" aria-label="せんせい用" title="せんせい用">
+                    <svg class="ui-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M22 10L12 5 2 10l10 5 10-5Z"/>
+                        <path d="M6 12v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5"/>
+                        <path d="M22 10v6"/>
+                    </svg>
+                </button>
             </div>
         </div>
     </header>
@@ -180,9 +192,12 @@
 
         <!-- 右カラム：選択中ステップ詳細 ＋ これまでクリアしたところ -->
         <div class="tower-detail-col">
-            <section class="step-detail-card" id="step-detail-card" aria-label="えらんだ ステップの じょうほう">
-                <!-- JSで描画 -->
-            </section>
+            <div class="detail-deck-wrap" id="detail-deck-wrap">
+                <div class="detail-deck-back-layer" id="detail-deck-back" aria-hidden="true" style="display:none;"></div>
+                <section class="step-detail-card" id="step-detail-card" aria-label="えらんだ ステップの じょうほう">
+                    <!-- JSで描画 -->
+                </section>
+            </div>
 
             <section class="cleared-summary-card" id="cleared-summary-card" aria-label="これまで クリアした ところ">
                 <!-- JSで描画 -->
@@ -212,6 +227,82 @@
         let lastStepTapId = null;
         let lastStepTapTime = 0;
         const DOUBLE_TAP_WINDOW_MS = 450;
+
+        // 5F・8Fの「表・裏 2枚重ねスライド行」定義
+        const DECK_PAIRS = {
+            roman0: {
+                uraId: 'roman0_ura',
+                step: 5,
+                omoteTabBg: 'linear-gradient(160deg, #B45309 0%, #D97706 100%)',
+                uraShortTitle: 'うら つなぎ'
+            },
+            roman2: {
+                uraId: 'roman2_ura',
+                step: 8,
+                omoteTabBg: 'linear-gradient(160deg, #BE123C 0%, #E11D48 100%)',
+                uraShortTitle: 'うら マスター'
+            }
+        };
+        const deckFace = { roman0: 'omote', roman2: 'omote' };
+        let detailSlideDir = null;
+
+        function getDeckBaseId(stepId) {
+            if (stepId === 'roman0' || stepId === 'roman0_ura') return 'roman0';
+            if (stepId === 'roman2' || stepId === 'roman2_ura') return 'roman2';
+            return null;
+        }
+
+        function isDeckUnlocked(baseId) {
+            if (baseId === 'roman0') {
+                return typeof ProgressManager.isUraUnlocked === 'function' && ProgressManager.isUraUnlocked();
+            }
+            if (baseId === 'roman2') {
+                return typeof ProgressManager.isUraMasterUnlocked === 'function' && ProgressManager.isUraMasterUnlocked();
+            }
+            return false;
+        }
+
+        function playDeckSlideSound(toUra) {
+            if (typeof AudioManager !== 'undefined' && typeof AudioManager.playTone === 'function') {
+                AudioManager.playTone(toUra ? 440 : 560, 'sine', 0.08, 0.05);
+                setTimeout(() => AudioManager.playTone(toUra ? 620 : 400, 'sine', 0.09, 0.045), 55);
+            }
+        }
+
+        function toggleDeckFace(baseId, forceFace = null, event = null) {
+            if (!DECK_PAIRS[baseId] || !isDeckUnlocked(baseId)) return;
+            const pair = DECK_PAIRS[baseId];
+            const current = deckFace[baseId] || 'omote';
+            const next = forceFace ? forceFace : (current === 'omote' ? 'ura' : 'omote');
+            deckFace[baseId] = next;
+            selectedStepId = next === 'ura' ? pair.uraId : baseId;
+            if (current !== next) {
+                detailSlideDir = next === 'ura' ? 'to-ura' : 'to-omote';
+                playDeckSlideSound(next === 'ura');
+            } else {
+                detailSlideDir = null;
+            }
+
+            const selectorPanel = document.getElementById('tower-selector');
+            const clickedInSelector = Boolean(event && event.currentTarget && selectorPanel && selectorPanel.contains(event.currentTarget));
+            const prevTop = clickedInSelector ? selectorPanel.getBoundingClientRect().top : null;
+            renderHome();
+            if (clickedInSelector && prevTop !== null) {
+                const updatedPanel = document.getElementById('tower-selector');
+                if (updatedPanel) {
+                    const diff = updatedPanel.getBoundingClientRect().top - prevTop;
+                    if (Math.abs(diff) > 1) window.scrollBy(0, diff);
+                }
+            }
+        }
+
+        function handleDeckCardClick(event, stepId) {
+            if (event && event.currentTarget && event.currentTarget.dataset.justDragged === '1') {
+                event.currentTarget.dataset.justDragged = '0';
+                return;
+            }
+            handleStepClick(stepId, event);
+        }
 
         // ステップ別の見た目・見本プレビュー・ひと言メタ情報
         const STEP_META = {
@@ -324,6 +415,36 @@
                     { type: 'key', text: 'K' },
                     { type: 'key', text: 'A' }
                 ]
+            },
+            roman0_ura: {
+                shortTitle: 'うらつなぎ',
+                zoneLabel: 'ひみつの ステージ',
+                bg: '#7C3AED', tint: '#F5F3FF', accent: '#4338CA', shadow: '#312E81',
+                bannerGrad: 'linear-gradient(135deg, #312E81 0%, #5B21B6 55%, #7C3AED 100%)',
+                bannerBorder: '#F59E0B',
+                preview: [
+                    { type: 'key', text: 'K' },
+                    { type: 'op', text: '＋' },
+                    { type: 'key', text: 'Y' },
+                    { type: 'op', text: '＋' },
+                    { type: 'key', text: 'A' },
+                    { type: 'op', text: '＝' },
+                    { type: 'tile', text: 'きゃ' }
+                ]
+            },
+            roman2_ura: {
+                shortTitle: 'うらマスター',
+                zoneLabel: 'ひみつの てっぺん',
+                bg: '#9333EA', tint: '#FAF5FF', accent: '#581C87', shadow: '#2E1065',
+                bannerGrad: 'linear-gradient(135deg, #1E1B4B 0%, #581C87 50%, #9D174D 100%)',
+                bannerBorder: '#F59E0B',
+                preview: [
+                    { type: 'tile', text: 'きゃ' },
+                    { type: 'op', text: '➜' },
+                    { type: 'key', text: 'K' },
+                    { type: 'key', text: 'Y' },
+                    { type: 'key', text: 'A' }
+                ]
             }
         };
 
@@ -428,6 +549,18 @@
                         return `<svg width="30" height="30" viewBox="0 0 32 32" fill="none" aria-hidden="true">
                             <circle cx="16" cy="16" r="12" fill="#EDE9FE" stroke="#7C3AED" stroke-width="2"/>
                             <path d="M17.5 6L9.5 17.5H16L14.5 26L22.5 14.5H16L17.5 6Z" fill="#FACC15" stroke="#92400E" stroke-width="1.8" stroke-linejoin="round"/>
+                        </svg>`;
+                    case 'roman0_ura':
+                        return `<svg width="30" height="30" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+                            <rect x="3" y="8" width="13" height="16" rx="4" fill="#4338CA" stroke="#F59E0B" stroke-width="2"/>
+                            <rect x="16" y="8" width="13" height="16" rx="4" fill="#7C3AED" stroke="#F59E0B" stroke-width="2"/>
+                            <path d="M16 5L17.6 9.2L22 10.6L17.6 12L16 16.2L14.4 12L10 10.6L14.4 9.2L16 5Z" fill="#FDE047" stroke="#92400E" stroke-width="1.3" stroke-linejoin="round"/>
+                        </svg>`;
+                    case 'roman2_ura':
+                        return `<svg width="30" height="30" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+                            <circle cx="16" cy="16" r="13" fill="#312E81" stroke="#F59E0B" stroke-width="2"/>
+                            <path d="M7.5 21.5L9.5 11.5L13.5 16L16 9.5L18.5 16L22.5 11.5L24.5 21.5C24.5 22.8 23.5 23.5 22.2 23.5H9.8C8.5 23.5 7.5 22.8 7.5 21.5Z" fill="#FACC15" stroke="#92400E" stroke-width="1.5" stroke-linejoin="round"/>
+                            <path d="M24 4L24.8 6.2L27 7L24.8 7.8L24 10L23.2 7.8L21 7L23.2 6.2L24 4Z" fill="#FDE047"/>
                         </svg>`;
                     case 'roman2':
                     default:
@@ -602,8 +735,17 @@
             return (nextStep || CURRICULUM[CURRICULUM.length - 1]).id;
         }
 
+        function getStepById(stepId) {
+            const regular = CURRICULUM.find(c => c.id === stepId);
+            if (regular) return regular;
+            if (typeof ProgressManager.EX_STEPS === 'object' && ProgressManager.EX_STEPS[stepId]) {
+                return ProgressManager.EX_STEPS[stepId];
+            }
+            return null;
+        }
+
         function openStep(stepId) {
-            const item = CURRICULUM.find(c => c.id === stepId);
+            const item = getStepById(stepId);
             if (item && item.file) {
                 window.location.href = item.file;
             }
@@ -614,7 +756,15 @@
             if (lastStepTapId === stepId && (now - lastStepTapTime) <= DOUBLE_TAP_WINDOW_MS) {
                 lastStepTapId = null;
                 lastStepTapTime = 0;
-                if (typeof ProgressManager.isStepUnlocked === 'function' && !ProgressManager.isStepUnlocked(stepId)) {
+                if (stepId === 'roman0_ura' || stepId === 'roman2_ura') {
+                    const ok = typeof ProgressManager.isExtraUnlocked === 'function'
+                        ? ProgressManager.isExtraUnlocked(stepId)
+                        : (stepId === 'roman0_ura' && typeof ProgressManager.isUraUnlocked === 'function' && ProgressManager.isUraUnlocked());
+                    if (!ok) {
+                        selectStep(getDefaultSelectedId(), event);
+                        return;
+                    }
+                } else if (typeof ProgressManager.isStepUnlocked === 'function' && !ProgressManager.isStepUnlocked(stepId)) {
                     selectStep(stepId, event);
                     return;
                 }
@@ -627,6 +777,11 @@
         }
 
         function selectStep(stepId, event) {
+            const baseId = getDeckBaseId(stepId);
+            if (baseId && isDeckUnlocked(baseId)) {
+                deckFace[baseId] = (stepId === DECK_PAIRS[baseId].uraId) ? 'ura' : 'omote';
+            }
+            detailSlideDir = null;
             const selectorPanel = document.getElementById('tower-selector');
             const clickedInSelector = Boolean(
                 event && event.currentTarget && selectorPanel && selectorPanel.contains(event.currentTarget)
@@ -649,7 +804,7 @@
         function setDeviceFilter(filter) {
             currentDeviceFilter = filter;
             if (filter !== 'all') {
-                const currentItem = CURRICULUM.find(c => c.id === selectedStepId);
+                const currentItem = getStepById(selectedStepId);
                 if (!currentItem || currentItem.device !== filter) {
                     const matched = CURRICULUM.filter(c => c.device === filter);
                     const nextMatched = matched.find(c => !ProgressManager.isCleared(c.id) && (typeof ProgressManager.isStepUnlocked !== 'function' || ProgressManager.isStepUnlocked(c.id)))
@@ -659,6 +814,52 @@
                 }
             }
             renderHome();
+        }
+
+        const URA_PREVIEW_SAMPLES = ['が', 'ぱ', 'しゃ'];
+        let uraPreviewIndex = 0;
+        let uraPreviewTimerId = null;
+
+        function stopUraPreviewLoop() {
+            if (uraPreviewTimerId) {
+                clearInterval(uraPreviewTimerId);
+                uraPreviewTimerId = null;
+            }
+        }
+
+        function buildUraPreviewHtml(stepId, sampleIndex) {
+            const idx = ((Number(sampleIndex) || 0) % URA_PREVIEW_SAMPLES.length + URA_PREVIEW_SAMPLES.length) % URA_PREVIEW_SAMPLES.length;
+            const kana = URA_PREVIEW_SAMPLES[idx];
+            const fallbackMap = { 'が': 'GA', 'ぱ': 'PA', 'しゃ': 'SYA' };
+            const romaji = (typeof RomajiStyle !== 'undefined' && RomajiStyle.getKanaRomaji(kana)) || fallbackMap[kana] || 'GA';
+            const dots = URA_PREVIEW_SAMPLES.map((_, i) => `<span class="ura-preview-dot${i === idx ? ' active' : ''}"></span>`).join('');
+
+            if (stepId === 'roman0_ura') {
+                const keyParts = romaji.split('').map((ch, i) =>
+                    `${i > 0 ? '<span class="detail-chip-op" aria-hidden="true">＋</span>' : ''}<span class="detail-chip-key">${ch}</span>`
+                ).join('');
+                return `<span class="ura-preview-anim"><span class="preview-group preview-group--before">${keyParts}</span><span class="preview-group preview-group--after"><span class="detail-chip-op" aria-hidden="true">＝</span><span class="detail-chip-tile">${kana}</span></span></span><span class="ura-preview-dots" aria-hidden="true">${dots}</span>`;
+            }
+            const keyCaps = romaji.split('').map(ch => `<span class="detail-chip-key">${ch}</span>`).join('');
+            return `<span class="ura-preview-anim"><span class="preview-group preview-group--before"><span class="detail-chip-tile">${kana}</span></span><span class="preview-group preview-group--after"><span class="detail-chip-op" aria-hidden="true">➜</span>${keyCaps}</span></span><span class="ura-preview-dots" aria-hidden="true">${dots}</span>`;
+        }
+
+        function startUraPreviewLoop(stepId) {
+            stopUraPreviewLoop();
+            if (typeof MotionUtils !== 'undefined' && MotionUtils.prefersReducedMotion()) return;
+            uraPreviewTimerId = setInterval(() => {
+                if (selectedStepId !== stepId) {
+                    stopUraPreviewLoop();
+                    return;
+                }
+                const box = document.querySelector('#step-detail-card .step-detail-preview');
+                if (!box) {
+                    stopUraPreviewLoop();
+                    return;
+                }
+                uraPreviewIndex = (uraPreviewIndex + 1) % URA_PREVIEW_SAMPLES.length;
+                box.innerHTML = buildUraPreviewHtml(stepId, uraPreviewIndex);
+            }, 2400);
         }
 
         function renderPreviewChips(meta) {
@@ -686,8 +887,15 @@
             const nextStep = ProgressManager.getNextStep();
             const isAllCleared = clearedCount === total;
             const isAllPerfect = summary.perfectCount === total;
+            const uraUnlocked = isDeckUnlocked('roman0');
+            const uraMasterUnlocked = isDeckUnlocked('roman2');
+            if (!uraUnlocked) deckFace.roman0 = 'omote';
+            if (!uraMasterUnlocked) deckFace.roman2 = 'omote';
 
-            if (!selectedStepId || !CURRICULUM.some(c => c.id === selectedStepId)) {
+            const isValidSelection = CURRICULUM.some(c => c.id === selectedStepId)
+                || (uraUnlocked && selectedStepId === 'roman0_ura')
+                || (uraMasterUnlocked && selectedStepId === 'roman2_ura');
+            if (!selectedStepId || !isValidSelection) {
                 selectedStepId = getDefaultSelectedId();
             }
 
@@ -697,7 +905,7 @@
                 headerProgress.innerHTML = `${TowerIcons.star(16)}<span>できた ${clearedCount} / ${total} だん</span>`;
             }
 
-            // 1. 左カラム：キートップ・タワー（選択リスト：8F → 1F・左右幅揃え）
+            // 1. 左カラム：キートップ・タワー（常に8段：8F → 1F・5F/8Fは解放後に2枚重ねスライド行）
             const selectorPanel = document.getElementById('tower-selector');
             if (selectorPanel) {
                 const rowsDesc = CURRICULUM.slice().sort((a, b) => b.step - a.step);
@@ -707,20 +915,7 @@
                     const isLocked = rec.unlocked === false;
                     const isNext = nextStep && nextStep.id === item.id;
                     const isCurrentPos = currentPosStep && currentPosStep.id === item.id;
-                    const isSelected = selectedStepId === item.id;
                     const isDimmed = currentDeviceFilter !== 'all' && item.device !== currentDeviceFilter;
-
-                    const classes = ['keytop-row', `keytop-row--step-${item.step}`];
-                    if (isLocked) classes.push('keytop-row--locked');
-                    if (rec.perfect) classes.push('keytop-row--perfect');
-                    else if (rec.master) classes.push('keytop-row--master');
-                    if (rec.cleared) classes.push('keytop-row--cleared');
-                    else if (isNext) classes.push('keytop-row--next');
-                    else if (rec.played) classes.push('keytop-row--played');
-                    else classes.push('keytop-row--blueprint');
-                    if (isCurrentPos) classes.push('keytop-row--walker-here');
-                    if (isSelected) classes.push('keytop-row--selected');
-                    if (isDimmed) classes.push('keytop-row--dimmed');
 
                     // 左メニューは現在地キャラ・ロック鍵・パーフェクト達成フロアの王冠を表示
                     let badgeHtml = '';
@@ -744,6 +939,91 @@
                     const titleText = isLocked
                         ? (rec.lockMessageKid || 'まえの ステップを クリアすると ひらくよ')
                         : '2かい おすと すぐ はじまるよ';
+
+                    // 解放済みの5F・8Fはスタイル1（横チラ見せタブ型・2枚重ねスライド行）
+                    const pair = DECK_PAIRS[item.id];
+                    if (pair && isDeckUnlocked(item.id)) {
+                        const uraDef = ProgressManager.EX_STEPS && ProgressManager.EX_STEPS[pair.uraId];
+                        if (uraDef) {
+                            const uraRec = ProgressManager.getRecord(pair.uraId);
+                            const face = deckFace[item.id] || 'omote';
+                            const isUra = face === 'ura';
+                            const isMasterDeck = item.id === 'roman2';
+                            const isDeckSelected = selectedStepId === item.id || selectedStepId === pair.uraId;
+                            const omoteFaceSelected = selectedStepId === item.id;
+                            const uraFaceSelected = selectedStepId === pair.uraId;
+                            const deckClasses = ['keytop-deck', 'keytop-deck--peek', `keytop-row--step-${item.step}`, isUra ? 'is-ura' : 'is-omote'];
+                            if (isDeckSelected) deckClasses.push('is-selected');
+                            if (isDimmed) deckClasses.push('keytop-row--dimmed');
+
+                            const omoteMainClasses = ['deck-card-main'];
+                            if (rec.perfect) omoteMainClasses.push('is-face-perfect');
+                            else if (rec.cleared) omoteMainClasses.push('is-face-cleared');
+                            if (omoteFaceSelected) omoteMainClasses.push('is-face-selected');
+
+                            const uraMainClasses = ['deck-card-main', 'deck-card-main--ura'];
+                            if (isMasterDeck) uraMainClasses.push('is-master');
+                            if (uraRec.perfect) uraMainClasses.push('is-face-perfect');
+                            else if (uraRec.cleared) uraMainClasses.push('is-face-cleared');
+                            if (uraFaceSelected) uraMainClasses.push('is-face-selected');
+
+                            const uraBadgeHtml = uraRec.perfect
+                                ? `<span class="perfect-floor-star" aria-hidden="true">👑</span>`
+                                : (!uraRec.played ? `<span class="ura-new-sparkle" aria-hidden="true">✨</span>` : '');
+                            const uraStatusSr = uraRec.perfect ? 'パーフェクト' : (uraRec.master ? 'マスター' : (uraRec.cleared ? 'クリアずみ' : (uraRec.played ? 'プレイずみ' : 'ひみつのステージ')));
+
+                            return `
+                                <div class="${deckClasses.join(' ')}" data-deck-base="${item.id}" role="group" aria-label="${item.step}だんめ おもてとうら きりかえ">
+                                    <div class="keytop-deck-stage">
+                                        <div class="keytop-deck-track">
+                                            <div class="keytop-deck-face keytop-deck-face--omote">
+                                                <button type="button" class="${omoteMainClasses.join(' ')}" onclick="handleDeckCardClick(event, '${item.id}')" title="${titleText}" aria-pressed="${String(omoteFaceSelected)}" aria-label="${item.step}だんめ ${item.title} ${statusSr}">
+                                                    <span class="keytop-row-cap">
+                                                        <span class="keytop-row-floor">${item.step}F</span>
+                                                        <span class="keytop-row-icon">${TowerIcons.step(item.id)}</span>
+                                                        <span class="keytop-row-title">${item.title}</span>
+                                                        ${badgeHtml}
+                                                    </span>
+                                                </button>
+                                                <button type="button" class="deck-peek-tab deck-peek-tab--to-ura ${isMasterDeck ? 'is-master' : ''}" onclick="event.stopPropagation(); toggleDeckFace('${item.id}', 'ura', event)" aria-label="${item.step}だんめ ${uraDef.title} に きりかえる" title="クリックまたは左スワイプで うらへ">
+                                                    <span class="deck-peek-tab-icon" aria-hidden="true">✨</span>
+                                                    <span class="deck-peek-tab-label">うら▸</span>
+                                                </button>
+                                            </div>
+                                            <div class="keytop-deck-face keytop-deck-face--ura">
+                                                <button type="button" class="deck-peek-tab deck-peek-tab--to-omote" style="--omote-tab-bg:${pair.omoteTabBg};" onclick="event.stopPropagation(); toggleDeckFace('${item.id}', 'omote', event)" aria-label="${item.step}だんめ ${item.title} に もどす" title="クリックまたは右スワイプで おもてへ">
+                                                    <span class="deck-peek-tab-icon" aria-hidden="true">◂</span>
+                                                    <span class="deck-peek-tab-label">${item.step}F表</span>
+                                                </button>
+                                                <button type="button" class="${uraMainClasses.join(' ')}" onclick="handleDeckCardClick(event, '${pair.uraId}')" title="2かい おすと すぐ はじまるよ" aria-pressed="${String(uraFaceSelected)}" aria-label="EX ${uraDef.title} ${uraStatusSr}">
+                                                    <span class="keytop-row-cap">
+                                                        <span class="keytop-row-floor">EX</span>
+                                                        <span class="keytop-row-icon">${TowerIcons.step(pair.uraId)}</span>
+                                                        <span class="keytop-row-title">${pair.uraShortTitle}</span>
+                                                        ${uraBadgeHtml}
+                                                    </span>
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            `;
+                        }
+                    }
+
+                    const isSelected = selectedStepId === item.id;
+                    const classes = ['keytop-row', `keytop-row--step-${item.step}`];
+                    if (isLocked) classes.push('keytop-row--locked');
+                    if (rec.perfect) classes.push('keytop-row--perfect');
+                    else if (rec.master) classes.push('keytop-row--master');
+                    if (rec.cleared) classes.push('keytop-row--cleared');
+                    else if (isNext) classes.push('keytop-row--next');
+                    else if (rec.played) classes.push('keytop-row--played');
+                    else classes.push('keytop-row--blueprint');
+                    if (isCurrentPos) classes.push('keytop-row--walker-here');
+                    if (isSelected) classes.push('keytop-row--selected');
+                    if (isDimmed) classes.push('keytop-row--dimmed');
+
                     return `
                         <button type="button" class="${classes.join(' ')}" onclick="handleStepClick('${item.id}', event)" title="${titleText}" aria-pressed="${String(isSelected)}" aria-label="${item.step}だんめ ${item.title} ${statusSr}">
                             <span class="keytop-row-cap">
@@ -772,18 +1052,65 @@
                     <div class="tower-stack">${rowsHtml}</div>
                     <div class="tower-ground-mini"><span>タイピングの どだい</span></div>
                 `;
+
+                bindDeckPointerGestures();
             }
 
-            // 2. 右カラム上段：選択中ステップの詳細カード（4種あしあとバー付き）
+            // 2. 右カラム上段：選択中ステップの詳細カード（2枚重ねスライド連動＋4種あしあとバー付き）
             const detailCard = document.getElementById('step-detail-card');
-            const selectedItem = CURRICULUM.find(c => c.id === selectedStepId) || CURRICULUM[0];
+            const detailWrap = document.getElementById('detail-deck-wrap');
+            const detailBack = document.getElementById('detail-deck-back');
+            const selectedItem = getStepById(selectedStepId) || CURRICULUM[0];
             if (detailCard && selectedItem) {
+                const isSelectedExtra = Boolean(selectedItem.isExtra);
+                const deckBaseId = getDeckBaseId(selectedItem.id);
+                const hasDeck = Boolean(deckBaseId && isDeckUnlocked(deckBaseId));
+                if (detailWrap && detailBack) {
+                    detailWrap.classList.toggle('has-back-layer', hasDeck);
+                    detailBack.style.display = hasDeck ? 'block' : 'none';
+                    detailBack.classList.toggle('is-back-omote', hasDeck && isSelectedExtra);
+                    if (hasDeck && isSelectedExtra) {
+                        const omoteMeta = STEP_META[deckBaseId] || STEP_META.roman0;
+                        detailBack.style.setProperty('--back-omote-grad', omoteMeta.bannerGrad);
+                        detailBack.style.setProperty('--back-omote-border', omoteMeta.bannerBorder);
+                    } else if (hasDeck) {
+                        detailBack.style.background = deckBaseId === 'roman2'
+                            ? 'linear-gradient(135deg, #1E1B4B 0%, #7E22CE 60%, #BE185D 100%)'
+                            : 'linear-gradient(135deg, #312E81 0%, #6D28D9 65%, #7C3AED 100%)';
+                        detailBack.style.borderColor = '#F59E0B';
+                        detailBack.style.boxShadow = '0 6px 0 #1E1B4B';
+                    }
+                }
+
+                detailCard.classList.remove('detail-slide-from-right', 'detail-slide-from-left');
+                if (detailSlideDir === 'to-ura') {
+                    void detailCard.offsetWidth;
+                    detailCard.classList.add('detail-slide-from-right');
+                } else if (detailSlideDir === 'to-omote') {
+                    void detailCard.offsetWidth;
+                    detailCard.classList.add('detail-slide-from-left');
+                }
+                detailSlideDir = null;
+
                 const meta = STEP_META[selectedItem.id] || STEP_META.abc_b;
                 const rec = ProgressManager.getRecord(selectedItem.id);
-                const isLocked = rec.unlocked === false;
-                const isNext = nextStep && nextStep.id === selectedItem.id;
+                const isLocked = !isSelectedExtra && rec.unlocked === false;
+                const isNext = !isSelectedExtra && nextStep && nextStep.id === selectedItem.id;
+                const selectedGroup = (!isSelectedExtra && typeof ProgressManager.getStepGroup === 'function')
+                    ? ProgressManager.getStepGroup(selectedItem.id)
+                    : null;
+                const nextGroup = (nextStep && typeof ProgressManager.getStepGroup === 'function')
+                    ? ProgressManager.getStepGroup(nextStep.id)
+                    : null;
+                const isParallelAnyOrder = Boolean(
+                    selectedGroup &&
+                    selectedGroup.anyOrder &&
+                    nextGroup &&
+                    selectedGroup.id === nextGroup.id &&
+                    selectedGroup.steps.filter(id => !ProgressManager.isCleared(id)).length >= 2
+                );
 
-                let statusPill = 'さきどり チャレンジ';
+                let statusPill = isSelectedExtra ? '✨ ひみつの チャレンジ' : 'さきどり チャレンジ';
                 const ctaLabel = 'はじめる';
                 if (isLocked) {
                     statusPill = '🔒 まだ ひらいて いないよ';
@@ -797,6 +1124,8 @@
                     statusPill = '★ クリアずみ';
                 } else if (rec.played) {
                     statusPill = 'プレイずみ（あとすこし！）';
+                } else if (isParallelAnyOrder) {
+                    statusPill = '🚩 どちらからでもOK！';
                 } else if (isNext) {
                     statusPill = '🚩 つぎは これ！';
                 }
@@ -805,7 +1134,9 @@
                 detailCard.style.setProperty('--detail-border', meta.bannerBorder);
                 detailCard.style.setProperty('--detail-tile-bg', meta.accent);
 
-                const detailEv = ProgressManager.evaluateStep(selectedItem.id);
+                const detailEv = isSelectedExtra
+                    ? ProgressManager.evaluateExtraStep(selectedItem.id)
+                    : ProgressManager.evaluateStep(selectedItem.id);
                 const detailStars = [1, 2, 3].map(i => `<span class="${i <= detailEv.autoStars ? 'star-on' : 'star-off'}">★</span>`).join('');
                 let detailStats = '';
                 if (isLocked) {
@@ -813,7 +1144,7 @@
                 } else if (detailEv.playCount > 0) {
                     const remText = (!rec.cleared && rec.remainingLettersCount !== null && rec.remainingLettersCount > 0)
                         ? ` ・ のこり ${rec.remainingLettersCount}もじで クリア！`
-                        : '';
+                        : (isSelectedExtra ? ` ・ ${detailEv.clearedGroupsCount}/8グループ クリア` : '');
                     detailStats = `${detailEv.playCount}かい${detailEv.bestAccuracy > 0 ? ` ・ さいこう ${detailEv.bestAccuracy}%` : ''}${remText}`;
                 } else {
                     detailStats = detailEv.step.passHintKid;
@@ -834,16 +1165,29 @@
                             <span>${ctaLabel}</span>
                        </a>`;
 
+                const zonePillLabel = isSelectedExtra ? `EX・${meta.zoneLabel}` : `${selectedItem.step}F・${meta.zoneLabel}`;
+                const detailSwitchBtnHtml = hasDeck
+                    ? `<button type="button" class="detail-switch-btn ${isSelectedExtra ? '' : 'detail-switch-btn--to-ura'}" onclick="toggleDeckFace('${deckBaseId}', '${isSelectedExtra ? 'omote' : 'ura'}', event)" aria-label="${isSelectedExtra ? 'おもて' : 'うら'} に きりかえる">${isSelectedExtra ? '◂ おもてへ' : '✨ うらへ ▸'}</button>`
+                    : '';
+                stopUraPreviewLoop();
+                const isUraPreview = selectedItem.id === 'roman0_ura' || selectedItem.id === 'roman2_ura';
+                const previewHtml = isUraPreview
+                    ? buildUraPreviewHtml(selectedItem.id, uraPreviewIndex)
+                    : renderPreviewChips(meta);
+
                 detailCard.innerHTML = `
                     <div class="step-detail-banner">
                         <div class="step-detail-banner-left">
                             <div class="step-detail-pills">
-                                <span class="step-detail-zone-pill">${selectedItem.step}F・${meta.zoneLabel}</span>
+                                <span class="step-detail-zone-pill">${zonePillLabel}</span>
                                 <span class="step-detail-status-pill">${statusPill}</span>
                             </div>
                             <h2 class="step-detail-title">${selectedItem.title}</h2>
                         </div>
-                        <div class="step-detail-icon-wrap">${TowerIcons.step(selectedItem.id)}</div>
+                        <div class="detail-banner-right">
+                            <div class="step-detail-icon-wrap">${TowerIcons.step(selectedItem.id)}</div>
+                            ${detailSwitchBtnHtml}
+                        </div>
                     </div>
                     <div class="step-detail-body">
                         <div class="step-detail-meta-row">
@@ -851,7 +1195,7 @@
                             ${getDeviceBadgeHtml(selectedItem.device)}
                         </div>
                         <div class="step-detail-preview" aria-label="あそびかたの みほん">
-                            ${renderPreviewChips(meta)}
+                            ${previewHtml}
                         </div>
                         <div class="step-achieve-strip" aria-label="このステップの たっせい バッジ">
                             <div class="achieve-pill achieve-pill--play ${rec.played ? 'achieve-pill--on' : 'achieve-pill--off'}">
@@ -871,6 +1215,9 @@
                         ${ctaHtml}
                     </div>
                 `;
+                if (isUraPreview) {
+                    startUraPreviewLoop(selectedItem.id);
+                }
             }
 
             // 3. 右カラム下段：これまでの きろく（4種あしあとスタンプ帳）
@@ -1015,6 +1362,127 @@
             toggleRecordSummary();
         }
 
+        function bindDeckPointerGestures() {
+            document.querySelectorAll('.keytop-deck[data-deck-base]').forEach(deck => {
+                const baseId = deck.getAttribute('data-deck-base');
+                let startX = 0;
+                let startY = 0;
+                let startTime = 0;
+                let activeDrag = false;
+                let pointerId = null;
+
+                const clearInline = () => {
+                    deck.querySelectorAll('.keytop-deck-face').forEach(el => {
+                        el.classList.remove('is-dragging');
+                        el.style.transform = '';
+                    });
+                };
+
+                deck.addEventListener('pointerdown', (e) => {
+                    if (e.pointerType === 'mouse' && e.button !== 0) return;
+                    if (e.target.closest('.deck-peek-tab')) return;
+                    startX = e.clientX;
+                    startY = e.clientY;
+                    startTime = Date.now();
+                    activeDrag = false;
+                    pointerId = e.pointerId;
+                });
+
+                deck.addEventListener('pointermove', (e) => {
+                    if (pointerId !== e.pointerId) return;
+                    const dx = e.clientX - startX;
+                    const dy = e.clientY - startY;
+                    if (!activeDrag) {
+                        if (Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy)) {
+                            activeDrag = true;
+                            try { deck.setPointerCapture(e.pointerId); } catch (_) {}
+                        } else if (Math.abs(dy) > 12) {
+                            pointerId = null;
+                            return;
+                        } else {
+                            return;
+                        }
+                    }
+
+                    const isUra = (deckFace[baseId] || 'omote') === 'ura';
+                    const width = Math.max(180, deck.getBoundingClientRect().width);
+                    const omote = deck.querySelector('.keytop-deck-face--omote');
+                    const ura = deck.querySelector('.keytop-deck-face--ura');
+                    if (omote && ura) {
+                        omote.classList.add('is-dragging');
+                        ura.classList.add('is-dragging');
+                        if (!isUra) {
+                            const shift = dx < 0 ? Math.max(dx, -width) : dx * 0.18;
+                            omote.style.transform = `translateX(${shift}px)`;
+                            ura.style.transform = `translateX(${width + shift}px)`;
+                        } else {
+                            const shift = dx > 0 ? Math.min(dx, width) : dx * 0.18;
+                            ura.style.transform = `translateX(${shift}px)`;
+                            omote.style.transform = `translateX(${-width + shift}px)`;
+                        }
+                    }
+                });
+
+                const finishPointer = (e) => {
+                    if (pointerId !== e.pointerId) return;
+                    const dx = e.clientX - startX;
+                    const elapsed = Date.now() - startTime;
+                    const wasDragging = activeDrag;
+                    pointerId = null;
+                    activeDrag = false;
+                    clearInline();
+                    if (!wasDragging) return;
+
+                    deck.querySelectorAll('.deck-card-main').forEach(el => {
+                        el.dataset.justDragged = '1';
+                        setTimeout(() => { el.dataset.justDragged = '0'; }, 80);
+                    });
+
+                    const isUra = (deckFace[baseId] || 'omote') === 'ura';
+                    const isQuickFlick = elapsed < 260 && Math.abs(dx) >= 22;
+                    const passedThreshold = Math.abs(dx) >= 36 || isQuickFlick;
+                    if (passedThreshold && !isUra && dx < 0) {
+                        toggleDeckFace(baseId, 'ura', e);
+                    } else if (passedThreshold && isUra && dx > 0) {
+                        toggleDeckFace(baseId, 'omote', e);
+                    }
+                };
+
+                deck.addEventListener('pointerup', finishPointer);
+                deck.addEventListener('pointercancel', finishPointer);
+            });
+        }
+
+        function bindDetailSwipeGesture() {
+            const wrap = document.getElementById('detail-deck-wrap');
+            if (!wrap) return;
+            let startX = 0;
+            let startY = 0;
+            let tracking = false;
+
+            wrap.addEventListener('pointerdown', (e) => {
+                if (e.target.closest('a, button')) return;
+                const baseId = getDeckBaseId(selectedStepId);
+                if (!baseId || !isDeckUnlocked(baseId)) return;
+                startX = e.clientX;
+                startY = e.clientY;
+                tracking = true;
+            });
+            wrap.addEventListener('pointerup', (e) => {
+                if (!tracking) return;
+                tracking = false;
+                const dx = e.clientX - startX;
+                const dy = e.clientY - startY;
+                if (Math.abs(dx) < 42 || Math.abs(dx) <= Math.abs(dy)) return;
+                const baseId = getDeckBaseId(selectedStepId);
+                if (!baseId || !isDeckUnlocked(baseId)) return;
+                const isUra = (deckFace[baseId] || 'omote') === 'ura';
+                if (!isUra && dx < 0) toggleDeckFace(baseId, 'ura');
+                else if (isUra && dx > 0) toggleDeckFace(baseId, 'omote');
+            });
+            wrap.addEventListener('pointercancel', () => { tracking = false; });
+        }
+
         document.addEventListener('DOMContentLoaded', () => {
             const brandSlot = document.getElementById('brand-icon-slot');
             if (brandSlot) brandSlot.innerHTML = TowerIcons.brandTower();
@@ -1022,6 +1490,18 @@
             if (settingsIconSlot) settingsIconSlot.innerHTML = Icons.svg('settings', 16);
 
             selectedStepId = getDefaultSelectedId();
+            bindDetailSwipeGesture();
+            document.addEventListener('keydown', (e) => {
+                if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+                const tag = e.target && e.target.tagName ? e.target.tagName.toLowerCase() : '';
+                if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+                if (document.querySelector('.pui-overlay, .modal-overlay')) return;
+                const baseId = getDeckBaseId(selectedStepId);
+                if (!baseId || !isDeckUnlocked(baseId)) return;
+                const isUra = (deckFace[baseId] || 'omote') === 'ura';
+                if (e.key === 'ArrowRight' && !isUra) toggleDeckFace(baseId, 'ura');
+                else if (e.key === 'ArrowLeft' && isUra) toggleDeckFace(baseId, 'omote');
+            });
             renderHome();
             SoundController.updateAllUI();
             window.addEventListener('progressChanged', renderHome);

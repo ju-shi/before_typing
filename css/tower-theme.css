@@ -30,6 +30,7 @@ body.tower-theme::before {
 /* すべての本体要素を背景装飾の上へ */
 body.tower-theme > header,
 body.tower-theme > main,
+body.tower-theme > section,
 body.tower-theme > footer,
 body.tower-theme > .screen,
 body.tower-theme > .app-shell-bar {
@@ -39,6 +40,10 @@ body.tower-theme > .app-shell-bar {
 body.tower-theme > .app-shell-bar {
     position: fixed;
     z-index: 1500;
+}
+body.tower-theme > .modal-overlay {
+    position: fixed;
+    z-index: 2600;
 }
 
 /* 背景の淡い雲・陽だまりの丘シルエット（主役の邪魔をしない低コントラスト） */
@@ -873,13 +878,15 @@ body.tower-theme > .app-shell-bar {
 .tower-banner-pill {
     display: inline-flex;
     align-items: center;
+    justify-content: center;
     gap: 6px;
+    min-width: 38px;
     padding: 4px 14px;
     border-radius: 9999px;
     background: #FEF08A;
     border: 2px solid #FFFFFF;
     color: #451A03;
-    font-size: 13px;
+    font-size: 14px;
     font-weight: 800;
     box-shadow: 0 3px 0 rgba(161, 98, 7, 0.35);
 }
@@ -1163,10 +1170,13 @@ body.tower-theme > .app-shell-bar {
         display: none;
     }
 
+    .tower-parent-btn,
     .tower-supporter-btn {
+        width: 40px;
+        height: 40px;
+        min-width: 40px;
         min-height: 40px;
-        padding: 0 8px;
-        font-size: 11.5px;
+        padding: 0;
     }
 
     .tower-main {
@@ -1407,8 +1417,10 @@ body.tower-theme > .app-shell-bar {
 .keytop-row--step-6 { --block-bg: #FB923C; --block-tint: #FFF7ED; --block-accent: #EA580C; --block-shadow: #C2410C; --block-selected-grad: linear-gradient(135deg, #C2410C 0%, #D94E0F 100%); }
 .keytop-row--step-7 { --block-bg: #A78BFA; --block-tint: #F5F3FF; --block-accent: #7C3AED; --block-shadow: #6D28D9; --block-selected-grad: linear-gradient(135deg, #6D28D9 0%, #7C3AED 100%); }
 .keytop-row--step-8 { --block-bg: #FB7185; --block-tint: #FFF1F2; --block-accent: #E11D48; --block-shadow: #BE123C; --block-selected-grad: linear-gradient(135deg, #BE123C 0%, #E11D48 100%); }
+.keytop-row--ura { --block-bg: #7C3AED; --block-tint: #F5F3FF; --block-accent: #4338CA; --block-shadow: #312E81; --block-selected-grad: linear-gradient(135deg, #312E81 0%, #6D28D9 100%); }
+.keytop-row--ura-master { --block-bg: #9333EA; --block-tint: #FAF5FF; --block-accent: #581C87; --block-shadow: #2E1065; --block-selected-grad: linear-gradient(135deg, #312E81 0%, #7E22CE 55%, #BE185D 100%); }
 
-/* 左カラム：全8段の左右端を1直線に揃える */
+/* 左カラム：全8段＋EXの左右端を1直線に揃える */
 .keytop-row--step-1,
 .keytop-row--step-2,
 .keytop-row--step-3,
@@ -1416,7 +1428,38 @@ body.tower-theme > .app-shell-bar {
 .keytop-row--step-5,
 .keytop-row--step-6,
 .keytop-row--step-7,
-.keytop-row--step-8 { width: 100%; }
+.keytop-row--step-8,
+.keytop-row--ura,
+.keytop-row--ura-master { width: 100%; }
+
+.keytop-row--ura:not(.keytop-row--selected) {
+    background: linear-gradient(135deg, #4338CA 0%, #7C3AED 100%);
+    box-shadow: 0 4px 0 #312E81, 0 0 0 2px rgba(250, 204, 21, 0.55);
+}
+.keytop-row--ura-master:not(.keytop-row--selected) {
+    background: linear-gradient(135deg, #312E81 0%, #7E22CE 60%, #BE185D 100%);
+    box-shadow: 0 4px 0 #2E1065, 0 0 0 2px rgba(250, 204, 21, 0.72);
+}
+.keytop-row--ura:not(.keytop-row--selected) .keytop-row-cap,
+.keytop-row--ura-master:not(.keytop-row--selected) .keytop-row-cap {
+    background: linear-gradient(180deg, #FFFFFF 0%, #F5F3FF 100%);
+}
+.keytop-row--ura .keytop-row-floor,
+.keytop-row--ura-master .keytop-row-floor {
+    background: #312E81;
+    color: #FDE68A;
+    border: 1.5px solid #F59E0B;
+}
+.keytop-row--ura.keytop-row--selected,
+.keytop-row--ura-master.keytop-row--selected {
+    box-shadow: 0 0 0 4px #FACC15, 0 5px 0 #1E1B4B !important;
+}
+.ura-new-sparkle {
+    margin-left: auto;
+    font-size: 16px;
+    line-height: 1;
+    flex-shrink: 0;
+}
 
 .keytop-row {
     position: relative;
@@ -2466,6 +2509,8 @@ body.tower-theme > .app-shell-bar {
 .tower-card-banner--step-6 { background: linear-gradient(135deg, #EA580C 0%, #FB923C 100%) !important; border-bottom-color: #9A3412 !important; }
 .tower-card-banner--step-7 { background: linear-gradient(135deg, #6D28D9 0%, #8B5CF6 100%) !important; border-bottom-color: #5B21B6 !important; }
 .tower-card-banner--step-8 { background: linear-gradient(135deg, #E11D48 0%, #FB7185 55%, #FB923C 100%) !important; border-bottom-color: #BE123C !important; }
+.tower-card-banner--ura { background: linear-gradient(135deg, #312E81 0%, #5B21B6 55%, #7C3AED 100%) !important; border-bottom-color: #F59E0B !important; }
+.tower-card-banner--ura-master { background: linear-gradient(135deg, #1E1B4B 0%, #581C87 50%, #9D174D 100%) !important; border-bottom-color: #F59E0B !important; }
 
 .kana-tile-preview--step-1 { background: linear-gradient(180deg, #38BDF8 0%, #0277BD 100%) !important; box-shadow: 0 5px 0 #035388 !important; }
 .kana-tile-preview--step-2 { background: linear-gradient(180deg, #22D3EE 0%, #0E7490 100%) !important; box-shadow: 0 5px 0 #155E75 !important; }
@@ -2475,6 +2520,7 @@ body.tower-theme > .app-shell-bar {
 .kana-tile-preview--step-6 { background: linear-gradient(180deg, #FB923C 0%, #EA580C 100%) !important; box-shadow: 0 5px 0 #9A3412 !important; }
 .kana-tile-preview--step-7 { background: linear-gradient(180deg, #A78BFA 0%, #6D28D9 100%) !important; box-shadow: 0 5px 0 #4C1D95 !important; }
 .kana-tile-preview--step-8 { background: linear-gradient(180deg, #FB7185 0%, #E11D48 100%) !important; box-shadow: 0 5px 0 #9F1239 !important; }
+.kana-tile-preview--ura { background: linear-gradient(180deg, #8B5CF6 0%, #5B21B6 100%) !important; box-shadow: 0 5px 0 #3B0764 !important; }
 
 /* .container 内スタート画面用のシームレス表紙バナー */
 .container.tower-container {
@@ -2493,9 +2539,15 @@ body.tower-theme > .app-shell-bar {
 }
 
 @media (max-width: 480px) {
+    .container.tower-container {
+        padding: 16px 14px 22px 14px;
+        border-radius: 22px;
+    }
+
     .tower-inline-banner {
-        width: calc(100% + 30px);
-        margin: -15px -15px 16px -15px;
+        width: calc(100% + 28px);
+        margin: -16px -14px 16px -14px;
+        border-radius: 19px 19px 0 0;
     }
 
     .tower-preview-box,
@@ -2544,4 +2596,427 @@ body.tower-theme > .app-shell-bar {
     width: 100%;
     max-width: 460px;
     margin: 0 auto 14px auto;
+}
+
+/* =====================================================================
+   12. 左メニュー「表・裏 2枚重ね＋横スライド切替」（スタイル1：横チラ見せタブ型）
+       ＆ 右詳細カード2枚重ね連動
+   ===================================================================== */
+.keytop-deck--peek {
+    position: relative;
+    width: 100%;
+    box-sizing: border-box;
+    border-radius: 16px;
+    overflow: hidden;
+    background: #312E81;
+    box-shadow: 0 4px 0 rgba(49, 46, 129, 0.28);
+    touch-action: pan-y;
+    user-select: none;
+    -webkit-user-select: none;
+    transition: opacity var(--dur-instant) ease, box-shadow var(--dur-instant) ease;
+}
+
+.keytop-deck--peek.is-selected {
+    box-shadow: 0 0 0 4px #FACC15, 0 0 18px rgba(250, 204, 21, 0.65), 0 5px 0 #312E81;
+    z-index: 4;
+}
+
+.keytop-deck--peek.keytop-row--dimmed {
+    opacity: 0.42;
+}
+.keytop-deck--peek.keytop-row--dimmed.is-selected {
+    opacity: 1;
+}
+
+.keytop-deck-stage {
+    position: relative;
+    display: flex;
+    width: 100%;
+    min-height: 58px;
+    overflow: hidden;
+    border-radius: 16px;
+    background: #1E1B4B;
+}
+
+.keytop-deck-track {
+    position: relative;
+    width: 100%;
+    min-height: 58px;
+}
+
+.keytop-deck-face {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: stretch;
+    width: 100%;
+    min-height: 58px;
+    transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1), opacity 220ms ease;
+    will-change: transform;
+}
+
+.keytop-deck-face.is-dragging {
+    transition: none !important;
+}
+
+.keytop-deck--peek.is-omote .keytop-deck-face--omote {
+    transform: translateX(0%);
+    opacity: 1;
+    z-index: 2;
+}
+.keytop-deck--peek.is-omote .keytop-deck-face--ura {
+    transform: translateX(100%);
+    opacity: 0.9;
+    z-index: 1;
+    pointer-events: none;
+}
+.keytop-deck--peek.is-ura .keytop-deck-face--omote {
+    transform: translateX(-100%);
+    opacity: 0.9;
+    z-index: 1;
+    pointer-events: none;
+}
+.keytop-deck--peek.is-ura .keytop-deck-face--ura {
+    transform: translateX(0%);
+    opacity: 1;
+    z-index: 2;
+}
+
+.deck-card-main {
+    flex: 1 1 auto;
+    min-width: 0;
+    border: none;
+    border-radius: 0;
+    padding: 4px 5px 6px 5px;
+    cursor: pointer;
+    font-family: inherit;
+    text-align: left;
+    display: flex;
+    align-items: stretch;
+    box-shadow: none !important;
+    background: var(--block-bg);
+    touch-action: pan-y;
+}
+
+.deck-card-main:focus-visible {
+    outline: 3px solid #FACC15;
+    outline-offset: -3px;
+}
+
+.deck-card-main .keytop-row-cap {
+    width: 100%;
+    padding: 5px 8px;
+    gap: 8px;
+    border-radius: 12px;
+}
+
+.deck-card-main.is-face-cleared:not(.is-face-selected):not(.is-face-perfect) .keytop-row-cap {
+    background: linear-gradient(180deg, #FFFFFF 0%, var(--block-tint) 100%);
+}
+
+.deck-card-main.is-face-perfect:not(.is-face-selected) {
+    background: linear-gradient(115deg, #38BDF8 0%, #4ADE80 24%, #FACC15 48%, #FB7185 72%, #A78BFA 92%, #38BDF8 100%) !important;
+    background-size: 240% 240% !important;
+    animation: prismShift 6s ease infinite;
+}
+.deck-card-main.is-face-perfect:not(.is-face-selected) .keytop-row-cap {
+    background: linear-gradient(180deg, #FFFFFF 0%, #FFFDF5 100%);
+}
+
+.deck-card-main.is-face-selected .keytop-row-cap {
+    background: var(--block-selected-grad) !important;
+    box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.35);
+}
+
+.deck-card-main.is-face-selected .keytop-row-title {
+    color: #FFFFFF !important;
+    text-shadow: 0 1px 2px rgba(15, 23, 42, 0.25);
+}
+
+.deck-card-main.is-face-selected .keytop-row-floor {
+    background: #FFFFFF !important;
+    color: var(--block-accent) !important;
+    border: none !important;
+    box-shadow: 0 2px 4px rgba(15, 23, 42, 0.14);
+}
+
+.deck-card-main.is-face-selected .keytop-row-icon {
+    background: #FFFFFF;
+    border-radius: 9px;
+    padding: 2px;
+    box-shadow: 0 2px 4px rgba(15, 23, 42, 0.12);
+}
+
+/* 裏カード（5F裏・8F裏） */
+.deck-card-main--ura {
+    --block-accent: #4338CA;
+    --block-tint: #F5F3FF;
+    --block-selected-grad: linear-gradient(135deg, #312E81 0%, #6D28D9 100%);
+    background: linear-gradient(135deg, #4338CA 0%, #7C3AED 100%);
+}
+.deck-card-main--ura.is-master {
+    --block-accent: #581C87;
+    --block-tint: #FAF5FF;
+    --block-selected-grad: linear-gradient(135deg, #312E81 0%, #7E22CE 55%, #BE185D 100%);
+    background: linear-gradient(135deg, #312E81 0%, #7E22CE 60%, #BE185D 100%);
+}
+.deck-card-main--ura:not(.is-face-selected) .keytop-row-cap {
+    background: linear-gradient(180deg, #FFFFFF 0%, #F5F3FF 100%);
+}
+.deck-card-main--ura:not(.is-face-selected) .keytop-row-floor {
+    background: #312E81;
+    color: #FDE68A;
+    border: 1.5px solid #F59E0B;
+}
+
+.keytop-deck--peek .keytop-row-title {
+    font-size: 13px;
+    line-height: 1.18;
+    word-break: keep-all;
+}
+.keytop-deck--peek .keytop-row-floor {
+    width: 31px;
+    height: 31px;
+    font-size: 12px;
+}
+.keytop-deck--peek .keytop-row-icon {
+    width: 24px;
+    height: 24px;
+}
+.keytop-deck--peek .keytop-row-icon svg {
+    width: 23px;
+    height: 23px;
+}
+
+/* 横チラ見せタブ */
+.deck-peek-tab {
+    flex: 0 0 54px;
+    width: 54px;
+    min-height: 48px;
+    border: none;
+    padding: 4px 2px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    cursor: pointer;
+    font-family: inherit;
+    font-weight: 800;
+    line-height: 1.08;
+    touch-action: pan-y;
+    transition: filter 120ms ease, transform 120ms ease;
+}
+.deck-peek-tab:hover {
+    filter: brightness(1.1);
+}
+.deck-peek-tab:active {
+    transform: scale(0.96);
+}
+.deck-peek-tab:focus-visible {
+    outline: 3px solid #FACC15;
+    outline-offset: -3px;
+}
+.deck-peek-tab--to-ura {
+    background: linear-gradient(160deg, #312E81 0%, #6D28D9 65%, #7C3AED 100%);
+    color: #FDE68A;
+    border-left: 2.5px solid #F59E0B;
+    box-shadow: inset 4px 0 10px rgba(15, 23, 42, 0.28);
+}
+.deck-peek-tab--to-ura.is-master {
+    background: linear-gradient(160deg, #1E1B4B 0%, #7E22CE 55%, #BE185D 100%);
+}
+.deck-peek-tab--to-omote {
+    background: var(--omote-tab-bg, linear-gradient(160deg, #D97706 0%, #F59E0B 100%));
+    color: #FFFFFF;
+    border-right: 2.5px solid rgba(255, 255, 255, 0.72);
+    box-shadow: inset -4px 0 10px rgba(15, 23, 42, 0.22);
+}
+.deck-peek-tab-icon {
+    font-size: 15px;
+    line-height: 1;
+}
+.deck-peek-tab-label {
+    font-size: 11px;
+    white-space: nowrap;
+    letter-spacing: -0.02em;
+}
+
+/* 右カラム詳細カードの2枚重ね＆横スライド連動 */
+.detail-deck-wrap {
+    position: relative;
+    width: 100%;
+    touch-action: pan-y;
+}
+.detail-deck-wrap.has-back-layer {
+    padding-right: 10px;
+    padding-bottom: 6px;
+}
+.detail-deck-back-layer {
+    position: absolute;
+    top: 8px;
+    right: 0;
+    bottom: 0;
+    left: 12px;
+    border-radius: 26px;
+    background: linear-gradient(135deg, #312E81 0%, #6D28D9 65%, #7C3AED 100%);
+    border: 3px solid #F59E0B;
+    box-shadow: 0 6px 0 #1E1B4B;
+    z-index: 0;
+    pointer-events: none;
+    transition: background 240ms ease, border-color 240ms ease, box-shadow 240ms ease;
+}
+.detail-deck-back-layer.is-back-omote {
+    background: var(--back-omote-grad, linear-gradient(135deg, #D97706 0%, #F59E0B 100%));
+    border-color: var(--back-omote-border, #92400E);
+    box-shadow: 0 6px 0 var(--back-omote-border, #92400E);
+}
+.detail-deck-wrap > .step-detail-card {
+    position: relative;
+    z-index: 1;
+    overflow: hidden;
+}
+.detail-banner-right {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 8px;
+    flex-shrink: 0;
+}
+.detail-switch-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    min-height: 40px;
+    padding: 4px 12px;
+    border-radius: 9999px;
+    border: 2px solid rgba(255, 255, 255, 0.85);
+    background: rgba(15, 23, 42, 0.28);
+    color: #FFFFFF;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 800;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: transform 100ms ease, background-color 140ms ease;
+}
+.detail-switch-btn:hover {
+    background: rgba(15, 23, 42, 0.42);
+}
+.detail-switch-btn:active {
+    transform: scale(0.96);
+}
+.detail-switch-btn--to-ura {
+    background: linear-gradient(135deg, #312E81 0%, #6D28D9 100%);
+    border-color: #FDE047;
+    color: #FDE68A;
+}
+
+@keyframes detailSlideFromRight {
+    0% { opacity: 0.45; transform: translateX(36px); }
+    100% { opacity: 1; transform: translateX(0); }
+}
+@keyframes detailSlideFromLeft {
+    0% { opacity: 0.45; transform: translateX(-36px); }
+    100% { opacity: 1; transform: translateX(0); }
+}
+.detail-slide-from-right {
+    animation: detailSlideFromRight 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.detail-slide-from-left {
+    animation: detailSlideFromLeft 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+#step-detail-card .step-detail-preview {
+    min-height: 76px;
+}
+
+@media (max-width: 480px) {
+    .deck-peek-tab {
+        flex-basis: 50px;
+        width: 50px;
+    }
+    .detail-deck-wrap.has-back-layer {
+        padding-right: 8px;
+        padding-bottom: 5px;
+    }
+    .detail-deck-back-layer {
+        left: 8px;
+    }
+    #step-detail-card .step-detail-preview {
+        min-height: 68px;
+    }
+    #step-detail-card .step-detail-title {
+        font-size: clamp(15px, 4.1vw, 18px);
+        white-space: nowrap;
+    }
+    #step-detail-card .detail-switch-btn {
+        font-size: 12px;
+        padding: 4px 10px;
+    }
+    #step-detail-card .detail-progress-note {
+        font-size: 12px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .keytop-deck-face,
+    .detail-deck-back-layer,
+    .deck-card-main.is-face-perfect {
+        transition: none !important;
+        animation: none !important;
+    }
+    .detail-slide-from-right,
+    .detail-slide-from-left {
+        animation: none !important;
+    }
+}
+
+/* 裏モード 見本プレビュー3例ループ（が → ぱ → しゃ） */
+.tower-preview-box,
+.step-detail-preview {
+    position: relative;
+}
+
+@keyframes uraPreviewFade {
+    0% { opacity: 0.25; transform: translateY(3px); }
+    100% { opacity: 1; transform: translateY(0); }
+}
+
+.ura-preview-anim {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: inherit;
+    animation: uraPreviewFade 220ms ease-out;
+}
+
+.ura-preview-dots {
+    position: absolute;
+    right: 10px;
+    bottom: 5px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    pointer-events: none;
+}
+
+.ura-preview-dot {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: rgba(91, 33, 182, 0.26);
+    transition: background-color 180ms ease;
+}
+
+.ura-preview-dot.active {
+    background: #5B21B6;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ura-preview-anim {
+        animation: none !important;
+    }
 }

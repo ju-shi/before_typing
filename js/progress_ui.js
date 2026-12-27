@@ -1,5 +1,5 @@
 // 統合版（kids_roman-typing_unified）学習進捗UI
-// こども向け成長表示・できたずかん・補助者ダッシュボード・4パターンテストデータ比較・印刷シート
+// こども向け成長表示・できたずかん・補助者ダッシュボード・5パターンテストデータ比較・印刷シート
 (function (root) {
     'use strict';
 
@@ -66,6 +66,8 @@
         if (st.questionOrder === 'weak_first') tags.push('にがて優先');
         if (st.questionOrder === 'random') tags.push('ランダム');
         if (st.genre && PM && PM.GENRE_LABELS[st.genre]) tags.push(PM.GENRE_LABELS[st.genre]);
+        if (st.romajiStyle === 'hepburn') tags.push('ヘボン式');
+        if (st.romajiStyle === 'kunrei') tags.push('訓令式');
         if (st.spellHint === false) tags.push('おてほんOFF');
         if (st.shortestCount > 0) tags.push(`最短${st.shortestCount}回`);
         if (st.speed === 'slow') tags.push('ゆっくり');
@@ -78,7 +80,14 @@
         if (st.hint === false) tags.push('ヒントOFF');
         if (st.hint === true) tags.push('ヒントON');
         if (Array.isArray(st.selectedRows) && st.selectedRows.length > 0) {
-            if (st.selectedRows.length >= 10) {
+            if ((session.stepId === 'roman0_ura' || session.stepId === 'roman2_ura') && PM && PM.URA_ROW_ORDER && PM.URA_ROW_LABELS) {
+                if (st.selectedRows.length >= PM.URA_ROW_ORDER.length) {
+                    tags.push('全8グループ');
+                } else {
+                    const labels = st.selectedRows.map(rk => PM.URA_ROW_SHORT_LABELS ? (PM.URA_ROW_SHORT_LABELS[rk] || rk) : (PM.URA_ROW_LABELS[rk] || rk));
+                    tags.push(`群:${labels.join('・')}`);
+                }
+            } else if (st.selectedRows.length >= 10) {
                 tags.push('全10行');
             } else {
                 const labels = st.selectedRows
@@ -152,6 +161,36 @@
             }
         }
 
+        let uraUnlockBannerHtml = '';
+        if (feedback.justUnlockedUra && feedback.justUnlockedUraMaster) {
+            uraUnlockBannerHtml = `
+                <div class="ura-unlock-banner" role="status">
+                    <p class="ura-unlock-title">✨ ひみつの ステージ はっけん！</p>
+                    <p class="ura-unlock-desc">50おん クリア おめでとう！<br>「うら・つなぎ」と「うら・マスター」が ひらいたよ！</p>
+                    <div style="display:flex; flex-wrap:wrap; justify-content:center; gap:8px;">
+                        <a href="roman2.html?mode=ura" class="ura-unlock-cta">✨ うら・マスター へ →</a>
+                        <a href="roman0.html?mode=ura" class="ura-unlock-cta" style="background:#FFFFFF; color:#312E81; box-shadow:0 4px 0 #C4B5FD;">うら・つなぎ へ</a>
+                    </div>
+                </div>
+            `;
+        } else if (feedback.justUnlockedUraMaster) {
+            uraUnlockBannerHtml = `
+                <div class="ura-unlock-banner" role="status">
+                    <p class="ura-unlock-title">✨ ひみつの ステージ はっけん！</p>
+                    <p class="ura-unlock-desc">50おん マスター おめでとう！<br>「うら・ローマじ マスター」が ひらいたよ！</p>
+                    <a href="roman2.html?mode=ura" class="ura-unlock-cta">✨ うら・マスター へ →</a>
+                </div>
+            `;
+        } else if (feedback.justUnlockedUra) {
+            uraUnlockBannerHtml = `
+                <div class="ura-unlock-banner" role="status">
+                    <p class="ura-unlock-title">✨ ひみつの ステージ はっけん！</p>
+                    <p class="ura-unlock-desc">50おん クリア おめでとう！<br>「うら・ローマじ つなぎ」が ひらいたよ！</p>
+                    <a href="roman0.html?mode=ura" class="ura-unlock-cta">✨ うら・つなぎ へ →</a>
+                </div>
+            `;
+        }
+
         containerEl.innerHTML = `
             <div class="game-progress-banner">
                 <div class="gpb-header">
@@ -161,6 +200,7 @@
                 ${chips.length > 0 ? `<div class="gpb-badges">${chips.join('')}</div>` : ''}
                 ${hintLine ? `<div class="gpb-hint-line">${hintLine}</div>` : ''}
             </div>
+            ${uraUnlockBannerHtml}
         `;
     }
 
@@ -266,6 +306,33 @@
         overlay.addEventListener('click', (e) => {
             if (e.target === overlay) closeOverlay('kid-zukan-overlay');
         });
+        const uraUnlocked = typeof PM.isUraUnlocked === 'function' && PM.isUraUnlocked();
+        const uraMasterUnlocked = typeof PM.isUraMasterUnlocked === 'function' && PM.isUraMasterUnlocked();
+        const uraSectionHtml = ((uraUnlocked || uraMasterUnlocked) && summary.romaji && summary.romaji.uraRows) ? (() => {
+            const uraCards = PM.URA_ROW_ORDER.map(rk => {
+                const r0 = summary.romaji.uraRows[rk];
+                const r2 = summary.romaji.uraMasterRows ? summary.romaji.uraMasterRows[rk] : null;
+                const cleared = (r2 && r2.cleared) || (r0 && r0.cleared);
+                const tried = (r2 && r2.tested > 0) || (r0 && r0.tested > 0);
+                const cls = cleared ? 'cleared' : (tried ? 'tried' : '');
+                const mark = cleared ? '💮 できた' : (tried ? 'もうすこし' : 'まだ');
+                const shortLbl = (PM.URA_ROW_SHORT_LABELS && PM.URA_ROW_SHORT_LABELS[rk]) || rk;
+                return `<div class="kid-ura-card ${cls}"><div class="kid-ura-label">${escapeHtml(shortLbl)}</div><div class="kid-ura-mark">${mark}</div></div>`;
+            }).join('');
+            const links = [];
+            if (uraUnlocked) links.push(`<a href="roman0.html?mode=ura" class="kid-ura-play-link">うらつなぎ →</a>`);
+            if (uraMasterUnlocked) links.push(`<a href="roman2.html?mode=ura" class="kid-ura-play-link" style="background:#7E22CE; box-shadow:0 3px 0 #3B0764;">うらマスター →</a>`);
+            return `
+                <div class="kid-section kid-ura-section">
+                    <div class="kid-ura-head">
+                        <h3 class="kid-section-title" style="margin:0; color:#312E81;">✨ うら（てんてん・ゃゅょ）</h3>
+                        <div style="display:flex; flex-wrap:wrap; gap:6px;">${links.join('')}</div>
+                    </div>
+                    <div class="kid-ura-grid">${uraCards}</div>
+                </div>
+            `;
+        })() : '';
+
         overlay.innerHTML = `
             <div class="pui-modal" role="dialog" aria-modal="true" aria-label="できたずかん">
                 <div class="pui-modal-header kid-theme">
@@ -292,6 +359,7 @@
                         <h3 class="kid-section-title">⌨️ ローマじ（あ〜わ）</h3>
                         <div class="kid-row-grid">${rowHtml}</div>
                     </div>
+                    ${uraSectionHtml}
                 </div>
             </div>
         `;
@@ -479,6 +547,17 @@
         overlay.addEventListener('click', (e) => {
             if (e.target === overlay) closeOverlay('parent-overview-overlay');
         });
+        const parentUraParts = [];
+        if (summary.uraEvaluation && summary.uraEvaluation.playCount > 0) {
+            parentUraParts.push(`「うら・ローマじ つなぎ」（${summary.uraEvaluation.clearedGroupsCount}/8グループ達成）`);
+        }
+        if (summary.uraMasterEvaluation && summary.uraMasterEvaluation.playCount > 0) {
+            parentUraParts.push(`「うら・ローマじ マスター」（${summary.uraMasterEvaluation.clearedGroupsCount}/8グループ達成）`);
+        }
+        const parentUraNoteHtml = parentUraParts.length > 0
+            ? `<p class="parent-ura-note">✨ 50音に加えて、発展ステップ${parentUraParts.join('・')}にも挑戦しています。</p>`
+            : '';
+
         overlay.innerHTML = `
             <div class="pui-modal" role="dialog" aria-modal="true" aria-label="おうちの人向け まなびのながれ">
                 <div class="pui-modal-header parent-theme">
@@ -501,6 +580,7 @@
                             <div class="parent-summary-label">🌱 いまの現在地と成長</div>
                             <p class="parent-summary-main">${currentLead}</p>
                             <p class="parent-summary-sub">${growthLine}</p>
+                            ${parentUraNoteHtml}
                         </div>
                         <div class="parent-summary-col next">
                             <div class="parent-summary-label">✨ これから ＆ 見守りポイント</div>
@@ -660,6 +740,10 @@
         ` : '';
 
         // 3. 判定基準ドロワー
+        const uraEv = summary.uraEvaluation || null;
+        const uraMasterEv = summary.uraMasterEvaluation || null;
+        const extraEvals = [uraEv, uraMasterEv].filter(Boolean);
+        const criteriaRows = summary.evaluations.concat(extraEvals);
         const criteriaPanelHtml = UIState.criteriaOpen ? `
             <div class="sup-criteria-panel">
                 <table class="sup-criteria-table">
@@ -667,9 +751,9 @@
                         <tr><th>ステップ</th><th>合格基準（★2＝次へOK）</th><th>マスター基準（★3）</th></tr>
                     </thead>
                     <tbody>
-                        ${summary.evaluations.map(ev => `
+                        ${criteriaRows.map(ev => `
                             <tr>
-                                <td style="font-weight:800; white-space:nowrap;">${ev.step.number}F ${escapeHtml(ev.step.title)}</td>
+                                <td style="font-weight:800; white-space:nowrap;">${ev.isExtra ? 'EX ' : `${ev.step.number}F `}${escapeHtml(ev.step.title)}</td>
                                 <td>${escapeHtml(ev.step.passHintAdult)}</td>
                                 <td>${escapeHtml(ev.step.masterHintAdult || '-')}</td>
                             </tr>
@@ -679,11 +763,28 @@
             </div>
         ` : '';
 
-        // 4. 6列 × 4グループ区切りの進捗テーブル
+        // 4. 6列 × 4グループ区切りの進捗テーブル（＋EX隠し発展行）
         const renderStepRow = (ev) => {
-            const unlockInfo = ev.unlockInfo || { unlocked: true, reason: 'initial', manualUnlocked: false };
+            const isExtra = Boolean(ev.isExtra);
+            const unlockInfo = ev.unlockInfo || { unlocked: true, reason: 'initial', manualUnlocked: false, autoUnlocked: false };
             let unlockCellHtml = '';
-            if (unlockInfo.reason === 'free' || unlockInfo.reason === 'initial') {
+            if (isExtra) {
+                if (unlockInfo.autoUnlocked) {
+                    const autoTip = ev.stepId === 'roman2_ura'
+                        ? '8Fクリアで自動開放'
+                        : '5F全10行または8Fクリアで自動開放';
+                    unlockCellHtml = `<span class="sup-unlock-plain ok" title="${autoTip}">自動</span>`;
+                } else {
+                    const unlockTip = unlockInfo.manualUnlocked ? 'クリックで非表示（ロック）に戻す' : 'クリックで個別開放する';
+                    unlockCellHtml = `
+                        <button type="button" class="sup-unlock-btn ${unlockInfo.manualUnlocked ? 'on' : ''}"
+                            title="${unlockTip}"
+                            onclick="ProgressUI.toggleManualUnlock('${ev.stepId}', ${!unlockInfo.manualUnlocked})">
+                            ${unlockInfo.manualUnlocked ? '🔓 手動' : '🔒 開く'}
+                        </button>
+                    `;
+                }
+            } else if (unlockInfo.reason === 'free' || unlockInfo.reason === 'initial') {
                 unlockCellHtml = '<span class="sup-unlock-plain muted" title="最初から開放">常時</span>';
             } else if (unlockInfo.reason === 'group_cleared' || unlockInfo.reason === 'passed') {
                 unlockCellHtml = '<span class="sup-unlock-plain ok" title="前グループ合格で自動開放">自動</span>';
@@ -721,6 +822,9 @@
             if (ev.stepId === 'roman2' && ev.rowMap) {
                 extraParts.push(`クリア行 ${ev.clearedRowsCount}/10`);
             }
+            if (isExtra) {
+                extraParts.push(`クリア ${ev.clearedGroupsCount}/8グループ`);
+            }
             const extraInfo = extraParts.length > 0
                 ? `<div class="sup-step-sub">${extraParts.join(' ／ ')}</div>`
                 : '';
@@ -730,11 +834,12 @@
                 ? `<div class="sup-rec-top"><strong>${ev.playCount}回</strong>${ev.noMissCount > 0 ? `<span class="sup-rec-nomiss">ノーミス${ev.noMissCount}</span>` : ''}</div>
                    <div class="sup-rec-sub">直近 ${latestText} ・ 最高 ${bestText} ・ ${formatDateShort(ev.lastPlayedAt)}</div>`
                 : '<span class="sup-rec-sub">-</span>';
+            const stepLabel = isExtra ? `EX ${escapeHtml(ev.step.title)}` : `${ev.step.number}F ${escapeHtml(ev.step.title)}`;
 
             return `
                 <tr>
                     <td title="${escapeHtml(criteriaTip)}">
-                        <div class="sup-step-name">${ev.step.number}F ${escapeHtml(ev.step.title)}</div>
+                        <div class="sup-step-name">${stepLabel}</div>
                         ${extraInfo}
                     </td>
                     <td>
@@ -761,7 +866,20 @@
             `;
         };
 
-        const tableBodyHtml = groups.length > 0
+        const exUnlockedCount = extraEvals.filter(ev => ev.unlockInfo && ev.unlockInfo.unlocked).length;
+        const uraGroupRowHtml = extraEvals.length > 0 ? `
+            <tr class="sup-group-row sup-group-row--ura">
+                <td colspan="6">
+                    <div class="sup-group-row-inner">
+                        <span>EX：隠し発展ステップ（50音クリアで自動開放）</span>
+                        <span class="sup-group-row-count">${exUnlockedCount} / ${extraEvals.length} 開放済み</span>
+                    </div>
+                </td>
+            </tr>
+            ${extraEvals.map(renderStepRow).join('')}
+        ` : '';
+
+        const tableBodyHtml = (groups.length > 0
             ? groups.map(g => `
                 <tr class="sup-group-row">
                     <td colspan="6">
@@ -773,7 +891,7 @@
                 </tr>
                 ${g.evaluations.map(renderStepRow).join('')}
             `).join('')
-            : summary.evaluations.map(renderStepRow).join('');
+            : summary.evaluations.map(renderStepRow).join('')) + uraGroupRowHtml;
 
         return `
             <div class="sup-briefing">
@@ -901,6 +1019,46 @@
             ? `<div class="sup-pill-row">${romaji.topMisses.map(m => `<span class="sup-pill sup-pill-weak">${escapeHtml(m.key)} ×${m.count}</span>`).join('')}</div>`
             : '<div style="font-size:12px; color:#64748B;">直近のローマ字ミスデータはまだありません。</div>';
 
+        const hasAnyUraActivity = Boolean(
+            (summary.uraUnlockInfo && summary.uraUnlockInfo.unlocked) ||
+            (summary.uraMasterUnlockInfo && summary.uraMasterUnlockInfo.unlocked) ||
+            romaji.uraSessionCount > 0 ||
+            romaji.uraMasterSessionCount > 0
+        );
+        const uraAnalysisHtml = hasAnyUraActivity && romaji.uraRows
+            ? (() => {
+                const fmtUra = (r) => r && (r.tested > 0 || r.cleared)
+                    ? `${r.cleared ? '<span class="step-badge step-badge-passed">クリア</span> ' : ''}${r.accuracy !== null ? `${r.accuracy}%` : '-'} <span style="color:#64748B;">(${r.tested}問 / ミス${r.misses})</span>`
+                    : '<span style="color:#94A3B8;">未挑戦</span>';
+                const uraRowsHtml = PM.URA_ROW_ORDER.map(rk => {
+                    const r0 = romaji.uraRows[rk];
+                    const r2 = romaji.uraMasterRows ? romaji.uraMasterRows[rk] : null;
+                    return `<tr><td style="font-weight:800;">${escapeHtml(PM.URA_ROW_LABELS[rk])}</td><td>${fmtUra(r0)}</td><td>${fmtUra(r2)}</td></tr>`;
+                }).join('');
+                const uraMissHtml = romaji.uraTopMisses && romaji.uraTopMisses.length > 0
+                    ? `<div class="sup-pill-row">${romaji.uraTopMisses.map(m => `<span class="sup-pill sup-pill-weak">${escapeHtml(m.key)} ×${m.count}</span>`).join('')}</div>`
+                    : '<div style="font-size:12px; color:#64748B;">直近のミスデータはありません。</div>';
+                const uraMasterMissHtml = romaji.uraMasterTopMisses && romaji.uraMasterTopMisses.length > 0
+                    ? `<div class="sup-pill-row">${romaji.uraMasterTopMisses.map(m => `<span class="sup-pill sup-pill-weak">${escapeHtml(m.key)} ×${m.count}</span>`).join('')}</div>`
+                    : '<div style="font-size:12px; color:#64748B;">直近のミスデータはありません。</div>';
+                return `
+                    <div class="sup-card" style="border-color:#C4B5FD; background:#F5F3FF;">
+                        <h3 class="sup-card-title">✨ EX うら・ローマじ（濁音・半濁音・拗音）8グループ達成度</h3>
+                        <div class="sup-table-wrap">
+                            <table class="sup-table" style="min-width:460px;">
+                                <thead><tr><th>グループ</th><th>EX うら・つなぎ</th><th>EX うら・マスター</th></tr></thead>
+                                <tbody>${uraRowsHtml}</tbody>
+                            </table>
+                        </div>
+                        <div style="font-size:12px; font-weight:800; color:#312E81; margin:12px 0 4px 0;">直近のミス（EX うら・つなぎ）</div>
+                        ${uraMissHtml}
+                        <div style="font-size:12px; font-weight:800; color:#312E81; margin:10px 0 4px 0;">直近のミス（EX うら・マスター）</div>
+                        ${uraMasterMissHtml}
+                    </div>
+                `;
+            })()
+            : '';
+
         return `
             <div class="sup-card">
                 <h3 class="sup-card-title">💡 指導のヒント・声かけポイント</h3>
@@ -937,6 +1095,7 @@
                 <div style="font-size:12px; font-weight:800; color:#475569; margin:12px 0 4px 0;">直近のミスが多い文字・単語（5F〜8F）</div>
                 ${topMissHtml}
             </div>
+            ${uraAnalysisHtml}
         `;
     }
 
@@ -947,18 +1106,23 @@
 
         const filterBtns = [{ id: 'all', label: 'すべて' }].concat(
             PM.STEP_ORDER.map(id => ({ id, label: `${PM.STEPS[id].number}F` }))
-        );
+        ).concat([
+            { id: PM.URA_STEP_ID || 'roman0_ura', label: 'EXつなぎ' },
+            { id: PM.URA_MASTER_STEP_ID || 'roman2_ura', label: 'EXマスター' }
+        ]);
 
         const rowsHtml = list.length > 0
             ? list.map(s => {
-                const step = PM.STEPS[s.stepId];
+                const step = (typeof PM.getAnyStep === 'function' ? PM.getAnyStep(s.stepId) : null) || PM.STEPS[s.stepId];
+                if (!step) return '';
+                const stepBadge = step.isExtra ? `EX ${escapeHtml(step.title)}` : `${step.number}F ${escapeHtml(step.title)}`;
                 const tags = formatSettingsTags(s).map(t => `<span class="sup-pill sup-pill-tag">${escapeHtml(t)}</span>`).join(' ');
                 const misses = Object.entries(s.itemMistakes || {}).sort((a, b) => b[1] - a[1]).slice(0, 5)
                     .map(([k, c]) => `${escapeHtml(k)}(${c})`).join(', ') || '-';
                 return `
                     <tr>
                         <td style="white-space:nowrap; color:#475569;">${formatDateTime(s.timestamp)}</td>
-                        <td style="white-space:nowrap; font-weight:800;">${step.number}F ${escapeHtml(step.title)}</td>
+                        <td style="white-space:nowrap; font-weight:800;">${stepBadge}</td>
                         <td>${tags || '-'}</td>
                         <td style="white-space:nowrap; font-weight:800;">${s.accuracy}%${s.score !== null ? ` / ${s.score}点` : ''}</td>
                         <td style="white-space:nowrap;">${formatDuration(s.durationSec)}</td>
@@ -1007,6 +1171,41 @@
                 .filter(r => r.cleared)
                 .map(r => r.label.replace('行', '')).join('・') || '未';
 
+            const formatExCell = (ev, shortName) => {
+                if (!ev) return '';
+                const unlocked = Boolean(ev.unlockInfo && ev.unlockInfo.unlocked);
+                if (!unlocked) {
+                    return `<div class="cmp-ex-cell locked">🔒 ${shortName}</div>`;
+                }
+                if (ev.status === 'perfect') {
+                    return `<div class="cmp-ex-cell perfect">👑 ${shortName}</div>`;
+                }
+                if (ev.status === 'master') {
+                    return `<div class="cmp-ex-cell master">🏅 ${shortName}</div>`;
+                }
+                if (ev.effectivePassed) {
+                    return `<div class="cmp-ex-cell passed">✓ ${shortName} 合格</div>`;
+                }
+                if (ev.playCount > 0) {
+                    return `<div class="cmp-ex-cell playing">${shortName} 練習中</div>`;
+                }
+                return `<div class="cmp-ex-cell new">✨ ${shortName} NEW</div>`;
+            };
+            const formatExMetric = (ev, shortName) => {
+                if (!ev) return `${shortName}:-`;
+                const unlocked = Boolean(ev.unlockInfo && ev.unlockInfo.unlocked);
+                if (!unlocked) return `${shortName}:ロック`;
+                if (ev.playCount === 0) return `${shortName}:開放(未挑戦)`;
+                const lbl = ev.status === 'perfect' ? 'パーフェクト' : (ev.status === 'master' ? 'マスター' : (ev.effectivePassed ? '合格' : '練習中'));
+                return `${shortName}:${lbl}(${ev.clearedGroupsCount}/8)`;
+            };
+            const exStripHtml = `<div class="cmp-ex-strip">${formatExCell(summary.uraEvaluation, 'EXつなぎ')}${formatExCell(summary.uraMasterEvaluation, 'EXマスター')}</div>`;
+            const exMetricStr = `${formatExMetric(summary.uraEvaluation, 'うらつなぎ')} ／ ${formatExMetric(summary.uraMasterEvaluation, 'うらマスター')}`;
+            const puzzleGenreCount = (summary.romaji && summary.romaji.puzzle && Array.isArray(summary.romaji.puzzle.genres))
+                ? summary.romaji.puzzle.genres.length
+                : 0;
+            const puzzleMetricStr = puzzleGenreCount > 0 ? ` ／ 6Fジャンル ${puzzleGenreCount}/5` : '';
+
             return `
                 <div class="cmp-card ${isActive ? 'active' : ''}">
                     <div class="cmp-head">
@@ -1017,9 +1216,11 @@
                         <span class="cmp-score-pill">${summary.passedCount} / ${summary.totalSteps}</span>
                     </div>
                     <div class="cmp-tower-strip">${towerCells}</div>
+                    ${exStripHtml}
                     <div class="cmp-metrics">
                         <div><strong>こども側：</strong>おすすめ ${summary.recommendedStep ? `${summary.recommendedStep.number}F` : '全クリア!'} ／ 克服：${escapeHtml(overcomeStr)} ／ プレイ ${summary.totalPlays}回</div>
-                        <div><strong>達成内訳：</strong>マスター ${summary.masterCount} ／ パーフェクト ${summary.perfectCount}</div>
+                        <div><strong>達成内訳：</strong>マスター ${summary.masterCount} ／ パーフェクト ${summary.perfectCount}${escapeHtml(puzzleMetricStr)}</div>
+                        <div><strong>EXうら：</strong>${escapeHtml(exMetricStr)}</div>
                         <div><strong>補助者側：</strong>苦手文字：${escapeHtml(weakStr)} ／ 母音弱め：${escapeHtml(weakVowels)}</div>
                         <div><strong>8Fクリア行：</strong>${escapeHtml(clearedRows)}</div>
                     </div>
@@ -1037,7 +1238,7 @@
 
         return `
             <div class="cmp-banner" style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px;">
-                <span>5つの成長段階のテストデータを横並びで比較できます。「実際のタワー画面で見る」を押すと、ポータルのキャラ位置やバッジ・ステップ開放がどう変化するかそのまま体験できます（元のデータは自動バックアップされます）。</span>
+                <span>5つの成長段階のテストデータを横並びで比較できます。EXうらステージの出現・ヘボン式記録・6Fジャンル制覇・ステップ開放の変化までそのまま体験できます（元のデータは自動バックアップされます）。</span>
                 ${restoreBtn}
             </div>
             <div class="cmp-grid">${cardsHtml}</div>
@@ -1195,6 +1396,12 @@
                             <h3>🌱 いまの現在地と成長</h3>
                             <p><strong>${currentLead}</strong></p>
                             <p>${growthText}</p>
+                            ${(() => {
+                                const parts = [];
+                                if (summary.uraEvaluation && summary.uraEvaluation.playCount > 0) parts.push(`「うら・ローマじ つなぎ」（${summary.uraEvaluation.clearedGroupsCount}/8グループ達成）`);
+                                if (summary.uraMasterEvaluation && summary.uraMasterEvaluation.playCount > 0) parts.push(`「うら・ローマじ マスター」（${summary.uraMasterEvaluation.clearedGroupsCount}/8グループ達成）`);
+                                return parts.length > 0 ? `<p style="color:#312E81;">✨ 発展ステップ${parts.join('・')}にも挑戦中です。</p>` : '';
+                            })()}
                         </div>
                         <div class="pr-col-box next">
                             <h3>✨ これから ＆ 見守りポイント</h3>
@@ -1217,7 +1424,14 @@
         }
 
         const modeLabel = summary.advancementMode === 'manual' ? '補助者の合格スタンプ' : 'アプリ自動判定';
-        const stepRows = summary.evaluations.map(ev => {
+        const printRowsList = summary.evaluations.slice();
+        if (summary.uraEvaluation && summary.uraEvaluation.playCount > 0) {
+            printRowsList.push(summary.uraEvaluation);
+        }
+        if (summary.uraMasterEvaluation && summary.uraMasterEvaluation.playCount > 0) {
+            printRowsList.push(summary.uraMasterEvaluation);
+        }
+        const stepRows = printRowsList.map(ev => {
             const stars = '★'.repeat(ev.autoStars) + '☆'.repeat(3 - ev.autoStars);
             const status = ev.status === 'perfect'
                 ? 'パーフェクト'
@@ -1225,9 +1439,10 @@
                     ? 'マスター'
                     : (ev.effectivePassed ? '合格' : (ev.playCount > 0 ? '練習中' : '未挑戦')));
             const best = ev.playCount > 0 ? `${ev.bestAccuracy}%` : '-';
+            const label = ev.isExtra ? `EX ${escapeHtml(ev.step.title)}` : `${ev.step.number}F ${escapeHtml(ev.step.title)}`;
             return `
                 <tr>
-                    <td>${ev.step.number}F ${escapeHtml(ev.step.title)}</td>
+                    <td>${label}</td>
                     <td style="text-align:center;">${status}</td>
                     <td style="text-align:center;">${stars}</td>
                     <td style="text-align:center;">${ev.playCount}回</td>
