@@ -1605,6 +1605,196 @@ const AppShell = {
 };
 
 // ----------------------------------------------------
+// 5.5 KeyboardNav (スタート・リザルト画面の Enter 決定／矢印選択共通制御)
+// ----------------------------------------------------
+const KeyboardNav = {
+    DEFAULT_RESULT_ITEM_SELECTOR: 'button.r0-replay-primary-btn, button.pz-next-genre-btn, .result-sub-actions button, .result-sub-actions a, .result-nav-bar .result-nav-btn',
+
+    isBlocked() {
+        return Boolean(
+            document.getElementById('quit-modal-common') ||
+            document.getElementById('global-settings-overlay') ||
+            document.querySelector('.pui-overlay')
+        );
+    },
+
+    isElementVisible(el) {
+        if (!el || el.disabled) return false;
+        if (el.classList && el.classList.contains('hidden')) return false;
+        if (typeof el.closest === 'function' && el.closest('.hidden')) return false;
+        if (el.style && el.style.display === 'none') return false;
+        return true;
+    },
+
+    bindStartScreen({ isActive, startSelector = '.tower-start-btn', settingsSelector = '#settings-panel', allowSpace = false, onStart } = {}) {
+        const handler = (e) => {
+            if (!e || e.repeat || e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return;
+            if (e.keyCode === 229 || e.key === 'Process') return;
+            if (this.isBlocked()) return;
+            if (typeof isActive !== 'function' || !isActive()) return;
+
+            const isTriggerKey = e.key === 'Enter' || (allowSpace && e.key === ' ');
+            if (!isTriggerKey) return;
+
+            const activeEl = document.activeElement;
+            const isStartFocused = Boolean(activeEl && typeof activeEl.matches === 'function' && activeEl.matches(startSelector));
+            const settingsPanel = settingsSelector ? document.querySelector(settingsSelector) : null;
+            const isSettingsOpen = Boolean(settingsPanel && !settingsPanel.classList.contains('hidden'));
+            if (isSettingsOpen && !isStartFocused) return;
+
+            if (activeEl && typeof activeEl.matches === 'function' && activeEl.matches('button, a, input, select, textarea, [role="tab"]')) {
+                if (!isStartFocused) return;
+            }
+
+            e.preventDefault();
+            if (typeof onStart === 'function') {
+                onStart();
+            } else {
+                const startBtn = document.querySelector(startSelector);
+                if (startBtn && typeof startBtn.click === 'function') startBtn.click();
+            }
+        };
+        window.addEventListener('keydown', handler);
+        return handler;
+    },
+
+    createResultController({ containerSelector, isActive, itemSelector, guardMs = 350 } = {}) {
+        const selector = itemSelector || this.DEFAULT_RESULT_ITEM_SELECTOR;
+        let shownAt = 0;
+        let items = [];
+        let selectedIndex = 0;
+        const boundSet = new WeakSet();
+        const self = this;
+
+        const collectItems = () => {
+            const container = containerSelector ? document.querySelector(containerSelector) : document;
+            if (!container || typeof container.querySelectorAll !== 'function') return [];
+            return Array.from(container.querySelectorAll(selector)).filter(el => self.isElementVisible(el));
+        };
+
+        const syncBadgeAndHighlight = () => {
+            const container = containerSelector ? document.querySelector(containerSelector) : document;
+            if (container && typeof container.querySelectorAll === 'function') {
+                container.querySelectorAll('.kbd-nav-selected').forEach(el => el.classList.remove('kbd-nav-selected'));
+                container.querySelectorAll('[data-kbd-enter-badge="1"]').forEach(el => el.remove());
+            }
+            if (items.length === 0) return;
+            if (selectedIndex < 0 || selectedIndex >= items.length) selectedIndex = 0;
+            const current = items[selectedIndex];
+            if (!current) return;
+            current.classList.add('kbd-nav-selected');
+            const badge = document.createElement('span');
+            badge.className = 'kbd-enter-badge';
+            badge.setAttribute('aria-hidden', 'true');
+            badge.setAttribute('data-kbd-enter-badge', '1');
+            badge.textContent = 'Enter';
+            current.appendChild(badge);
+        };
+
+        const bindItemSync = (el) => {
+            if (!el || boundSet.has(el)) return;
+            boundSet.add(el);
+            const syncToEl = () => {
+                if (typeof isActive === 'function' && !isActive()) return;
+                const latest = collectItems();
+                const idx = latest.indexOf(el);
+                if (idx === -1) return;
+                items = latest;
+                if (selectedIndex !== idx) {
+                    selectedIndex = idx;
+                    syncBadgeAndHighlight();
+                }
+            };
+            if (typeof el.addEventListener === 'function') {
+                el.addEventListener('mouseenter', syncToEl);
+                el.addEventListener('focus', syncToEl);
+            }
+        };
+
+        const activate = (preferredEl) => {
+            shownAt = Date.now();
+            items = collectItems();
+            items.forEach(bindItemSync);
+            if (items.length === 0) {
+                selectedIndex = 0;
+                syncBadgeAndHighlight();
+                return;
+            }
+            let idx = preferredEl ? items.indexOf(preferredEl) : -1;
+            if (idx === -1) {
+                idx = items.findIndex(el =>
+                    el.matches && el.matches('.r0-replay-primary-btn:not(.is-secondary), .result-nav-btn--primary')
+                );
+            }
+            selectedIndex = idx >= 0 ? idx : 0;
+            syncBadgeAndHighlight();
+        };
+
+        const moveSelection = (delta) => {
+            items = collectItems();
+            items.forEach(bindItemSync);
+            if (items.length === 0) return;
+            selectedIndex = (selectedIndex + delta + items.length) % items.length;
+            syncBadgeAndHighlight();
+            const target = items[selectedIndex];
+            if (target && typeof target.focus === 'function') {
+                try {
+                    target.focus({ preventScroll: true });
+                } catch (err) {
+                    // ignore
+                }
+            }
+            if (typeof AudioManager !== 'undefined' && typeof AudioManager.playTone === 'function') {
+                AudioManager.playTone(380, 'sine', 0.04, 0.04);
+            }
+        };
+
+        window.addEventListener('keydown', (e) => {
+            if (!e || e.repeat || e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return;
+            if (e.keyCode === 229 || e.key === 'Process') return;
+            if (self.isBlocked()) return;
+            if (typeof isActive !== 'function' || !isActive()) return;
+
+            if (e.key === 'ArrowDown' || e.key === 'ArrowRight') {
+                e.preventDefault();
+                moveSelection(1);
+                return;
+            }
+            if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') {
+                e.preventDefault();
+                moveSelection(-1);
+                return;
+            }
+            if (e.key === 'Enter') {
+                if (Date.now() - shownAt < guardMs) {
+                    e.preventDefault();
+                    return;
+                }
+                items = collectItems();
+                if (items.length === 0) return;
+                const activeEl = document.activeElement;
+                if (activeEl && typeof activeEl.matches === 'function' && activeEl.matches('button, a, input, select, textarea')) {
+                    if (!items.includes(activeEl)) return;
+                    selectedIndex = items.indexOf(activeEl);
+                }
+                if (selectedIndex < 0 || selectedIndex >= items.length) selectedIndex = 0;
+                const target = items[selectedIndex];
+                if (target && typeof target.click === 'function') {
+                    e.preventDefault();
+                    target.click();
+                }
+            }
+        });
+
+        return {
+            activate,
+            getSelectedElement: () => items[selectedIndex] || null,
+            getItems: () => items.slice()
+        };
+    }
+};
+
+// ----------------------------------------------------
 // 6. SoundController (共通サウンドトグル制御)
 // ----------------------------------------------------
 const SoundController = {

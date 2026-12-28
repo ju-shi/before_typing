@@ -2770,6 +2770,17 @@
           }
           CelebrationManager.celebrate(progressInfo, { isPerfect: isPerfectRun });
           AppShell.mountResultNav('#pz-result-nav-slot', activeStepId);
+          if (resultKbdNav) {
+            const primaryNav = document.querySelector('#pz-result-nav-slot .result-nav-btn--primary');
+            const nextGenreBtn = document.getElementById('next-genre-btn');
+            const isNextStepLink = Boolean(primaryNav && primaryNav.getAttribute('href') !== 'index.html');
+            const preferredEl = isNextStepLink
+              ? primaryNav
+              : ((nextGenreBtn && !nextGenreBtn.classList.contains('hidden'))
+                ? nextGenreBtn
+                : (primaryNav || document.querySelector('#modal-unified-nav .result-sub-btn')));
+            resultKbdNav.activate(preferredEl);
+          }
         } else {
           document.getElementById('modal-title').textContent = 'だいせいかい！';
           finalBadge.classList.add('hidden');
@@ -2859,15 +2870,7 @@
       if (e.repeat || e.ctrlKey || e.altKey || e.metaKey) return;
       if (document.getElementById('quit-modal-common')) return;
       const gameScreen = document.getElementById('game-screen');
-      const startScreen = document.getElementById('start-screen');
       const modal = document.getElementById('success-modal');
-
-      if (!startScreen.classList.contains('hidden') && (e.key === 'Enter' || e.key === ' ')) {
-        if (e.target && e.target.closest && e.target.closest('button, input, label, a')) return;
-        e.preventDefault();
-        startGame();
-        return;
-      }
 
       if (!modal.classList.contains('hidden')) {
         if (isFinalClearModal) return;
@@ -2904,12 +2907,27 @@
       }
     });
 
+    let resultKbdNav = null;
+
     window.addEventListener('DOMContentLoaded', () => {
       AppShell.init('roman_puzzle', {
         isPlaying: () => !document.getElementById('game-screen').classList.contains('hidden'),
         hasProgress: () => currentIdx > 0 || stepCount > 0
       });
       AppShell.bindSettingsDisclosure('#settings-toggle-btn', '#settings-panel');
+      if (typeof KeyboardNav !== 'undefined') {
+        KeyboardNav.bindStartScreen({
+          isActive: () => !document.getElementById('start-screen').classList.contains('hidden'),
+          allowSpace: true,
+          onStart: () => startGame()
+        });
+        resultKbdNav = KeyboardNav.createResultController({
+          containerSelector: '#modal-unified-nav',
+          isActive: () => isFinalClearModal &&
+            !document.getElementById('success-modal').classList.contains('hidden') &&
+            !document.getElementById('modal-unified-nav').classList.contains('hidden')
+        });
+      }
       bindTouchControls();
       document.querySelectorAll('#setting-spell, #setting-guide').forEach(cb => {
         cb.addEventListener('change', updateSettingsSummary);

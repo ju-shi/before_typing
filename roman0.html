@@ -1040,7 +1040,6 @@
 
             <button type="button" id="r0-replay-primary-btn" onclick="startGame()" class="r0-replay-primary-btn">
                 <span id="r0-replay-primary-label">もういちど</span>
-                <span class="r0-enter-badge" aria-hidden="true">Enter</span>
             </button>
 
             <div class="result-sub-actions">
@@ -1884,36 +1883,6 @@
                     return;
                 }
                 handleKeyInput(e.key);
-                return;
-            }
-
-            if (e.key === 'Enter') {
-                const startScreen = document.getElementById('start-screen');
-                const resultScreen = document.getElementById('result-screen');
-                const settingsPanel = document.getElementById('settings-panel');
-                const activeTag = document.activeElement ? document.activeElement.tagName : '';
-
-                if (startScreen && !startScreen.classList.contains('hidden')) {
-                    if (settingsPanel && !settingsPanel.classList.contains('hidden')) return;
-                    if (activeTag === 'BUTTON' || activeTag === 'A' || activeTag === 'INPUT') {
-                        if (document.activeElement && document.activeElement.classList.contains('tower-start-btn')) {
-                            e.preventDefault();
-                            startGame();
-                        }
-                        return;
-                    }
-                    e.preventDefault();
-                    startGame();
-                    return;
-                }
-
-                if (resultScreen && !resultScreen.classList.contains('hidden')) {
-                    if (Date.now() - state.resultShownAt < 350) return;
-                    if (activeTag === 'A' || activeTag === 'INPUT') return;
-                    if (activeTag === 'BUTTON' && document.activeElement.id !== 'r0-replay-primary-btn') return;
-                    e.preventDefault();
-                    startGame();
-                }
             }
         });
 
@@ -2115,7 +2084,15 @@
             CelebrationManager.celebrate(progressInfo, { isPerfect });
             AppShell.mountResultNav('#result-screen', activeStepId, { demotePrimary: keepReplayPrimary });
             state.resultShownAt = Date.now();
+            if (resultKbdNav) {
+                const preferredBtn = keepReplayPrimary
+                    ? replayBtn
+                    : document.querySelector('#result-screen .result-nav-btn--primary');
+                resultKbdNav.activate(preferredBtn);
+            }
         }
+
+        let resultKbdNav = null;
 
         window.addEventListener('DOMContentLoaded', () => {
             AppShell.init('roman0', {
@@ -2123,6 +2100,16 @@
                 hasProgress: () => state.correctCount > 0 || state.totalKeyStrokes > 0
             });
             AppShell.bindSettingsDisclosure('#settings-toggle-btn', '#settings-panel');
+            if (typeof KeyboardNav !== 'undefined') {
+                KeyboardNav.bindStartScreen({
+                    isActive: () => !document.getElementById('start-screen').classList.contains('hidden'),
+                    onStart: () => startGame()
+                });
+                resultKbdNav = KeyboardNav.createResultController({
+                    containerSelector: '#result-screen',
+                    isActive: () => !document.getElementById('result-screen').classList.contains('hidden')
+                });
+            }
             loadRoman0Config();
             syncConfigUI();
             const params = new URLSearchParams(window.location.search);

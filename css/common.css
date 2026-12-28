@@ -1420,3 +1420,49 @@ input:focus-visible {
     display: flex;
     justify-content: center;
 }
+
+/* ==================================================
+   Keyboard Navigation (スタート / リザルト画面 Enter 選択共通)
+   ================================================== */
+.kbd-enter-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-left: 6px;
+    padding: 2px 7px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 800;
+    line-height: 1.2;
+    letter-spacing: 0.02em;
+    vertical-align: middle;
+    pointer-events: none;
+}
+
+.tower-start-btn .kbd-enter-badge,
+.result-nav-btn--primary .kbd-enter-badge,
+.r0-replay-primary-btn:not(.is-secondary) .kbd-enter-badge,
+.pz-next-genre-btn .kbd-enter-badge {
+    background: rgba(255, 255, 255, 0.24);
+    border: 1px solid rgba(255, 255, 255, 0.55);
+    color: #FFFFFF;
+}
+
+.result-sub-btn .kbd-enter-badge,
+.result-nav-btn--secondary .kbd-enter-badge,
+.r0-replay-primary-btn.is-secondary .kbd-enter-badge {
+    background: #E0F2FE;
+    border: 1px solid #93C5FD;
+    color: #0369A1;
+}
+
+.kbd-nav-selected {
+    outline: 3px solid #F59E0B;
+    outline-offset: 2px;
+}
+
+@media (hover: none) and (pointer: coarse) {
+    .kbd-enter-badge {
+        display: none !important;
+    }
+}

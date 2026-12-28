@@ -243,6 +243,7 @@
                 <button class="tower-start-btn" onclick="startGame(config.playMode)">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg>
                     <span>はじめる！</span>
+                    <span class="kbd-enter-badge" aria-hidden="true">Enter</span>
                 </button>
                 <div class="settings-summary-bar">
                     <span class="settings-summary-text" id="settings-summary">じかんせい ・ ふつう ・ 60びょう</span>
@@ -773,6 +774,13 @@ function showResult() {
     }
     CelebrationManager.celebrate(progressInfo, { isPerfect });
     AppShell.mountResultNav('#result-screen .result-card', 'roman1');
+    if (resultKbdNav) {
+        const passed = Boolean(recRes && recRes.nextEval && recRes.nextEval.effectivePassed);
+        const preferredEl = passed
+            ? document.querySelector('#result-screen .result-nav-btn--primary')
+            : document.querySelector('#result-screen .result-sub-btn');
+        resultKbdNav.activate(preferredEl);
+    }
 }
 
 function switchScreen(id) {
@@ -782,6 +790,8 @@ function switchScreen(id) {
 
 function showTitle() { switchScreen('title-screen'); }
 
+let resultKbdNav = null;
+
 window.addEventListener('DOMContentLoaded', () => {
     AppShell.init('roman1', {
         isPlaying: () => document.getElementById('game-screen').classList.contains('active'),
@@ -789,6 +799,16 @@ window.addEventListener('DOMContentLoaded', () => {
     });
     AppShell.bindSettingsDisclosure('#settings-toggle-btn', '#settings-panel');
     AppShell.bindDisclosure('#result-details-btn', '#result-details-panel', 'くわしく みる', 'くわしく とじる');
+    if (typeof KeyboardNav !== 'undefined') {
+        KeyboardNav.bindStartScreen({
+            isActive: () => document.getElementById('title-screen').classList.contains('active'),
+            onStart: () => startGame(config.playMode)
+        });
+        resultKbdNav = KeyboardNav.createResultController({
+            containerSelector: '#result-screen',
+            isActive: () => document.getElementById('result-screen').classList.contains('active')
+        });
+    }
     const globalSpeed = SettingsManager.get('speed') || 'normal';
     setSpeed(globalSpeed);
     const savedTime = Number(SettingsManager.get('roman1_time')) || 60;

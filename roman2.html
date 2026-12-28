@@ -315,6 +315,7 @@
                 <button id="btn-start-main" onclick="startGame(config.playMode)" class="tower-start-btn">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg>
                     <span>はじめる！</span>
+                    <span class="kbd-enter-badge" aria-hidden="true">Enter</span>
                 </button>
                 <div class="settings-summary-bar">
                     <span class="settings-summary-text" id="settings-summary">じかんせい ・ ふつう ・ 60びょう ・ 10行</span>
@@ -1203,6 +1204,13 @@ function showResult() {
     }
     CelebrationManager.celebrate(progressInfo, { isPerfect });
     AppShell.mountResultNav('#result-screen .result-card', activeStepId);
+    if (resultKbdNav) {
+        const passed = Boolean(recRes && recRes.nextEval && recRes.nextEval.effectivePassed);
+        const preferredEl = passed
+            ? document.querySelector('#result-screen .result-nav-btn--primary')
+            : document.querySelector('#result-screen .result-sub-btn');
+        resultKbdNav.activate(preferredEl);
+    }
 }
 
 function renderStatBox(key, container) {
@@ -1231,6 +1239,8 @@ function switchScreen(id) {
     }
 }
 
+let resultKbdNav = null;
+
 // 初期ロード時の設定同期
 window.addEventListener('DOMContentLoaded', () => {
     AppShell.init('roman2', {
@@ -1239,6 +1249,17 @@ window.addEventListener('DOMContentLoaded', () => {
     });
     AppShell.bindSettingsDisclosure('#settings-toggle-btn', '#settings-panel');
     AppShell.bindDisclosure('#result-details-btn', '#result-details-panel', 'くわしく みる', 'くわしく とじる');
+    if (typeof KeyboardNav !== 'undefined') {
+        KeyboardNav.bindStartScreen({
+            isActive: () => document.getElementById('title-screen').classList.contains('active'),
+            startSelector: '#btn-start-main',
+            onStart: () => startGame(config.playMode)
+        });
+        resultKbdNav = KeyboardNav.createResultController({
+            containerSelector: '#result-screen',
+            isActive: () => document.getElementById('result-screen').classList.contains('active')
+        });
+    }
     document.querySelectorAll('#consonant-options input').forEach(cb => {
         cb.addEventListener('change', updateRowSelectionState);
     });
