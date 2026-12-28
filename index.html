@@ -107,6 +107,86 @@
             text-underline-offset: 3px;
         }
 
+        .about-modal-section {
+            margin: 16px 0 0;
+            padding-top: 14px;
+            border-top: 1px solid #E2E8F0;
+        }
+
+        .about-modal-heading {
+            margin: 0 0 8px;
+            font-size: 15px;
+            font-weight: 800;
+            color: #0F172A;
+        }
+
+        .about-modal-closing {
+            margin: 10px 0 0;
+            font-size: 15px;
+            font-weight: 700;
+            line-height: 1.7;
+            color: #1E293B;
+        }
+
+        .about-license-link-btn {
+            display: inline-flex;
+            align-items: center;
+            min-height: 40px;
+            padding: 0;
+            background: transparent;
+            border: none;
+            font-family: inherit;
+            font-size: 14px;
+            font-weight: 800;
+            color: #0369A1;
+            text-decoration: underline;
+            text-underline-offset: 3px;
+            cursor: pointer;
+        }
+
+        .about-qr-box {
+            margin: 12px 0 4px;
+            padding: 12px 14px;
+            border: 1.5px solid #E2E8F0;
+            border-radius: 14px;
+            background: #F8FAFC;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+
+        .about-qr-img {
+            width: 112px;
+            height: 112px;
+            flex-shrink: 0;
+            background: #FFFFFF;
+            padding: 6px;
+            border: 1px solid #CBD5E1;
+            border-radius: 10px;
+            box-sizing: border-box;
+            display: block;
+        }
+
+        .about-qr-text {
+            flex: 1 1 200px;
+            min-width: 0;
+        }
+
+        .about-qr-title {
+            margin: 0 0 4px;
+            font-size: 14px;
+            font-weight: 800;
+            color: #0F172A;
+        }
+
+        .about-qr-desc {
+            margin: 0;
+            font-size: 13px;
+            line-height: 1.6;
+            color: #475569;
+        }
+
         .reset-ghost-btn {
             background: transparent;
             border: 1.5px solid transparent;
@@ -124,6 +204,33 @@
         .reset-ghost-btn:hover {
             background: rgba(255, 255, 255, 0.85);
             border-color: #EAD5B0;
+        }
+
+        .ura-preview-anim--puzzle {
+            flex-wrap: nowrap;
+            white-space: nowrap;
+        }
+
+        @media (max-width: 480px) {
+            .ura-preview-anim--puzzle {
+                gap: 5px;
+            }
+            .ura-preview-anim--puzzle .preview-group {
+                gap: 4px;
+            }
+            .ura-preview-anim--puzzle .detail-chip-tile {
+                min-width: auto;
+                height: 34px;
+                padding: 0 9px;
+                font-size: 16px;
+                white-space: nowrap;
+            }
+            .ura-preview-anim--puzzle .detail-chip-key {
+                min-width: 30px;
+                height: 34px;
+                padding: 0 6px;
+                font-size: 15px;
+            }
         }
     </style>
 </head>
@@ -208,11 +315,11 @@
     <footer class="tower-footer">
         <div class="tower-footer-inner">
             <div class="tower-footer-actions">
-                <button type="button" class="reset-ghost-btn" onclick="ProgressUI.openSupporterDashboard('compare')">テストデータで くらべる</button>
                 <button type="button" class="reset-ghost-btn" id="reset-progress-btn">きろくを リセット</button>
             </div>
-            <div class="tower-footer-legal" aria-label="著作権およびライセンス情報">
+            <div class="tower-footer-legal" aria-label="アプリ情報および著作権・ライセンス情報">
                 <span>&copy; 2026 ju-shi &middot; All Rights Reserved.</span>
+                <button type="button" class="license-trigger-btn" id="open-about-btn">このアプリについて</button>
                 <button type="button" class="license-trigger-btn" id="open-license-btn">ライセンスについて</button>
             </div>
         </div>
@@ -855,8 +962,15 @@
         }
 
         const URA_PREVIEW_SAMPLES = ['が', 'ぱ', 'しゃ'];
+        const URA_PUZZLE_PREVIEW_SAMPLES = [
+            { kana: 'ばす', katakana: 'バス', romaji: 'BASU' },
+            { kana: 'ぱんだ', katakana: 'パンダ', romaji: 'PANDA' },
+            { kana: 'はっぱ', romaji: 'HAPPA' },
+            { kana: 'おちゃ', romaji: 'OTYA', romajiHepburn: 'OCHA' }
+        ];
         let uraPreviewIndex = 0;
         let uraPreviewTimerId = null;
+        let lastUraPreviewStepId = null;
 
         function stopUraPreviewLoop() {
             if (uraPreviewTimerId) {
@@ -866,6 +980,22 @@
         }
 
         function buildUraPreviewHtml(stepId, sampleIndex) {
+            if (stepId === 'roman_puzzle_ura') {
+                const idx = ((Number(sampleIndex) || 0) % URA_PUZZLE_PREVIEW_SAMPLES.length + URA_PUZZLE_PREVIEW_SAMPLES.length) % URA_PUZZLE_PREVIEW_SAMPLES.length;
+                const sample = URA_PUZZLE_PREVIEW_SAMPLES[idx];
+                const script = (typeof AlphabetReading !== 'undefined' && typeof AlphabetReading.getScript === 'function')
+                    ? AlphabetReading.getScript()
+                    : 'katakana';
+                const displayWord = (script === 'katakana' && sample.katakana) ? sample.katakana : sample.kana;
+                const style = (typeof RomajiStyle !== 'undefined' && typeof RomajiStyle.getStyle === 'function')
+                    ? RomajiStyle.getStyle()
+                    : 'kunrei';
+                const romaji = (style === 'hepburn' && sample.romajiHepburn) ? sample.romajiHepburn : sample.romaji;
+                const keyCaps = romaji.split('').map(ch => `<span class="detail-chip-key">${ch}</span>`).join('');
+                const dots = URA_PUZZLE_PREVIEW_SAMPLES.map((_, i) => `<span class="ura-preview-dot${i === idx ? ' active' : ''}"></span>`).join('');
+                return `<span class="ura-preview-anim ura-preview-anim--puzzle"><span class="preview-group preview-group--before"><span class="detail-chip-tile">${displayWord}</span></span><span class="preview-group preview-group--after"><span class="detail-chip-op" aria-hidden="true">➜</span>${keyCaps}</span></span><span class="ura-preview-dots" aria-hidden="true">${dots}</span>`;
+            }
+
             const idx = ((Number(sampleIndex) || 0) % URA_PREVIEW_SAMPLES.length + URA_PREVIEW_SAMPLES.length) % URA_PREVIEW_SAMPLES.length;
             const kana = URA_PREVIEW_SAMPLES[idx];
             const fallbackMap = { 'が': 'GA', 'ぱ': 'PA', 'しゃ': 'SYA' };
@@ -885,6 +1015,7 @@
         function startUraPreviewLoop(stepId) {
             stopUraPreviewLoop();
             if (typeof MotionUtils !== 'undefined' && MotionUtils.prefersReducedMotion()) return;
+            const sampleCount = stepId === 'roman_puzzle_ura' ? URA_PUZZLE_PREVIEW_SAMPLES.length : URA_PREVIEW_SAMPLES.length;
             uraPreviewTimerId = setInterval(() => {
                 if (selectedStepId !== stepId) {
                     stopUraPreviewLoop();
@@ -895,7 +1026,7 @@
                     stopUraPreviewLoop();
                     return;
                 }
-                uraPreviewIndex = (uraPreviewIndex + 1) % URA_PREVIEW_SAMPLES.length;
+                uraPreviewIndex = (uraPreviewIndex + 1) % sampleCount;
                 box.innerHTML = buildUraPreviewHtml(stepId, uraPreviewIndex);
             }, 2400);
         }
@@ -1229,7 +1360,11 @@
                            </button>`)
                     : '';
                 stopUraPreviewLoop();
-                const isUraPreview = selectedItem.id === 'roman0_ura' || selectedItem.id === 'roman2_ura';
+                const isUraPreview = selectedItem.id === 'roman0_ura' || selectedItem.id === 'roman_puzzle_ura' || selectedItem.id === 'roman2_ura';
+                if (isUraPreview && lastUraPreviewStepId !== selectedItem.id) {
+                    uraPreviewIndex = 0;
+                }
+                lastUraPreviewStepId = isUraPreview ? selectedItem.id : null;
                 const previewHtml = isUraPreview
                     ? buildUraPreviewHtml(selectedItem.id, uraPreviewIndex)
                     : renderPreviewChips(meta);
@@ -1611,13 +1746,105 @@
                     );
                 });
             }
+            const aboutBtn = document.getElementById('open-about-btn');
+            if (aboutBtn) {
+                aboutBtn.addEventListener('click', openAboutModal);
+            }
             const licenseBtn = document.getElementById('open-license-btn');
             if (licenseBtn) {
                 licenseBtn.addEventListener('click', openLicenseModal);
             }
         });
 
+        let aboutModalKeyHandler = null;
         let licenseModalKeyHandler = null;
+
+        function closeAboutModal() {
+            const overlay = document.getElementById('about-info-overlay');
+            if (overlay) overlay.remove();
+            if (aboutModalKeyHandler) {
+                document.removeEventListener('keydown', aboutModalKeyHandler);
+                aboutModalKeyHandler = null;
+            }
+        }
+
+        function openAboutModal() {
+            closeAboutModal();
+            closeLicenseModal();
+            const overlay = document.createElement('div');
+            overlay.id = 'about-info-overlay';
+            overlay.className = 'pui-overlay';
+            overlay.addEventListener('click', (e) => {
+                if (e.target === overlay) closeAboutModal();
+            });
+            overlay.innerHTML = `
+                <div class="pui-modal" role="dialog" aria-modal="true" aria-label="アプリ「キーボードへのみち」について">
+                    <div class="pui-modal-header parent-theme">
+                        <h2 class="pui-modal-title">アプリ「キーボードへのみち」について</h2>
+                        <button type="button" class="pui-close-btn" id="close-about-btn">とじる</button>
+                    </div>
+                    <div class="pui-modal-body">
+                        <p class="license-modal-text">このアプリは、本格的なタイピング（指づかいや速さ）を始める「その前の土台づくり」のための学習アプリです。アルファベットやローマ字が初めてのお子さんでも、遊びながらムリなくキーボードに慣れられるように作られています。</p>
+
+                        <section class="about-modal-section">
+                            <h3 class="about-modal-heading">■ まなびの流れ（ぜんぶで8ステップ）</h3>
+                            <ul class="license-modal-list">
+                                <li>1〜4だん：アルファベットの音・読み・大文字と小文字に慣れる</li>
+                                <li>5〜6だん：「K＋A＝か」など、ローマ字のしくみをパズル感覚で知る</li>
+                                <li>7〜8だん：キーボードのキーの位置に慣れ、ひらがなを打ってみる</li>
+                            </ul>
+                        </section>
+
+                        <section class="about-modal-section">
+                            <h3 class="about-modal-heading">■ とりくみ方・見守りのコツ</h3>
+                            <ul class="license-modal-list">
+                                <li>1日5分・1セットからでOKです。少しずつ積み上げるだけでクリアできる仕組みになっています。</li>
+                                <li>まだ速さや正しい指づかいは気にしなくて大丈夫です。まずは「わかった！」「見つけた！」という楽しさを大切にしてあげてください。</li>
+                                <li>画面の「おすすめ」に沿って進めるだけで迷わず取り組めます。</li>
+                                <li>画面右上の「おうちの人へ（家のアイコン）」から、今の進み具合や声かけのヒントを確認できます。</li>
+                            </ul>
+                            <p class="about-modal-closing">ぜひ「できたね！」と声をかけながら、親子で楽しんでみてください。</p>
+                        </section>
+
+                        <section class="about-modal-section">
+                            <h3 class="about-modal-heading">■ アプリの使い方</h3>
+                            <ul class="license-modal-list">
+                                <li>右上の「せってい」から、カタカナ未習得のお子さん向けの「ひらがな読み」や、「訓令式／ヘボン式」の切り替えができます。</li>
+                                <li>右上の帽子アイコン（せんせい用）から、つまずきやすい文字の確認や、ふりかえりシートの印刷ができます。</li>
+                                <li>1〜4だんはタブレットやスマホのタッチ操作だけでも取り組めます（5だん以降はキーボード使用）。</li>
+                                <li>右上の帽子アイコン（せんせい用）内の「テストデータ比較」では、学習が進んだときの見え方を確かめるためのサンプルとしてお試しいただけます（※参考用のため、今後のリリース版では非表示になる場合があります）。</li>
+                            </ul>
+                            <div class="about-qr-box">
+                                <img src="images/qr_mobile.png" alt="タブレット・スマホ用QRコード" class="about-qr-img" width="112" height="112" loading="lazy">
+                                <div class="about-qr-text">
+                                    <p class="about-qr-title">タブレット・スマホでひらく</p>
+                                    <p class="about-qr-desc">カメラでQRコードを読み取ると、タブレットやスマホからすぐに取り組めます（1〜4だんのタッチ操作におすすめです）。</p>
+                                </div>
+                            </div>
+                        </section>
+
+                        <section class="about-modal-section">
+                            <h3 class="about-modal-heading">■ 教室などを運営されている方へ</h3>
+                            <p class="license-modal-text">ライセンスに従っての対応をお願いいたします。</p>
+                            <button type="button" class="about-license-link-btn" id="about-open-license-btn">ライセンスについてを確認する</button>
+                        </section>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(overlay);
+            const closeBtn = overlay.querySelector('#close-about-btn');
+            if (closeBtn) {
+                closeBtn.addEventListener('click', closeAboutModal);
+            }
+            const licenseLinkBtn = overlay.querySelector('#about-open-license-btn');
+            if (licenseLinkBtn) {
+                licenseLinkBtn.addEventListener('click', openLicenseModal);
+            }
+            aboutModalKeyHandler = (e) => {
+                if (e.key === 'Escape') closeAboutModal();
+            };
+            document.addEventListener('keydown', aboutModalKeyHandler);
+        }
 
         function closeLicenseModal() {
             const overlay = document.getElementById('license-info-overlay');
@@ -1629,6 +1856,7 @@
         }
 
         function openLicenseModal() {
+            closeAboutModal();
             closeLicenseModal();
             const overlay = document.createElement('div');
             overlay.id = 'license-info-overlay';
