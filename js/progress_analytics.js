@@ -46,6 +46,10 @@
         food: 'たべもの',
         vehicle: 'のりもの',
         school: 'がっこう',
+        dakuon: 'が〜ぱ',
+        n_sound: '「ん」のことば',
+        sokuon: 'ちいさい「っ」',
+        youon: 'きゃ〜ぴゃ',
         all: 'ぜんぶ'
     };
 
@@ -63,7 +67,7 @@
             id: 'group1',
             index: 1,
             title: 'アルファベットの形と読み（大文字）',
-            shortTitle: '1〜2F 大文字の形・読み',
+            shortTitle: '1〜2だん 大文字の形・読み',
             parentGoal: 'キーボードに並んでいる大文字A〜Zの形と読み方に慣れ、すべての文字を正しく見分けられる土台をつくります。',
             parentNextPreview: 'すべての大文字がわかると、次は「大文字と小文字の組み合わせ」へ進みます。',
             steps: ['abc_b', 'abc_read'],
@@ -74,7 +78,7 @@
             id: 'group2',
             index: 2,
             title: '大文字と小文字の組み合わせ',
-            shortTitle: '3〜4F 大文字・小文字',
+            shortTitle: '3〜4だん 大文字・小文字',
             parentGoal: '英語やローマ字でよく見る小文字と、キーボード上の大文字を頭の中でパッとつなげられるようにします。',
             parentNextPreview: '大文字と小文字がつながると、いよいよ「ローマ字のしくみ」に進みます。',
             steps: ['abc_s', 'abc_upper'],
@@ -85,7 +89,7 @@
             id: 'group3',
             index: 3,
             title: 'ローマ字のしくみ（子音＋母音）',
-            shortTitle: '5〜6F ローマ字のしくみ',
+            shortTitle: '5〜6だん ローマ字のしくみ',
             parentGoal: '「K＋A＝か」のように、2つのアルファベットを組み合わせてひらがなを作るルールを楽しく理解します。',
             parentNextPreview: 'ローマ字のしくみがわかると、最後はキーボードのキー位置に楽しく慣れるステップへ進みます。',
             steps: ['roman0', 'roman_puzzle'],
@@ -96,7 +100,7 @@
             id: 'group4',
             index: 4,
             title: 'キーボードのキー位置に慣れる',
-            shortTitle: '7〜8F キー位置の定着',
+            shortTitle: '7〜8だん キー位置の定着',
             parentGoal: '本格的なタイピング（運指）レッスンの前段階として、母音や50音のキーがどこにあるかを遊びながら体で覚えます。',
             parentNextPreview: 'すべての準備が完了！この先の本格的なタイピングレッスンへ自信をもって進めます。',
             steps: ['roman1', 'roman2'],
@@ -146,9 +150,9 @@
             phase: 2,
             groupId: 'group3',
             shortName: 'つなぎ',
-            passHintKid: '3つの ぎょう いじょう クリア ＆ 10もんで 80%いじょう',
-            passHintAdult: '3行以上クリア（各行80%以上）かつ 10問以上で正答率80%以上',
-            masterHintAdult: '全10行クリア、または20問95%以上（ヒントOFFなら10問90%以上）',
+            passHintKid: '3つの ぎょう いじょうを クリアしよう（5もんずつでもOK）',
+            passHintAdult: '3行以上クリア（各行3問以上＆80%以上・分割OK）',
+            masterHintAdult: '全10行クリア、または3行以上クリア後にヒントOFF10問90%以上（20問5行以上95%も可）',
             parentSkill: '「子音＋母音＝ひらがな」の組み立てルールを理解する力'
         },
         roman_puzzle: {
@@ -211,6 +215,7 @@
     });
 
     const URA_STEP_ID = 'roman0_ura';
+    const URA_PUZZLE_STEP_ID = 'roman_puzzle_ura';
     const URA_MASTER_STEP_ID = 'roman2_ura';
     const URA_ROW_ORDER = ['ga', 'za', 'da', 'ba', 'pa', 'yoon1', 'yoon2', 'yoon3'];
     const URA_ROW_LABELS = {
@@ -241,15 +246,32 @@
             step: 'EX',
             file: 'roman0.html?mode=ura',
             title: 'うら・ローマじ つなぎ',
-            desc: 'てんてん・まる・ちいさい「ゃゅょ」を つなぐ',
+            desc: '「が・ぱ・しゃ」に ちょうせん！',
             shortName: 'うらつなぎ',
             device: 'keyboard',
             phase: 2,
             groupId: 'extra',
-            passHintKid: '3グループ いじょう クリア ＆ 10もんで 80%いじょう',
-            passHintAdult: '3グループ以上クリア（各80%以上）かつ 10問以上で正答率80%以上',
-            masterHintAdult: '全8グループクリア、または20問95%以上（ヒントOFFなら10問90%以上）',
+            passHintKid: '3グループ いじょうを クリアしよう（5もんずつでもOK）',
+            passHintAdult: '3グループ以上クリア（各3問以上＆80%以上・分割OK）',
+            masterHintAdult: '全8グループクリア、または3グループ以上クリア後にヒントOFF10問90%以上（20問4群以上95%も可）',
             parentSkill: '濁音・半濁音・拗音（きゃ・しゃ等）のローマ字の仕組みを理解する力'
+        },
+        roman_puzzle_ura: {
+            id: 'roman_puzzle_ura',
+            isExtra: true,
+            number: 'EX',
+            step: 'EX',
+            file: 'roman_puzzle.html?mode=ura',
+            title: 'うら・もじあつめ パズル',
+            desc: '「が・ん・っ・ゃ」で たんごをつくる',
+            shortName: 'うらパズル',
+            device: 'keyboard',
+            phase: 2,
+            groupId: 'extra',
+            passHintKid: '3もん いじょう クリア（75% いじょう）',
+            passHintAdult: '3問以上クリアかつ正答率75%以上（マスター：2種類以上ノーミスまたはミックス／ヒントOFFノーミス、パーフェクト：うらミックス10問ノーミス）',
+            masterHintAdult: '2種類以上ノーミス、またはうらミックス・ヒントOFF・最短3回以上でノーミス',
+            parentSkill: '濁音・半濁音・ん・促音・拗音を含む単語のローマ字つづりを考える力'
         },
         roman2_ura: {
             id: 'roman2_ura',
@@ -258,7 +280,7 @@
             step: 'EX',
             file: 'roman2.html?mode=ura',
             title: 'うら・ローマじ マスター',
-            desc: 'てんてん・まる・ゃゅょを すばやく うつ',
+            desc: '「が・ぱ・しゃ」を すばやく うつ',
             shortName: 'うらマスター',
             device: 'keyboard',
             phase: 3,
@@ -269,7 +291,7 @@
             parentSkill: '濁音・半濁音・拗音のキー位置を実践的に定着させる力'
         }
     };
-    const EX_STEP_ORDER = [URA_STEP_ID, URA_MASTER_STEP_ID];
+    const EX_STEP_ORDER = [URA_STEP_ID, URA_PUZZLE_STEP_ID, URA_MASTER_STEP_ID];
 
     function getAnyStep(id) {
         return STEPS[id] || EX_STEPS[id] || null;
@@ -280,36 +302,36 @@
             id: 'beginner',
             label: '① ゆい',
             title: '① はじめたばかり・ゆい',
-            badge: '1〜2F中心',
-            desc: '1Fを5問・10問の分割積み上げで合格し、2Fの読みを練習し始めた段階。'
+            badge: '1〜2だん中心',
+            desc: '1だんめを5問・10問の分割積み上げで合格し、2だんめの読みを練習し始めた段階。'
         },
         {
             id: 'growing',
             label: '② たろう',
             title: '② ぐんぐん成長中・たろう',
-            badge: '1〜4F＋5〜6F個別開放',
-            desc: 'B/D定着・C克服直後（👍グッド）・P/Q混同あり。5F・6Fを個別開放で体験中。'
+            badge: '1〜4だん＋5〜6だん個別開放',
+            desc: 'B/D定着・C克服直後（👍グッド）・P/Q混同あり。5だんめ・6だんめを個別開放で体験中。'
         },
         {
             id: 'romaji',
             label: '③ はな',
             title: '③ ローマ字チャレンジ中・はな',
-            badge: '1〜7F合格・EXつなぎ出現',
-            desc: '5F全10行クリアで「EXうらつなぎ」が✨初出現！ヘボン式・6F3ジャンル・7Fノーミス・8Fさ行を練習中。'
+            badge: '1〜7だん合格・EXつなぎ出現',
+            desc: '5だんめ全10行クリアで「EXうらつなぎ」が✨初出現！ヘボン式・6だんめ3ジャンル・7だんめノーミス・8だんめさ行を練習中。'
         },
         {
             id: 'master',
             label: '④ そら',
-            title: '④ タワーかんせい！・そら',
-            badge: '全8F完成・EX挑戦中',
-            desc: '全8段マスター達成！自動開放された「EXうらつなぎ（合格）」「EXうらマスター（練習中）」に挑戦中。'
+            title: '④ 8だんクリア！・そら',
+            badge: '全8だん達成・EX挑戦中',
+            desc: '全8だんマスター達成！自動開放された「EXうらつなぎ（合格）」「EXうらマスター（練習中）」に挑戦中。'
         },
         {
             id: 'all_perfect',
             label: '⑤ れお',
             title: '⑤ ぜんぶパーフェクト！・れお',
-            badge: '全8F＋EX虹色',
-            desc: '全8段＋EXうら2種すべて全範囲ノーミス達成！虹色タワー・特別ダンス・6F全5ジャンル制覇を確認できます。'
+            badge: '全8だん＋EX虹色',
+            desc: '全8だん＋EXうら2種すべて全範囲ノーミス達成！虹色てっぺん・特別ダンス・6だんめ全5ジャンル制覇を確認できます。'
         }
     ];
 
@@ -512,6 +534,21 @@
         });
 
         return map;
+    }
+
+    function countDistinctRowsInSession(s) {
+        if (!s || typeof s !== 'object') return 0;
+        if (s.rowStats && typeof s.rowStats === 'object') {
+            const testedKeys = Object.keys(s.rowStats).filter(rk => {
+                const rs = s.rowStats[rk];
+                return rs && (Number(rs.tested) || 0) > 0;
+            });
+            if (testedKeys.length > 0) return testedKeys.length;
+        }
+        if (s.settings && Array.isArray(s.settings.selectedRows)) {
+            return s.settings.selectedRows.length;
+        }
+        return 0;
     }
 
     function createLocalStorageAdapter() {
@@ -1256,6 +1293,7 @@
         STEPS,
         STEP_ORDER,
         URA_STEP_ID,
+        URA_PUZZLE_STEP_ID,
         URA_MASTER_STEP_ID,
         URA_ROW_ORDER,
         URA_ROW_LABELS,
@@ -1428,6 +1466,21 @@
             const roman2Ev = this.evaluateStep('roman2', data);
             const hasPlayed = Boolean(meta.played || data.sessions.some(s => s.stepId === appId));
 
+            if (appId === URA_PUZZLE_STEP_ID) {
+                const ura0Meta = (data.extras && data.extras[URA_STEP_ID]) || createDefaultStepMeta();
+                const hasPlayedUra0 = Boolean(ura0Meta.played || data.sessions.some(s => s.stepId === URA_STEP_ID));
+                if (hasPlayedUra0) {
+                    return { unlocked: true, reason: 'roman0_ura_played', manualUnlocked, autoUnlocked: true };
+                }
+                if (manualUnlocked) {
+                    return { unlocked: true, reason: 'manual', manualUnlocked: true, autoUnlocked: false };
+                }
+                if (hasPlayed) {
+                    return { unlocked: true, reason: 'played', manualUnlocked, autoUnlocked: false };
+                }
+                return { unlocked: false, reason: 'locked', manualUnlocked: false, autoUnlocked: false };
+            }
+
             if (appId === URA_MASTER_STEP_ID) {
                 if (roman2Ev && roman2Ev.effectivePassed) {
                     return { unlocked: true, reason: 'roman2_cleared', manualUnlocked, autoUnlocked: true };
@@ -1466,6 +1519,14 @@
 
         isUraUnlocked(dataArg) {
             return this.getExtraUnlockInfo(URA_STEP_ID, dataArg).unlocked;
+        },
+
+        getUraPuzzleUnlockInfo(dataArg) {
+            return this.getExtraUnlockInfo(URA_PUZZLE_STEP_ID, dataArg);
+        },
+
+        isUraPuzzleUnlocked(dataArg) {
+            return this.getExtraUnlockInfo(URA_PUZZLE_STEP_ID, dataArg).unlocked;
         },
 
         getUraMasterUnlockInfo(dataArg) {
@@ -1533,7 +1594,7 @@
                 return { unlocked: true, reason: 'group_cleared', manualUnlocked, group, prereqGroup, missingPrereqSteps: [], lockMessageKid: '', lockMessageAdult: '' };
             }
 
-            const prereqFloors = prereqGroup.steps.map(id => `${STEPS[id].number}F`).join('・');
+            const prereqFloors = prereqGroup.steps.map(id => `${STEPS[id].number}だんめ`).join('・');
             return {
                 unlocked: false,
                 reason: 'locked',
@@ -1618,7 +1679,7 @@
                     s.thruCount === 0
                 );
             }
-            if (appId === 'roman_puzzle') {
+            if (appId === 'roman_puzzle' || appId === URA_PUZZLE_STEP_ID) {
                 return Boolean(
                     s.settings &&
                     s.settings.genre === 'all' &&
@@ -1680,13 +1741,31 @@
                 }
             });
 
-            const rowMap = computeRowMapFromSessions(sessions, URA_ROW_ORDER, URA_ROW_LABELS);
-            const clearedGroupsCount = URA_ROW_ORDER.filter(rk => rowMap[rk].cleared).length;
+            const isUraPuzzle = appId === URA_PUZZLE_STEP_ID;
+            const rowMap = isUraPuzzle ? null : computeRowMapFromSessions(sessions, URA_ROW_ORDER, URA_ROW_LABELS);
+            const clearedGroupsCount = isUraPuzzle ? 0 : URA_ROW_ORDER.filter(rk => rowMap[rk].cleared).length;
 
             let autoStars = 0;
             if (sessions.length >= 1) {
                 autoStars = 1;
-                if (appId === URA_MASTER_STEP_ID) {
+                if (isUraPuzzle) {
+                    if (sessions.some(s => s.clearCount >= 3 && s.accuracy >= 75)) {
+                        autoStars = 2;
+                    }
+                    const perfectGenres = new Set();
+                    sessions.forEach(s => {
+                        if (s.clearCount >= 3 && s.missCount === 0 && s.settings && s.settings.genre) {
+                            perfectGenres.add(s.settings.genre);
+                        }
+                    });
+                    const pass3 =
+                        sessions.some(s =>
+                            s.clearCount >= 4 && s.missCount === 0 && s.settings &&
+                            (s.settings.genre === 'all' || s.settings.spellHint === false || (Number(s.settings.shortestCount) || 0) >= 3)
+                        ) ||
+                        perfectGenres.size >= 2;
+                    if (pass3) autoStars = 3;
+                } else if (appId === URA_MASTER_STEP_ID) {
                     const is8GroupSession = (s) => Boolean(
                         s.settings &&
                         Array.isArray(s.settings.selectedRows) &&
@@ -1700,13 +1779,16 @@
                         autoStars = 3;
                     }
                 } else {
-                    if (clearedGroupsCount >= 3 && sessions.some(s => s.totalQuestions >= 10 && s.accuracy >= 80)) {
+                    if (clearedGroupsCount >= 3 || sessions.some(s =>
+                        s.totalQuestions >= 20 && s.accuracy >= 80 && countDistinctRowsInSession(s) >= 4
+                    )) {
                         autoStars = 2;
                     }
                     if (clearedGroupsCount >= URA_ROW_ORDER.length || sessions.some(s =>
-                        (s.totalQuestions >= 20 && s.accuracy >= 95) ||
-                        (s.totalQuestions >= 10 && s.settings && s.settings.hint === false && s.accuracy >= 90)
-                    )) {
+                        s.totalQuestions >= 20 && s.accuracy >= 95 && countDistinctRowsInSession(s) >= 4
+                    ) || (clearedGroupsCount >= 3 && sessions.some(s =>
+                        s.totalQuestions >= 10 && s.settings && s.settings.hint === false && s.accuracy >= 90
+                    ))) {
                         autoStars = 3;
                     }
                 }
@@ -1819,13 +1901,16 @@
                 if (appId === 'roman0') {
                     rowMap = computeRowMapFromSessions(sessions);
                     clearedRowsCount = ROW_ORDER.filter(rk => rowMap[rk].cleared).length;
-                    if (clearedRowsCount >= 3 && sessions.some(s => s.totalQuestions >= 10 && s.accuracy >= 80)) {
+                    if (clearedRowsCount >= 3 || sessions.some(s =>
+                        s.totalQuestions >= 20 && s.accuracy >= 80 && countDistinctRowsInSession(s) >= 5
+                    )) {
                         autoStars = 2;
                     }
                     if (clearedRowsCount >= 10 || sessions.some(s =>
-                        (s.totalQuestions >= 20 && s.accuracy >= 95) ||
-                        (s.totalQuestions >= 10 && s.settings && s.settings.hint === false && s.accuracy >= 90)
-                    )) {
+                        s.totalQuestions >= 20 && s.accuracy >= 95 && countDistinctRowsInSession(s) >= 5
+                    ) || (clearedRowsCount >= 3 && sessions.some(s =>
+                        s.totalQuestions >= 10 && s.settings && s.settings.hint === false && s.accuracy >= 90
+                    ))) {
                         autoStars = 3;
                     }
                 } else if (appId === 'roman_puzzle') {
@@ -2052,6 +2137,7 @@
 
             const data = this.load();
             const wasUraUnlocked = this.isUraUnlocked(data);
+            const wasUraPuzzleUnlocked = this.isUraPuzzleUnlocked(data);
             const wasUraMasterUnlocked = this.isUraMasterUnlocked(data);
             const prevClearedCount = STEP_ORDER.filter(id => this.evaluateStep(id, data).effectivePassed).length;
             const wasAllCleared = prevClearedCount === STEP_ORDER.length;
@@ -2109,8 +2195,10 @@
             const nextEval = isExtra ? this.evaluateExtraStep(appId, savedData) : this.evaluateStep(appId, savedData);
             const clearedCount = STEP_ORDER.filter(id => this.evaluateStep(id, savedData).effectivePassed).length;
             const isNowUraUnlocked = this.isUraUnlocked(savedData);
+            const isNowUraPuzzleUnlocked = this.isUraPuzzleUnlocked(savedData);
             const isNowUraMasterUnlocked = this.isUraMasterUnlocked(savedData);
             const justUnlockedUra = !isExtra && !wasUraUnlocked && isNowUraUnlocked;
+            const justUnlockedUraPuzzle = !wasUraPuzzleUnlocked && isNowUraPuzzleUnlocked;
             const justUnlockedUraMaster = !isExtra && !wasUraMasterUnlocked && isNowUraMasterUnlocked;
 
             // 苦手リベンジ（克服した文字）
@@ -2132,6 +2220,7 @@
                 isFirstClear: !prevEval.effectivePassed && nextEval.effectivePassed,
                 isAllJustCleared: !isExtra && !wasAllCleared && clearedCount === STEP_ORDER.length,
                 justUnlockedUra,
+                justUnlockedUraPuzzle,
                 justUnlockedUraMaster,
                 clearedCount
             };
@@ -2148,6 +2237,7 @@
                 justMastered: !prevEval.master && nextEval.master,
                 justFullPerfect: !prevEval.perfect && nextEval.perfect,
                 justUnlockedUra,
+                justUnlockedUraPuzzle,
                 justUnlockedUraMaster,
                 isSessionNoMiss,
                 isFullPerfect,
@@ -2358,6 +2448,135 @@
                 }
             }
             return shuffle(picked);
+        },
+
+        // ---- ローマじ つなぎ（5F 表 / EX 裏）行別進捗・連続出題プランナー ----
+        getRoman0RowMastery(appId = 'roman0', dataArg) {
+            const isUra = appId === URA_STEP_ID;
+            const order = isUra ? URA_ROW_ORDER.slice() : ROW_ORDER.slice();
+            const labels = isUra ? URA_ROW_LABELS : ROW_LABELS;
+            const data = dataArg || this.load();
+            const sessions = data.sessions.filter(s => s.stepId === appId);
+            const rowMap = computeRowMapFromSessions(sessions, order, labels);
+
+            const weakKanaSet = new Set();
+            const everMissedKanaSet = new Set();
+            sessions.forEach(s => {
+                Object.entries(s.itemMistakes || {}).forEach(([k, v]) => {
+                    if ((Number(v) || 0) > 0) {
+                        const base = extractBaseMistakeKey(k);
+                        if (base) everMissedKanaSet.add(base);
+                    }
+                });
+            });
+            sessions.slice(-3).forEach(s => {
+                Object.entries(s.itemMistakes || {}).forEach(([k, v]) => {
+                    if ((Number(v) || 0) > 0) {
+                        const base = extractBaseMistakeKey(k);
+                        if (base) weakKanaSet.add(base);
+                    }
+                });
+            });
+
+            const clearedRows = order.filter(rk => rowMap[rk].cleared);
+            const unclearedRows = order.filter(rk => !rowMap[rk].cleared);
+            return {
+                appId,
+                order,
+                labels,
+                rowMap,
+                clearedRows,
+                unclearedRows,
+                clearedCount: clearedRows.length,
+                totalRows: order.length,
+                allCleared: unclearedRows.length === 0,
+                weakKana: Array.from(weakKanaSet),
+                everMissedKana: Array.from(everMissedKanaSet)
+            };
+        },
+
+        planRoman0Questions(appId, allItems, options = {}, dataArg) {
+            const shuffle = (arr) => {
+                const copy = arr.slice();
+                for (let i = copy.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    const tmp = copy[i];
+                    copy[i] = copy[j];
+                    copy[j] = tmp;
+                }
+                return copy;
+            };
+
+            const mode = options.mode === 'step' || options.mode === 'random' ? options.mode : 'progress';
+            const selectedRows = Array.isArray(options.selectedRows) && options.selectedRows.length > 0
+                ? options.selectedRows
+                : (appId === URA_STEP_ID ? URA_ROW_ORDER.slice() : ROW_ORDER.slice());
+            const items = Array.isArray(allItems) ? allItems : [];
+            const filteredBase = items.filter(q => selectedRows.includes(q.row));
+            const filtered = filteredBase.length > 0 ? filteredBase : items.slice();
+            const mastery = this.getRoman0RowMastery(appId, dataArg);
+            const activeOrder = mastery.order.filter(rk => selectedRows.includes(rk));
+            const unclearedActiveRows = activeOrder.filter(rk => !mastery.rowMap[rk].cleared);
+            const targetCount = options.count === 'all'
+                ? filtered.length
+                : Math.min(filtered.length, Math.max(1, parseInt(options.count, 10) || 10));
+
+            let picked = [];
+            let focusRows = [];
+
+            if (mode === 'step') {
+                picked = filtered.slice(0, targetCount);
+                const seenRows = new Set(picked.map(q => q.row));
+                focusRows = activeOrder.filter(rk => seenRows.has(rk));
+            } else if (mode === 'random') {
+                picked = shuffle(filtered).slice(0, targetCount);
+                const seenRows = new Set(picked.map(q => q.row));
+                focusRows = activeOrder.filter(rk => seenRows.has(rk));
+            } else {
+                const weakSet = new Set(mastery.weakKana);
+                if (unclearedActiveRows.length > 0) {
+                    const pickedKeys = new Set();
+                    for (let i = 0; i < unclearedActiveRows.length && picked.length < targetCount; i++) {
+                        const rk = unclearedActiveRows[i];
+                        const rowItems = filtered.filter(q => q.row === rk);
+                        for (let j = 0; j < rowItems.length && picked.length < targetCount; j++) {
+                            const item = rowItems[j];
+                            if (!pickedKeys.has(item.kana)) {
+                                picked.push(item);
+                                pickedKeys.add(item.kana);
+                            }
+                        }
+                    }
+                    const focusSet = new Set(picked.map(q => q.row));
+                    focusRows = unclearedActiveRows.filter(rk => focusSet.has(rk));
+
+                    // 未クリア行をすべて詰めても問数に満たない場合は、既習行からにがて優先→その他で補充
+                    if (picked.length < targetCount) {
+                        const remaining = filtered.filter(q => !pickedKeys.has(q.kana));
+                        const weakRem = shuffle(remaining.filter(q => weakSet.has(q.kana)));
+                        const otherRem = shuffle(remaining.filter(q => !weakSet.has(q.kana)));
+                        const pad = weakRem.concat(otherRem);
+                        for (let i = 0; i < pad.length && picked.length < targetCount; i++) {
+                            picked.push(pad[i]);
+                            pickedKeys.add(pad[i].kana);
+                        }
+                    }
+                } else {
+                    // 選択行がすべてクリア済みのときは、にがて優先＋シャッフルで復習セットを作成
+                    const weakPool = shuffle(filtered.filter(q => weakSet.has(q.kana)));
+                    const otherPool = shuffle(filtered.filter(q => !weakSet.has(q.kana)));
+                    picked = weakPool.concat(otherPool).slice(0, targetCount);
+                    focusRows = [];
+                }
+            }
+
+            return {
+                questions: picked,
+                focusRows,
+                unclearedActiveRows,
+                allSelectedCleared: unclearedActiveRows.length === 0,
+                mastery
+            };
         },
 
         // ---- 分析ロジック（純粋関数）----
@@ -2645,7 +2864,7 @@
                 adviceList.push({
                     type: 'info',
                     title: 'まだ記録がありません',
-                    text: '1F「アルファベット A-Z」から始めてみましょう。「テストデータ比較」タブから5パターンの見え方を確認できます。'
+                    text: '1だんめ「アルファベット A-Z」から始めてみましょう。「テストデータ比較」タブから5パターンの見え方を確認できます。'
                 });
             } else {
                 if (alphabet.overcomeList.length > 0) {
@@ -2677,7 +2896,7 @@
                     const words = romaji.puzzle.topMisses.slice(0, 3).map(m => m.word).join('・');
                     adviceList.push({
                         type: 'focus',
-                        title: '6F パズルで迷った単語',
+                        title: '6だんめ パズルで迷った単語',
                         text: `「${words}」で綴りの並び替えミスがありました。おてほんガイドONで音とつづりを結びつけると効果的です。`
                     });
                 }
@@ -2688,7 +2907,7 @@
                     adviceList.push({
                         type: 'focus',
                         title: '母音キーの確認ポイント',
-                        text: `母音「${vw}」の正答率がやや低めです。指の色分けを意識して 7F（ゆっくり）で慣らすのが効果的です。`
+                        text: `母音「${vw}」の正答率がやや低めです。指の色分けを意識して 7だんめ（ゆっくり）で慣らすのが効果的です。`
                     });
                 }
 
@@ -2697,7 +2916,7 @@
                     const rowStr = weakRows8.slice(0, 3).map(r => `${r.label}（${r.accuracy}%）`).join('・');
                     adviceList.push({
                         type: 'focus',
-                        title: '8F のおすすめ練習範囲',
+                        title: '8だんめ のおすすめ練習範囲',
                         text: `「${rowStr}」がまだ不安定です。これらの行だけに絞って「ゆっくり」から始めると達成感を得やすくなります。`
                     });
                 }
@@ -2706,12 +2925,12 @@
                     adviceList.push({
                         type: 'next',
                         title: '次に取り組むおすすめステップ',
-                        text: `現在は ${recommendedStep.number}F「${recommendedStep.title}」の定着をめざす段階です（目安：${recommendedStep.passHintAdult}）。`
+                        text: `現在は ${recommendedStep.number}だんめ「${recommendedStep.title}」の定着をめざす段階です（目安：${recommendedStep.passHintAdult}）。`
                     });
                 } else {
                     adviceList.push({
                         type: 'praise',
-                        title: '全8段 タワー完成おめでとうございます！',
+                        title: '全8だん 達成おめでとうございます！',
                         text: 'すべてのステップで合格基準を達成しました。「はやい」スピード、ヒントOFF、ノーミスモードでさらなる定着に挑戦できます。'
                     });
                 }
@@ -2764,6 +2983,8 @@
                 evaluations,
                 uraEvaluation: this.evaluateExtraStep(URA_STEP_ID, data),
                 uraUnlockInfo: this.getUraUnlockInfo(data),
+                uraPuzzleEvaluation: this.evaluateExtraStep(URA_PUZZLE_STEP_ID, data),
+                uraPuzzleUnlockInfo: this.getUraPuzzleUnlockInfo(data),
                 uraMasterEvaluation: this.evaluateExtraStep(URA_MASTER_STEP_ID, data),
                 uraMasterUnlockInfo: this.getUraMasterUnlockInfo(data),
                 alphabet,
@@ -2836,7 +3057,7 @@
             lines.push(`到達度: ${summary.passedCount} / ${summary.totalSteps} だん合格`);
             lines.push(`総プレイ回数: ${summary.totalPlays} 回（累計 約${mins}分）`);
             if (summary.recommendedStep) {
-                lines.push(`次のおすすめ: ${summary.recommendedStep.number}F ${summary.recommendedStep.title}`);
+                lines.push(`次のおすすめ: ${summary.recommendedStep.number}だんめ ${summary.recommendedStep.title}`);
             } else {
                 lines.push('次のおすすめ: 全8だん かんせい！（発展チャレンジ中）');
             }
@@ -2850,7 +3071,7 @@
                         ? '【マスター】'
                         : (ev.effectivePassed ? '【合格】' : (ev.playCount > 0 ? '【練習中】' : '【未挑戦】')));
                 const best = ev.playCount > 0 ? `最高${ev.bestAccuracy}% / ${ev.playCount}回` : '-';
-                lines.push(`${ev.step.number}F ${ev.step.title}: ${passMark} ${stars} (${best})${ev.memo ? ' / メモ: ' + ev.memo : ''}`);
+                lines.push(`${ev.step.number}だんめ ${ev.step.title}: ${passMark} ${stars} (${best})${ev.memo ? ' / メモ: ' + ev.memo : ''}`);
             });
 
             if (summary.alphabet.overcomeList.length > 0) {
@@ -2861,7 +3082,7 @@
                 lines.push(`■ 練習中の文字: ${summary.alphabet.weakList.slice(0, 8).map(l => l.char).join(', ')}`);
             }
             if (summary.romaji.puzzle.topMisses.length > 0) {
-                lines.push(`■ 6F パズルで迷った単語: ${summary.romaji.puzzle.topMisses.map(m => m.word).join(', ')}`);
+                lines.push(`■ 6だんめ パズルで迷った単語: ${summary.romaji.puzzle.topMisses.map(m => m.word).join(', ')}`);
             }
             const testedVowels = summary.romaji.vowels.filter(v => v.total > 0);
             if (testedVowels.length > 0) {
@@ -2869,7 +3090,7 @@
             }
             const clearedRows = ROW_ORDER.map(rk => summary.romaji.step8Rows[rk]).filter(r => r.cleared).map(r => r.label);
             if (clearedRows.length > 0) {
-                lines.push(`■ 8F クリア行: ${clearedRows.join('・')}`);
+                lines.push(`■ 8だんめ クリア行: ${clearedRows.join('・')}`);
             }
             if (summary.uraEvaluation && summary.uraEvaluation.playCount > 0) {
                 const ue = summary.uraEvaluation;
@@ -2879,6 +3100,15 @@
                         ? '【マスター】'
                         : (ue.effectivePassed ? '【合格】' : '【練習中】'));
                 lines.push(`■ EX ${ue.step.title}: ${uMark} クリア ${ue.clearedGroupsCount}/${URA_ROW_ORDER.length}グループ (最高${ue.bestAccuracy}% / ${ue.playCount}回)${ue.memo ? ' / メモ: ' + ue.memo : ''}`);
+            }
+            if (summary.uraPuzzleEvaluation && summary.uraPuzzleEvaluation.playCount > 0) {
+                const upe = summary.uraPuzzleEvaluation;
+                const upMark = upe.status === 'perfect'
+                    ? '【パーフェクト】'
+                    : (upe.status === 'master'
+                        ? '【マスター】'
+                        : (upe.effectivePassed ? '【合格】' : '【練習中】'));
+                lines.push(`■ EX ${upe.step.title}: ${upMark} (最高${upe.bestAccuracy}% / ${upe.playCount}回)${upe.memo ? ' / メモ: ' + upe.memo : ''}`);
             }
             if (summary.uraMasterEvaluation && summary.uraMasterEvaluation.playCount > 0) {
                 const ume = summary.uraMasterEvaluation;

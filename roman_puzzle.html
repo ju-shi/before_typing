@@ -4,12 +4,12 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>もじあつめ パズル｜キーボードへのみち 6</title>
-  <link rel="stylesheet" href="css/common.css?v=4.7">
-  <link rel="stylesheet" href="css/tower-theme.css?v=4.7">
-  <link rel="stylesheet" href="css/progress.css?v=4.7">
-  <script src="js/common.js?v=4.7"></script>
-  <script src="js/progress_analytics.js?v=4.7"></script>
-  <script src="js/progress_ui.js?v=4.7"></script>
+  <link rel="stylesheet" href="css/common.css?v=5.2">
+  <link rel="stylesheet" href="css/tower-theme.css?v=5.2">
+  <link rel="stylesheet" href="css/progress.css?v=5.2">
+  <script src="js/common.js?v=5.2"></script>
+  <script src="js/progress_analytics.js?v=5.2"></script>
+  <script src="js/progress_ui.js?v=5.2"></script>
   <style>
     body {
       min-height: 100vh;
@@ -35,12 +35,154 @@
       padding: 18px 20px 22px 20px;
     }
 
+    /* おもて / うら 切替タブ（roman0.html 統一） */
+    .pz-mode-switcher {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      width: 100%;
+      padding: 5px;
+      border-radius: 16px;
+      background: var(--surface-subtle);
+      border: 2px solid var(--border-color);
+    }
+
+    .pz-mode-tab {
+      min-height: 48px;
+      padding: 8px 10px;
+      border-radius: 12px;
+      border: 2px solid transparent;
+      background: transparent;
+      color: var(--text-sub);
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      white-space: nowrap;
+      touch-action: manipulation;
+      transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease, box-shadow 140ms ease;
+    }
+
+    .pz-mode-tab:focus-visible {
+      outline: 3px solid var(--primary);
+      outline-offset: 2px;
+    }
+
+    .pz-mode-tab.active[data-variant="omote"] {
+      background: #D94E0F;
+      border-color: #9A3412;
+      color: #FFFFFF;
+      box-shadow: 0 3px 0 #9A3412;
+    }
+
+    .pz-mode-tab.active[data-variant="ura"] {
+      background: linear-gradient(135deg, #312E81 0%, #6D28D9 100%);
+      border-color: #F59E0B;
+      color: #FFFFFF;
+      box-shadow: 0 3px 0 #1E1B4B;
+    }
+
+    /* 裏モード時の星空パステルテーマ（roman0.html 統一） */
+    body.pz-ura-mode {
+      background: linear-gradient(180deg, #E0E7FF 0%, #F5F3FF 45%, #EDE9FE 100%) !important;
+    }
+    body.pz-ura-mode .pz-start-card,
+    body.pz-ura-mode .pz-card,
+    body.pz-ura-mode .pz-guide-bar {
+      border-color: #A5B4FC;
+      box-shadow: 0 6px 0 rgba(99, 102, 241, 0.2), 0 12px 24px rgba(49, 46, 129, 0.1);
+    }
+    body.pz-ura-mode .tower-preview-box,
+    body.pz-ura-mode .pz-genre-box {
+      background: #F5F3FF;
+      border-color: #C4B5FD;
+    }
+    body.pz-ura-mode .kana-tile-preview--step-6 {
+      background: linear-gradient(180deg, #6366F1 0%, #4338CA 100%) !important;
+      box-shadow: 0 5px 0 #312E81 !important;
+    }
+    body.pz-ura-mode .tower-start-btn {
+      background: linear-gradient(180deg, #6366F1 0%, #4338CA 100%);
+      box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.35), 0 6px 0 #312E81, 0 10px 18px rgba(67, 56, 202, 0.28);
+    }
+    body.pz-ura-mode .genre-btn {
+      border-color: #C7D2FE;
+      border-bottom-color: #A5B4FC;
+    }
+    body.pz-ura-mode .genre-btn:hover {
+      border-color: #818CF8;
+      background: #EEF2FF;
+    }
+    body.pz-ura-mode .genre-btn.active {
+      background: linear-gradient(135deg, #312E81 0%, #6D28D9 100%);
+      border-color: #F59E0B;
+      border-bottom-color: #1E1B4B;
+      color: #FFFFFF;
+      box-shadow: 0 0 0 3px rgba(250, 204, 21, 0.85), 0 3px 8px rgba(49, 46, 129, 0.28);
+    }
+    body.pz-ura-mode .genre-btn.active:hover {
+      background: linear-gradient(135deg, #3730A3 0%, #7C3AED 100%);
+      border-color: #F59E0B;
+    }
+    body.pz-ura-mode .app-shell-step-badge,
+    body.pz-ura-mode .tower-result-badge {
+      background: #312E81;
+      color: #FDE047;
+      border-color: #F59E0B;
+    }
+    body.pz-ura-mode .pz-stage-badge,
+    body.pz-ura-mode .pz-step-counter {
+      background: #EEF2FF;
+      border-color: #A5B4FC;
+      color: #312E81;
+    }
+    body.pz-ura-mode .map-grid {
+      background-color: #C7D2FE;
+      border-color: #818CF8;
+    }
+    body.pz-ura-mode .map-cell {
+      background-color: #E0E7FF;
+    }
+    body.pz-ura-mode .map-cell.obstacle {
+      background-color: #C7D2FE;
+    }
+    body.pz-ura-mode .map-cell.item {
+      color: #4338CA;
+    }
+    body.pz-ura-mode .pz-next-genre-btn {
+      border-color: #818CF8;
+      border-bottom-color: #4338CA;
+      background: #EEF2FF;
+      color: #312E81;
+    }
+    body.pz-ura-mode .pz-next-genre-btn:hover {
+      background: #E0E7FF;
+    }
+    body.pz-ura-mode .pz-modal-btn-main {
+      background: #4338CA;
+      box-shadow: 0 4px 0 #312E81;
+    }
+
     .pz-preview-keys {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
-      flex-wrap: wrap;
+      gap: 5px;
+      flex-wrap: nowrap;
+    }
+
+    .pz-start-card .tower-preview-box {
+      flex-wrap: nowrap;
+      gap: 8px;
+      white-space: nowrap;
+    }
+
+    .pz-start-card .kana-tile-preview {
+      white-space: nowrap;
     }
 
     .pz-preview-pop {
@@ -132,6 +274,7 @@
       gap: 5px;
       cursor: pointer;
       touch-action: manipulation;
+      white-space: nowrap;
       transition: transform 100ms ease, border-color 140ms ease, border-bottom-width 100ms ease, background-color 140ms ease, color 140ms ease, box-shadow 140ms ease;
     }
 
@@ -399,9 +542,76 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      flex-wrap: wrap;
-      gap: 6px;
+      flex-wrap: nowrap;
+      gap: 5px;
       min-height: 54px;
+      width: 100%;
+    }
+
+    .pz-slots-container--grouped {
+      align-items: flex-start;
+      gap: 6px;
+      min-height: 76px;
+    }
+
+    .pz-slot-group {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .pz-slot-group-row {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding-bottom: 3px;
+      border-bottom: 3px solid transparent;
+    }
+
+    .pz-slot-group-row--dakuon,
+    .pz-slot-group-row--handakuon {
+      border-bottom-color: #14B8A6;
+    }
+    .pz-slot-group-row--n {
+      border-bottom-color: #6366F1;
+    }
+    .pz-slot-group-row--sokuon,
+    .pz-slot-group-row--sokuon-next {
+      border-bottom-color: #F59E0B;
+    }
+    .pz-slot-group-row--youon {
+      border-bottom-color: #A855F7;
+    }
+
+    .pz-slot-kana {
+      font-size: 12px;
+      font-weight: 800;
+      line-height: 1.2;
+      padding: 1px 6px;
+      border-radius: 9999px;
+      color: var(--text-sub);
+      white-space: nowrap;
+    }
+
+    .pz-slot-kana--dakuon,
+    .pz-slot-kana--handakuon {
+      background: #CCFBF1;
+      color: #115E59;
+    }
+    .pz-slot-kana--n {
+      background: #E0E7FF;
+      color: #312E81;
+    }
+    .pz-slot-kana--sokuon,
+    .pz-slot-kana--sokuon-next {
+      background: #FEF3C7;
+      color: #92400E;
+    }
+    .pz-slot-kana--youon {
+      background: #F3E8FF;
+      color: #581C87;
     }
 
     .pz-slot {
@@ -416,6 +626,14 @@
       border: 2.5px dashed #94A3B8;
       background: #F8FAFC;
       color: #475569;
+      flex-shrink: 0;
+    }
+
+    .pz-slot--compact {
+      width: clamp(34px, 8.2vw, 44px);
+      height: clamp(40px, 9.5vw, 50px);
+      font-size: clamp(1.1rem, 3.8vw, 1.45rem);
+      border-radius: 11px;
     }
 
     .pz-slot.filled {
@@ -646,7 +864,7 @@
 
     .pz-modal-card {
       width: 100%;
-      max-width: 420px;
+      max-width: 440px;
       max-height: 92vh;
       overflow-y: auto;
       background: #FFFFFF;
@@ -666,18 +884,139 @@
     }
 
     .pz-modal-word {
-      font-size: clamp(2rem, 9vw, 2.85rem);
+      font-size: clamp(1.9rem, 8.5vw, 2.7rem);
       font-weight: 800;
       color: var(--primary);
       letter-spacing: 0.06em;
       line-height: 1.15;
     }
 
+    body.pz-ura-mode .pz-modal-word {
+      color: #4338CA;
+    }
+
     .pz-modal-kana {
       margin: 2px 0 10px 0;
-      font-size: 1.15rem;
+      font-size: 1.1rem;
       font-weight: 800;
       color: var(--text-sub);
+    }
+
+    /* うらモード専用：音のつながり分解チップ */
+    .pz-breakdown {
+      width: 100%;
+      background: #F5F3FF;
+      border: 2px solid #C4B5FD;
+      border-radius: 16px;
+      padding: 10px;
+      margin-bottom: 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .pz-breakdown-chips {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+
+    .pz-chip {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-width: 40px;
+      padding: 4px 8px;
+      border-radius: 11px;
+      border: 2px solid #CBD5E1;
+      background: #FFFFFF;
+      color: #334155;
+      line-height: 1.15;
+    }
+
+    .pz-chip-kana {
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .pz-chip-romaji {
+      font-size: 14px;
+      font-weight: 900;
+      letter-spacing: 0.03em;
+    }
+
+    .pz-chip--dakuon,
+    .pz-chip--handakuon {
+      background: #F0FDFA;
+      border-color: #5EEAD4;
+      color: #115E59;
+    }
+
+    .pz-chip--n {
+      background: #E0E7FF;
+      border-color: #818CF8;
+      color: #312E81;
+    }
+
+    .pz-chip--sokuon {
+      background: #FEF3C7;
+      border-color: #F59E0B;
+      color: #92400E;
+      box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.25);
+    }
+
+    .pz-chip--sokuon-next {
+      background: #FFFBEB;
+      border-color: #FBBF24;
+      color: #92400E;
+    }
+
+    .pz-chip--youon {
+      background: #F3E8FF;
+      border-color: #C084FC;
+      color: #581C87;
+    }
+
+    .pz-chip-dup {
+      text-decoration: underline;
+      text-decoration-thickness: 2.5px;
+      text-decoration-color: #D97706;
+      text-underline-offset: 2px;
+    }
+
+    .pz-chip-arrow {
+      font-size: 15px;
+      font-weight: 900;
+      color: #D97706;
+    }
+
+    .pz-breakdown-tip {
+      margin: 0;
+      font-size: 13px;
+      font-weight: 800;
+      color: #92400E;
+      background: #FEF3C7;
+      border: 1.5px solid #FCD34D;
+      border-radius: 10px;
+      padding: 4px 10px;
+      line-height: 1.3;
+    }
+
+    .pz-input-note {
+      width: 100%;
+      margin: 0 0 10px 0;
+      font-size: 13.5px;
+      font-weight: 800;
+      color: #1E3A8A;
+      background: #EFF6FF;
+      border: 2px solid #93C5FD;
+      border-radius: 12px;
+      padding: 6px 10px;
+      line-height: 1.35;
     }
 
     .pz-step-card {
@@ -712,6 +1051,10 @@
     .pz-step-num {
       font-size: 1.55rem;
       color: var(--primary);
+    }
+
+    body.pz-ura-mode .pz-step-num {
+      color: #4338CA;
     }
 
     .pz-shortcut-tip {
@@ -831,6 +1174,30 @@
       outline-offset: 2px;
     }
 
+    .pz-ura-home-btn {
+      width: 100%;
+      min-height: 48px;
+      padding: 10px 16px;
+      border-radius: 14px;
+      border: 2px solid #CBD5E1;
+      border-bottom: 4px solid #94A3B8;
+      background: #FFFFFF;
+      color: #334155;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 800;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 100ms ease, background-color 140ms ease;
+    }
+
+    .pz-ura-home-btn:hover {
+      background: #F8FAFC;
+    }
+
     @media (max-width: 768px) {
       .pz-main {
         grid-template-columns: 1fr;
@@ -849,11 +1216,38 @@
         gap: 12px;
         padding: 14px 12px 18px 12px;
       }
+      .pz-start-card .tower-preview-box {
+        flex-wrap: nowrap;
+        gap: 6px;
+        padding: 10px 8px;
+      }
+      .pz-start-card .kana-tile-preview {
+        font-size: 16px;
+        padding: 5px 10px;
+      }
+      .pz-start-card .keycap-preview {
+        min-width: 28px;
+        height: 32px;
+        font-size: 15px;
+        padding: 0 5px;
+      }
+      .pz-preview-keys {
+        flex-wrap: nowrap;
+        gap: 4px;
+      }
+      .pz-mode-tab {
+        font-size: 12.5px;
+        padding: 8px 6px;
+      }
       .pz-start-enter {
         display: none;
       }
       .pz-genre-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .genre-btn {
+        font-size: 13px;
+        padding: 8px 6px;
       }
       .pz-play-genre-name {
         display: none;
@@ -880,6 +1274,16 @@
       .pz-kana {
         font-size: 1.55rem;
       }
+      .pz-slots-container--grouped {
+        gap: 4px;
+      }
+      .pz-slot-group-row {
+        gap: 2px;
+      }
+      .pz-slot-kana {
+        font-size: 11px;
+        padding: 1px 4px;
+      }
       .map-grid {
         max-width: 320px;
       }
@@ -903,10 +1307,17 @@
 
     @media (prefers-reduced-motion: reduce) {
       .genre-btn,
+      .pz-mode-tab,
       .pz-preview-pop,
-      .pz-next-genre-btn {
+      .pz-next-genre-btn,
+      .pz-slot.filled,
+      .next-target-pulse,
+      .shake-anim {
         transition: none !important;
         animation: none !important;
+      }
+      .player-token {
+        transition: none !important;
       }
     }
   </style>
@@ -915,18 +1326,22 @@
 
   <!-- 1. スタート画面 -->
   <section id="start-screen" class="tower-game-card pz-start-card">
-    <div class="tower-card-banner tower-card-banner--step-6">
+    <div id="pz-banner" class="tower-card-banner tower-card-banner--step-6">
       <div class="tower-banner-inner">
-        <span class="tower-banner-pill"><span>6</span></span>
-        <h1 class="tower-banner-title">もじあつめ パズル</h1>
+        <span id="pz-banner-pill" class="tower-banner-pill"><span>6</span></span>
+        <h1 id="pz-banner-title" class="tower-banner-title">もじあつめ パズル</h1>
       </div>
     </div>
     <div class="tower-card-body">
+      <div id="pz-mode-switcher" class="pz-mode-switcher hidden" role="tablist" aria-label="おもて・うら モードきりかえ">
+        <button type="button" class="pz-mode-tab active" data-variant="omote" role="tab" aria-selected="true" onclick="setVariant('omote')">おもて（50おん）</button>
+        <button type="button" class="pz-mode-tab" data-variant="ura" role="tab" aria-selected="false" onclick="setVariant('ura')">✨ うら（が・ん・っ・ゃ）</button>
+      </div>
       <div class="mascot-row">
         <div class="mascot-avatar mascot-avatar--sm">
-          <img src="images/tower_mascot.png" alt="ひよこ けんちくし マスコット" onerror="this.style.display='none';">
+          <img src="images/tower_mascot.png" alt="ひよこ マスコット" onerror="this.style.display='none';">
         </div>
-        <div class="mascot-bubble">マップを あるいて、たんごの ローマじを じゅんばんに あつめよう！</div>
+        <div id="pz-mascot-bubble" class="mascot-bubble">マップを あるいて、たんごの ローマじを じゅんばんに あつめよう！</div>
       </div>
       <div class="tower-preview-box" id="preview-box" aria-label="たんごの もじを じゅんばんに あつめる">
         <span class="preview-group preview-group--before">
@@ -944,15 +1359,11 @@
       </div>
       <div class="pz-genre-box" aria-label="もんだいの ジャンル">
         <div class="pz-genre-head">
-          <span class="pz-genre-heading">ジャンルを えらぼう</span>
+          <span class="pz-genre-heading" id="genre-heading">ジャンルを えらぼう</span>
           <span class="pz-genre-progress" id="genre-clear-count">⭐ 0 / 5</span>
         </div>
         <div class="pz-genre-grid" id="genre-selector">
-          <button type="button" onclick="selectGenre('animal')" data-genre="animal" class="genre-btn active" aria-pressed="true">🐱 どうぶつ<span class="genre-clear-badge hidden" aria-hidden="true">⭐</span></button>
-          <button type="button" onclick="selectGenre('food')" data-genre="food" class="genre-btn" aria-pressed="false">🍎 たべもの<span class="genre-clear-badge hidden" aria-hidden="true">⭐</span></button>
-          <button type="button" onclick="selectGenre('vehicle')" data-genre="vehicle" class="genre-btn" aria-pressed="false">🚗 のりもの<span class="genre-clear-badge hidden" aria-hidden="true">⭐</span></button>
-          <button type="button" onclick="selectGenre('school')" data-genre="school" class="genre-btn" aria-pressed="false">✏️ がっこう<span class="genre-clear-badge hidden" aria-hidden="true">⭐</span></button>
-          <button type="button" onclick="selectGenre('all')" data-genre="all" class="genre-btn genre-btn--wide" aria-pressed="false">🎲 ぜんぶミックス<span class="genre-clear-badge hidden" aria-hidden="true">⭐</span></button>
+          <!-- JSでモード別に描画 -->
         </div>
       </div>
       <button type="button" onclick="startGame()" class="tower-start-btn">
@@ -973,6 +1384,15 @@
               <button type="button" id="pz-style-hepburn" class="toggle-item" onclick="setRomajiStyle('hepburn')">ヘボンしき</button>
             </div>
             <p class="pz-style-note" id="pz-style-note">れい：すし ➜ SUSI ／ ふね ➜ HUNE</p>
+          </div>
+
+          <div>
+            <span class="pz-field-label">もじの ひょうき</span>
+            <div class="toggle-group">
+              <button type="button" id="pz-script-katakana" class="toggle-item active" onclick="setReadingScript('katakana')">カタカナ</button>
+              <button type="button" id="pz-script-hiragana" class="toggle-item" onclick="setReadingScript('hiragana')">ひらがな</button>
+            </div>
+            <p class="pz-style-note" id="pz-script-note">れい：パンダ ／ バス（すべて ひらがなにも できます）</p>
           </div>
 
           <div class="pz-hint-box">
@@ -1066,6 +1486,15 @@
       <div id="modal-word-display" class="pz-modal-word">NEKO</div>
       <p id="modal-desc" class="pz-modal-kana">（ねこ）</p>
 
+      <!-- うらモード専用：音のつながり分解チップ -->
+      <div id="modal-breakdown" class="pz-breakdown hidden">
+        <div id="modal-breakdown-chips" class="pz-breakdown-chips"></div>
+        <p id="modal-breakdown-tip" class="pz-breakdown-tip hidden"></p>
+      </div>
+
+      <!-- 語末「ん」専用：PC入力メモ -->
+      <p id="modal-input-note" class="pz-input-note hidden">💡 さいごの「ん」は うつとき NN</p>
+
       <div id="modal-step-card" class="pz-step-card">
         <div class="pz-step-count-row">🐾 <span id="modal-step-count" class="pz-step-num">0</span> ほ</div>
         <div id="modal-shortcut-tip" class="pz-shortcut-tip">💡 ちかみち：12ほ</div>
@@ -1083,7 +1512,7 @@
         </button>
       </div>
 
-      <!-- 最終ステージクリア用（AppShell.mountResultNav で解放状態に連動） -->
+      <!-- 最終ステージクリア用 -->
       <div id="modal-unified-nav" class="pz-final-wrap hidden">
         <div id="progress-feedback-slot" style="width: 100%;"></div>
         <button type="button" id="next-genre-btn" class="pz-next-genre-btn hidden" onclick="playNextSuggestedGenre()">
@@ -1092,7 +1521,7 @@
         </button>
         <div class="result-sub-actions" style="margin-top: 2px;">
           <button type="button" class="result-sub-btn" onclick="replayGame()">もういちど</button>
-          <button type="button" class="result-sub-btn" onclick="goToStartScreen()">ジャンルを かえる</button>
+          <button type="button" class="result-sub-btn" id="change-genre-btn" onclick="goToStartScreen()">ジャンルを かえる</button>
         </div>
         <div id="pz-result-nav-slot" style="width: 100%;"></div>
       </div>
@@ -1100,55 +1529,154 @@
   </div>
 
   <script>
-    const QUESTION_DATABASE = {
-      animal: [
-        { emoji: '🐱', kana: 'ねこ', romaji: 'NEKO', dummies: ['A', 'S', 'U'] },
-        { emoji: '🐶', kana: 'いぬ', romaji: 'INU', dummies: ['O', 'K', 'T'] },
-        { emoji: '🐯', kana: 'とら', romaji: 'TORA', dummies: ['I', 'E', 'N'] },
-        { emoji: '🐎', kana: 'うま', romaji: 'UMA', dummies: ['O', 'K', 'R'] },
-        { emoji: '🐢', kana: 'かめ', romaji: 'KAME', dummies: ['I', 'O', 'T'] },
-        { emoji: '🐵', kana: 'さる', romaji: 'SARU', dummies: ['O', 'I', 'N'] },
-        { emoji: '🐻', kana: 'くま', romaji: 'KUMA', dummies: ['I', 'O', 'T'] },
-        { emoji: '🐼', kana: 'ぱんだ', romaji: 'PANDA', dummies: ['I', 'U', 'K'] },
-        { emoji: '🐰', kana: 'うさぎ', romaji: 'USAGI', dummies: ['E', 'O', 'K'] },
-        { emoji: '🐧', kana: 'ぺんぎん', romaji: 'PENGIN', dummies: ['A', 'O', 'K'] }
-      ],
-      food: [
-        { emoji: '🍎', kana: 'りんご', romaji: 'RINGO', dummies: ['U', 'E', 'B'] },
-        { emoji: '🍉', kana: 'すいか', romaji: 'SUIKA', dummies: ['O', 'N', 'E'] },
-        { emoji: '🍈', kana: 'めろん', romaji: 'MERON', dummies: ['A', 'U', 'K'] },
-        { emoji: '🍞', kana: 'ぱん', romaji: 'PAN', dummies: ['E', 'O', 'T'] },
-        { emoji: '🍣', kana: 'すし', romaji: 'SUSI', romajiHepburn: 'SUSHI', dummies: ['A', 'O', 'K'] },
-        { emoji: '🌰', kana: 'くり', romaji: 'KURI', dummies: ['A', 'E', 'O'] },
-        { emoji: '🍌', kana: 'ばなな', romaji: 'BANANA', dummies: ['I', 'U', 'K'] },
-        { emoji: '🍓', kana: 'いちご', romaji: 'ITIGO', romajiHepburn: 'ICHIGO', dummies: ['A', 'U', 'K'] },
-        { emoji: '🥚', kana: 'たまご', romaji: 'TAMAGO', dummies: ['I', 'U', 'K'] },
-        { emoji: '🍊', kana: 'みかん', romaji: 'MIKAN', dummies: ['E', 'O', 'T'] }
-      ],
-      vehicle: [
-        { emoji: '🚗', kana: 'くるま', romaji: 'KURUMA', dummies: ['I', 'O', 'T'] },
-        { emoji: '🚢', kana: 'ふね', romaji: 'HUNE', romajiHepburn: 'FUNE', dummies: ['A', 'O', 'K'] },
-        { emoji: '🚌', kana: 'ばす', romaji: 'BASU', dummies: ['I', 'E', 'O'] },
-        { emoji: '🛞', kana: 'たいや', romaji: 'TAIYA', dummies: ['O', 'U', 'K'] },
-        { emoji: '🚀', kana: 'ろけっと', romaji: 'ROKETTO', dummies: ['A', 'I', 'U'] },
-        { emoji: '✈️', kana: 'ひこうき', romaji: 'HIKOUKI', dummies: ['A', 'E', 'T'] },
-        { emoji: '🚚', kana: 'とらっく', romaji: 'TORAKKU', dummies: ['I', 'E', 'N'] },
-        { emoji: '🏍️', kana: 'ばいく', romaji: 'BAIKU', dummies: ['E', 'O', 'T'] },
-        { emoji: '⛵', kana: 'よっと', romaji: 'YOTTO', dummies: ['A', 'I', 'K'] },
-        { emoji: '🛷', kana: 'そり', romaji: 'SORI', dummies: ['A', 'U', 'K'] }
-      ],
-      school: [
-        { emoji: '📖', kana: 'ほん', romaji: 'HON', dummies: ['A', 'U', 'K'] },
-        { emoji: '🪑', kana: 'いす', romaji: 'ISU', dummies: ['O', 'E', 'T'] },
-        { emoji: '🌸', kana: 'はな', romaji: 'HANA', dummies: ['O', 'I', 'E'] },
-        { emoji: '☁️', kana: 'そら', romaji: 'SORA', dummies: ['I', 'U', 'N'] },
-        { emoji: '✏️', kana: 'えんぴつ', romaji: 'ENPITU', romajiHepburn: 'ENPITSU', dummies: ['A', 'O', 'K'] },
-        { emoji: '🏫', kana: 'がっこう', romaji: 'GAKKOU', dummies: ['I', 'E', 'T'] },
-        { emoji: '🎒', kana: 'かばん', romaji: 'KABAN', dummies: ['I', 'O', 'T'] },
-        { emoji: '⏰', kana: 'とけい', romaji: 'TOKEI', dummies: ['A', 'U', 'N'] },
-        { emoji: '✂️', kana: 'はさみ', romaji: 'HASAMI', dummies: ['E', 'O', 'K'] },
-        { emoji: '🎹', kana: 'ぴあの', romaji: 'PIANO', dummies: ['U', 'E', 'K'] }
-      ]
+    const PUZZLE_DATABASES = {
+      omote: {
+        animal: [
+          { emoji: '🐱', kana: 'ねこ', romaji: 'NEKO', dummies: ['A', 'S', 'U'], tokens: [{ kana: 'ね', romaji: 'NE' }, { kana: 'こ', romaji: 'KO' }] },
+          { emoji: '🐶', kana: 'いぬ', romaji: 'INU', dummies: ['O', 'K', 'T'], tokens: [{ kana: 'い', romaji: 'I' }, { kana: 'ぬ', romaji: 'NU' }] },
+          { emoji: '🐯', kana: 'とら', romaji: 'TORA', dummies: ['I', 'E', 'N'], tokens: [{ kana: 'と', romaji: 'TO' }, { kana: 'ら', romaji: 'RA' }] },
+          { emoji: '🐎', kana: 'うま', romaji: 'UMA', dummies: ['O', 'K', 'R'], tokens: [{ kana: 'う', romaji: 'U' }, { kana: 'ま', romaji: 'MA' }] },
+          { emoji: '🐢', kana: 'かめ', romaji: 'KAME', dummies: ['I', 'O', 'T'], tokens: [{ kana: 'か', romaji: 'KA' }, { kana: 'め', romaji: 'ME' }] },
+          { emoji: '🐵', kana: 'さる', romaji: 'SARU', dummies: ['O', 'I', 'N'], tokens: [{ kana: 'さ', romaji: 'SA' }, { kana: 'る', romaji: 'RU' }] },
+          { emoji: '🐻', kana: 'くま', romaji: 'KUMA', dummies: ['I', 'O', 'T'], tokens: [{ kana: 'く', romaji: 'KU' }, { kana: 'ま', romaji: 'MA' }] },
+          { emoji: '🐿️', kana: 'りす', romaji: 'RISU', dummies: ['A', 'O', 'K'], tokens: [{ kana: 'り', romaji: 'RI' }, { kana: 'す', romaji: 'SU' }] },
+          { emoji: '🐊', kana: 'わに', romaji: 'WANI', dummies: ['O', 'U', 'K'], tokens: [{ kana: 'わ', romaji: 'WA' }, { kana: 'に', romaji: 'NI' }] },
+          { emoji: '🦊', kana: 'きつね', romaji: 'KITUNE', romajiHepburn: 'KITSUNE', dummies: ['A', 'O', 'M'], tokens: [{ kana: 'き', romaji: 'KI' }, { kana: 'つ', romaji: 'TU', romajiHepburn: 'TSU' }, { kana: 'ね', romaji: 'NE' }] }
+        ],
+        food: [
+          { emoji: '🍉', kana: 'すいか', romaji: 'SUIKA', dummies: ['O', 'N', 'E'], tokens: [{ kana: 'す', romaji: 'SU' }, { kana: 'い', romaji: 'I' }, { kana: 'か', romaji: 'KA' }] },
+          { emoji: '🍣', kana: 'すし', romaji: 'SUSI', romajiHepburn: 'SUSHI', dummies: ['A', 'O', 'K'], tokens: [{ kana: 'す', romaji: 'SU' }, { kana: 'し', romaji: 'SI', romajiHepburn: 'SHI' }] },
+          { emoji: '🌰', kana: 'くり', romaji: 'KURI', dummies: ['A', 'E', 'O'], tokens: [{ kana: 'く', romaji: 'KU' }, { kana: 'り', romaji: 'RI' }] },
+          { emoji: '🍅', kana: 'とまと', katakana: 'トマト', romaji: 'TOMATO', dummies: ['I', 'K', 'S'], tokens: [{ kana: 'と', katakana: 'ト', romaji: 'TO' }, { kana: 'ま', katakana: 'マ', romaji: 'MA' }, { kana: 'と', katakana: 'ト', romaji: 'TO' }] },
+          { emoji: '🍑', kana: 'もも', romaji: 'MOMO', dummies: ['A', 'I', 'K'], tokens: [{ kana: 'も', romaji: 'MO' }, { kana: 'も', romaji: 'MO' }] },
+          { emoji: '🍆', kana: 'なす', romaji: 'NASU', dummies: ['O', 'E', 'K'], tokens: [{ kana: 'な', romaji: 'NA' }, { kana: 'す', romaji: 'SU' }] },
+          { emoji: '🍄', kana: 'きのこ', romaji: 'KINOKO', dummies: ['A', 'U', 'S'], tokens: [{ kana: 'き', romaji: 'KI' }, { kana: 'の', romaji: 'NO' }, { kana: 'こ', romaji: 'KO' }] },
+          { emoji: '🍠', kana: 'いも', romaji: 'IMO', dummies: ['A', 'K', 'S'], tokens: [{ kana: 'い', romaji: 'I' }, { kana: 'も', romaji: 'MO' }] },
+          { emoji: '🦑', kana: 'いか', romaji: 'IKA', dummies: ['O', 'U', 'N'], tokens: [{ kana: 'い', romaji: 'I' }, { kana: 'か', romaji: 'KA' }] },
+          { emoji: '🍚', kana: 'こめ', romaji: 'KOME', dummies: ['A', 'I', 'S'], tokens: [{ kana: 'こ', romaji: 'KO' }, { kana: 'め', romaji: 'ME' }] }
+        ],
+        vehicle: [
+          { emoji: '🚗', kana: 'くるま', romaji: 'KURUMA', dummies: ['I', 'O', 'T'], tokens: [{ kana: 'く', romaji: 'KU' }, { kana: 'る', romaji: 'RU' }, { kana: 'ま', romaji: 'MA' }] },
+          { emoji: '🚢', kana: 'ふね', romaji: 'HUNE', romajiHepburn: 'FUNE', dummies: ['A', 'O', 'K'], tokens: [{ kana: 'ふ', romaji: 'HU', romajiHepburn: 'FU' }, { kana: 'ね', romaji: 'NE' }] },
+          { emoji: '🛞', kana: 'たいや', katakana: 'タイヤ', romaji: 'TAIYA', dummies: ['O', 'U', 'K'], tokens: [{ kana: 'た', katakana: 'タ', romaji: 'TA' }, { kana: 'い', katakana: 'イ', romaji: 'I' }, { kana: 'や', katakana: 'ヤ', romaji: 'YA' }] },
+          { emoji: '✈️', kana: 'ひこうき', romaji: 'HIKOUKI', dummies: ['A', 'E', 'T'], tokens: [{ kana: 'ひ', romaji: 'HI' }, { kana: 'こ', romaji: 'KO' }, { kana: 'う', romaji: 'U' }, { kana: 'き', romaji: 'KI' }] },
+          { emoji: '🛷', kana: 'そり', romaji: 'SORI', dummies: ['A', 'U', 'K'], tokens: [{ kana: 'そ', romaji: 'SO' }, { kana: 'り', romaji: 'RI' }] },
+          { emoji: '🚁', kana: 'へり', katakana: 'ヘリ', romaji: 'HERI', dummies: ['A', 'O', 'K'], tokens: [{ kana: 'へ', katakana: 'ヘ', romaji: 'HE' }, { kana: 'り', katakana: 'リ', romaji: 'RI' }] },
+          { emoji: '🚉', kana: 'えき', romaji: 'EKI', dummies: ['A', 'O', 'T'], tokens: [{ kana: 'え', romaji: 'E' }, { kana: 'き', romaji: 'KI' }] },
+          { emoji: '🛣️', kana: 'みち', romaji: 'MITI', romajiHepburn: 'MICHI', dummies: ['A', 'O', 'K'], tokens: [{ kana: 'み', romaji: 'MI' }, { kana: 'ち', romaji: 'TI', romajiHepburn: 'CHI' }] },
+          { emoji: '🌉', kana: 'はし', romaji: 'HASI', romajiHepburn: 'HASHI', dummies: ['O', 'U', 'K'], tokens: [{ kana: 'は', romaji: 'HA' }, { kana: 'し', romaji: 'SI', romajiHepburn: 'SHI' }] },
+          { emoji: '⚓', kana: 'いかり', romaji: 'IKARI', dummies: ['O', 'U', 'T'], tokens: [{ kana: 'い', romaji: 'I' }, { kana: 'か', romaji: 'KA' }, { kana: 'り', romaji: 'RI' }] }
+        ],
+        school: [
+          { emoji: '🪑', kana: 'いす', romaji: 'ISU', dummies: ['O', 'E', 'T'], tokens: [{ kana: 'い', romaji: 'I' }, { kana: 'す', romaji: 'SU' }] },
+          { emoji: '🌸', kana: 'はな', romaji: 'HANA', dummies: ['O', 'I', 'E'], tokens: [{ kana: 'は', romaji: 'HA' }, { kana: 'な', romaji: 'NA' }] },
+          { emoji: '☁️', kana: 'そら', romaji: 'SORA', dummies: ['I', 'U', 'N'], tokens: [{ kana: 'そ', romaji: 'SO' }, { kana: 'ら', romaji: 'RA' }] },
+          { emoji: '⏰', kana: 'とけい', romaji: 'TOKEI', dummies: ['A', 'U', 'N'], tokens: [{ kana: 'と', romaji: 'TO' }, { kana: 'け', romaji: 'KE' }, { kana: 'い', romaji: 'I' }] },
+          { emoji: '✂️', kana: 'はさみ', romaji: 'HASAMI', dummies: ['E', 'O', 'K'], tokens: [{ kana: 'は', romaji: 'HA' }, { kana: 'さ', romaji: 'SA' }, { kana: 'み', romaji: 'MI' }] },
+          { emoji: '📄', kana: 'かみ', romaji: 'KAMI', dummies: ['O', 'E', 'S'], tokens: [{ kana: 'か', romaji: 'KA' }, { kana: 'み', romaji: 'MI' }] },
+          { emoji: '🎵', kana: 'うた', romaji: 'UTA', dummies: ['I', 'O', 'K'], tokens: [{ kana: 'う', romaji: 'U' }, { kana: 'た', romaji: 'TA' }] },
+          { emoji: '🥁', kana: 'たいこ', romaji: 'TAIKO', dummies: ['U', 'E', 'N'], tokens: [{ kana: 'た', romaji: 'TA' }, { kana: 'い', romaji: 'I' }, { kana: 'こ', romaji: 'KO' }] },
+          { emoji: '⭐', kana: 'ほし', romaji: 'HOSI', romajiHepburn: 'HOSHI', dummies: ['A', 'U', 'K'], tokens: [{ kana: 'ほ', romaji: 'HO' }, { kana: 'し', romaji: 'SI', romajiHepburn: 'SHI' }] },
+          { emoji: '☂️', kana: 'かさ', romaji: 'KASA', dummies: ['I', 'O', 'T'], tokens: [{ kana: 'か', romaji: 'KA' }, { kana: 'さ', romaji: 'SA' }] }
+        ]
+      },
+      ura: {
+        dakuon: [
+          { emoji: '🚌', kana: 'ばす', katakana: 'バス', romaji: 'BASU', dummies: ['I', 'E', 'O'], tokens: [{ kana: 'ば', katakana: 'バ', romaji: 'BA', role: 'dakuon' }, { kana: 'す', katakana: 'ス', romaji: 'SU' }] },
+          { emoji: '🐰', kana: 'うさぎ', romaji: 'USAGI', dummies: ['E', 'O', 'K'], tokens: [{ kana: 'う', romaji: 'U' }, { kana: 'さ', romaji: 'SA' }, { kana: 'ぎ', romaji: 'GI', role: 'dakuon' }] },
+          { emoji: '🍌', kana: 'ばなな', katakana: 'バナナ', romaji: 'BANANA', dummies: ['I', 'U', 'K'], tokens: [{ kana: 'ば', katakana: 'バ', romaji: 'BA', role: 'dakuon' }, { kana: 'な', katakana: 'ナ', romaji: 'NA' }, { kana: 'な', katakana: 'ナ', romaji: 'NA' }] },
+          { emoji: '🍓', kana: 'いちご', romaji: 'ITIGO', romajiHepburn: 'ICHIGO', dummies: ['A', 'U', 'K'], tokens: [{ kana: 'い', romaji: 'I' }, { kana: 'ち', romaji: 'TI', romajiHepburn: 'CHI' }, { kana: 'ご', romaji: 'GO', role: 'dakuon' }] },
+          { emoji: '🥚', kana: 'たまご', romaji: 'TAMAGO', dummies: ['I', 'U', 'K'], tokens: [{ kana: 'た', romaji: 'TA' }, { kana: 'ま', romaji: 'MA' }, { kana: 'ご', romaji: 'GO', role: 'dakuon' }] },
+          { emoji: '🏍️', kana: 'ばいく', katakana: 'バイク', romaji: 'BAIKU', dummies: ['E', 'O', 'T'], tokens: [{ kana: 'ば', katakana: 'バ', romaji: 'BA', role: 'dakuon' }, { kana: 'い', katakana: 'イ', romaji: 'I' }, { kana: 'く', katakana: 'ク', romaji: 'KU' }] },
+          { emoji: '🎹', kana: 'ぴあの', katakana: 'ピアノ', romaji: 'PIANO', dummies: ['U', 'E', 'K'], tokens: [{ kana: 'ぴ', katakana: 'ピ', romaji: 'PI', role: 'handakuon' }, { kana: 'あ', katakana: 'ア', romaji: 'A' }, { kana: 'の', katakana: 'ノ', romaji: 'NO' }] },
+          { emoji: '🦛', kana: 'かば', romaji: 'KABA', dummies: ['I', 'O', 'T'], tokens: [{ kana: 'か', romaji: 'KA' }, { kana: 'ば', romaji: 'BA', role: 'dakuon' }] },
+          { emoji: '👓', kana: 'めがね', romaji: 'MEGANE', dummies: ['I', 'O', 'S'], tokens: [{ kana: 'め', romaji: 'ME' }, { kana: 'が', romaji: 'GA', role: 'dakuon' }, { kana: 'ね', romaji: 'NE' }] },
+          { emoji: '🍕', kana: 'ぴざ', katakana: 'ピザ', romaji: 'PIZA', dummies: ['O', 'U', 'K'], tokens: [{ kana: 'ぴ', katakana: 'ピ', romaji: 'PI', role: 'handakuon' }, { kana: 'ざ', katakana: 'ザ', romaji: 'ZA', role: 'dakuon' }] }
+        ],
+        n_sound: [
+          { emoji: '🐼', kana: 'ぱんだ', katakana: 'パンダ', romaji: 'PANDA', dummies: ['I', 'U', 'K'], tokens: [{ kana: 'ぱ', katakana: 'パ', romaji: 'PA', role: 'handakuon' }, { kana: 'ん', katakana: 'ン', romaji: 'N', role: 'n' }, { kana: 'だ', katakana: 'ダ', romaji: 'DA', role: 'dakuon' }] },
+          { emoji: '🍎', kana: 'りんご', romaji: 'RINGO', dummies: ['U', 'E', 'B'], tokens: [{ kana: 'り', romaji: 'RI' }, { kana: 'ん', romaji: 'N', role: 'n' }, { kana: 'ご', romaji: 'GO', role: 'dakuon' }] },
+          { emoji: '✏️', kana: 'えんぴつ', romaji: 'ENPITU', romajiHepburn: 'ENPITSU', dummies: ['A', 'O', 'K'], tokens: [{ kana: 'え', romaji: 'E' }, { kana: 'ん', romaji: 'N', role: 'n' }, { kana: 'ぴ', romaji: 'PI', role: 'handakuon' }, { kana: 'つ', romaji: 'TU', romajiHepburn: 'TSU' }] },
+          { emoji: '⛺', kana: 'てんと', katakana: 'テント', romaji: 'TENTO', dummies: ['A', 'I', 'K'], tokens: [{ kana: 'て', katakana: 'テ', romaji: 'TE' }, { kana: 'ん', katakana: 'ン', romaji: 'N', role: 'n' }, { kana: 'と', katakana: 'ト', romaji: 'TO' }] },
+          { emoji: '🍞', kana: 'ぱん', katakana: 'パン', romaji: 'PAN', noteType: 'final-n', dummies: ['E', 'O', 'T'], tokens: [{ kana: 'ぱ', katakana: 'パ', romaji: 'PA', role: 'handakuon' }, { kana: 'ん', katakana: 'ン', romaji: 'N', role: 'n' }] },
+          { emoji: '📖', kana: 'ほん', romaji: 'HON', noteType: 'final-n', dummies: ['A', 'U', 'K'], tokens: [{ kana: 'ほ', romaji: 'HO' }, { kana: 'ん', romaji: 'N', role: 'n' }] },
+          { emoji: '🍈', kana: 'めろん', katakana: 'メロン', romaji: 'MERON', noteType: 'final-n', dummies: ['A', 'U', 'K'], tokens: [{ kana: 'め', katakana: 'メ', romaji: 'ME' }, { kana: 'ろ', katakana: 'ロ', romaji: 'RO' }, { kana: 'ん', katakana: 'ン', romaji: 'N', role: 'n' }] },
+          { emoji: '🍊', kana: 'みかん', romaji: 'MIKAN', noteType: 'final-n', dummies: ['E', 'O', 'T'], tokens: [{ kana: 'み', romaji: 'MI' }, { kana: 'か', romaji: 'KA' }, { kana: 'ん', romaji: 'N', role: 'n' }] },
+          { emoji: '🎒', kana: 'かばん', romaji: 'KABAN', noteType: 'final-n', dummies: ['I', 'O', 'T'], tokens: [{ kana: 'か', romaji: 'KA' }, { kana: 'ば', romaji: 'BA', role: 'dakuon' }, { kana: 'ん', romaji: 'N', role: 'n' }] },
+          { emoji: '🐧', kana: 'ぺんぎん', katakana: 'ペンギン', romaji: 'PENGIN', noteType: 'final-n', dummies: ['A', 'O', 'K'], tokens: [{ kana: 'ぺ', katakana: 'ペ', romaji: 'PE', role: 'handakuon' }, { kana: 'ん', katakana: 'ン', romaji: 'N', role: 'n' }, { kana: 'ぎ', katakana: 'ギ', romaji: 'GI', role: 'dakuon' }, { kana: 'ん', katakana: 'ン', romaji: 'N', role: 'n' }] }
+        ],
+        sokuon: [
+          { emoji: '🚀', kana: 'ろけっと', katakana: 'ロケット', romaji: 'ROKETTO', dummies: ['A', 'I', 'U'], tokens: [{ kana: 'ろ', katakana: 'ロ', romaji: 'RO' }, { kana: 'け', katakana: 'ケ', romaji: 'KE' }, { kana: 'っ', katakana: 'ッ', romaji: 'T', role: 'sokuon' }, { kana: 'と', katakana: 'ト', romaji: 'TO', role: 'sokuon-next' }] },
+          { emoji: '⛵', kana: 'よっと', katakana: 'ヨット', romaji: 'YOTTO', dummies: ['A', 'I', 'K'], tokens: [{ kana: 'よ', katakana: 'ヨ', romaji: 'YO' }, { kana: 'っ', katakana: 'ッ', romaji: 'T', role: 'sokuon' }, { kana: 'と', katakana: 'ト', romaji: 'TO', role: 'sokuon-next' }] },
+          { emoji: '🚚', kana: 'とらっく', katakana: 'トラック', romaji: 'TORAKKU', dummies: ['I', 'E', 'N'], tokens: [{ kana: 'と', katakana: 'ト', romaji: 'TO' }, { kana: 'ら', katakana: 'ラ', romaji: 'RA' }, { kana: 'っ', katakana: 'ッ', romaji: 'K', role: 'sokuon' }, { kana: 'く', katakana: 'ク', romaji: 'KU', role: 'sokuon-next' }] },
+          { emoji: '🏫', kana: 'がっこう', romaji: 'GAKKOU', dummies: ['I', 'E', 'T'], tokens: [{ kana: 'が', romaji: 'GA', role: 'dakuon' }, { kana: 'っ', romaji: 'K', role: 'sokuon' }, { kana: 'こ', romaji: 'KO', role: 'sokuon-next' }, { kana: 'う', romaji: 'U' }] },
+          { emoji: '🦦', kana: 'らっこ', romaji: 'RAKKO', dummies: ['I', 'U', 'T'], tokens: [{ kana: 'ら', romaji: 'RA' }, { kana: 'っ', romaji: 'K', role: 'sokuon' }, { kana: 'こ', romaji: 'KO', role: 'sokuon-next' }] },
+          { emoji: '⚽', kana: 'きっく', katakana: 'キック', romaji: 'KIKKU', dummies: ['A', 'O', 'T'], tokens: [{ kana: 'き', katakana: 'キ', romaji: 'KI' }, { kana: 'っ', katakana: 'ッ', romaji: 'K', role: 'sokuon' }, { kana: 'く', katakana: 'ク', romaji: 'KU', role: 'sokuon-next' }] },
+          { emoji: '🍃', kana: 'はっぱ', romaji: 'HAPPA', dummies: ['I', 'O', 'K'], tokens: [{ kana: 'は', romaji: 'HA' }, { kana: 'っ', romaji: 'P', role: 'sokuon' }, { kana: 'ぱ', romaji: 'PA', role: 'sokuon-next' }] },
+          { emoji: '🥤', kana: 'こっぷ', katakana: 'コップ', romaji: 'KOPPU', dummies: ['A', 'I', 'T'], tokens: [{ kana: 'こ', katakana: 'コ', romaji: 'KO' }, { kana: 'っ', katakana: 'ッ', romaji: 'P', role: 'sokuon' }, { kana: 'ぷ', katakana: 'プ', romaji: 'PU', role: 'sokuon-next' }] },
+          { emoji: '🦗', kana: 'ばった', romaji: 'BATTA', dummies: ['I', 'O', 'K'], tokens: [{ kana: 'ば', romaji: 'BA', role: 'dakuon' }, { kana: 'っ', romaji: 'T', role: 'sokuon' }, { kana: 'た', romaji: 'TA', role: 'sokuon-next' }] },
+          { emoji: '🎫', kana: 'きっぷ', romaji: 'KIPPU', dummies: ['A', 'O', 'T'], tokens: [{ kana: 'き', romaji: 'KI' }, { kana: 'っ', romaji: 'P', role: 'sokuon' }, { kana: 'ぷ', romaji: 'PU', role: 'sokuon-next' }] }
+        ],
+        youon: [
+          { emoji: '🐆', kana: 'ひょう', romaji: 'HYOU', dummies: ['A', 'I', 'K'], tokens: [{ kana: 'ひょ', romaji: 'HYO', role: 'youon' }, { kana: 'う', romaji: 'U' }] },
+          { emoji: '🐉', kana: 'りゅう', romaji: 'RYUU', dummies: ['A', 'O', 'K'], tokens: [{ kana: 'りゅ', romaji: 'RYU', role: 'youon' }, { kana: 'う', romaji: 'U' }] },
+          { emoji: '🥒', kana: 'きゅうり', romaji: 'KYUURI', dummies: ['A', 'O', 'T'], tokens: [{ kana: 'きゅ', romaji: 'KYU', role: 'youon' }, { kana: 'う', romaji: 'U' }, { kana: 'り', romaji: 'RI' }] },
+          { emoji: '🥟', kana: 'ぎょうざ', romaji: 'GYOUZA', dummies: ['I', 'E', 'K'], tokens: [{ kana: 'ぎょ', romaji: 'GYO', role: 'youon' }, { kana: 'う', romaji: 'U' }, { kana: 'ざ', romaji: 'ZA', role: 'dakuon' }] },
+          { emoji: '💯', kana: 'ひゃく', romaji: 'HYAKU', dummies: ['I', 'O', 'T'], tokens: [{ kana: 'ひゃ', romaji: 'HYA', role: 'youon' }, { kana: 'く', romaji: 'KU' }] },
+          { emoji: '🧳', kana: 'りょこう', romaji: 'RYOKOU', dummies: ['A', 'I', 'S'], tokens: [{ kana: 'りょ', romaji: 'RYO', role: 'youon' }, { kana: 'こ', romaji: 'KO' }, { kana: 'う', romaji: 'U' }] },
+          { emoji: '🍵', kana: 'おちゃ', romaji: 'OTYA', romajiHepburn: 'OCHA', dummies: ['I', 'U', 'K'], tokens: [{ kana: 'お', romaji: 'O' }, { kana: 'ちゃ', romaji: 'TYA', romajiHepburn: 'CHA', role: 'youon' }] },
+          { emoji: '🍫', kana: 'ちょこ', katakana: 'チョコ', romaji: 'TYOKO', romajiHepburn: 'CHOKO', dummies: ['A', 'I', 'U'], tokens: [{ kana: 'ちょ', katakana: 'チョ', romaji: 'TYO', romajiHepburn: 'CHO', role: 'youon' }, { kana: 'こ', katakana: 'コ', romaji: 'KO' }] },
+          { emoji: '🚂', kana: 'きしゃ', romaji: 'KISYA', romajiHepburn: 'KISHA', dummies: ['O', 'U', 'T'], tokens: [{ kana: 'き', romaji: 'KI' }, { kana: 'しゃ', romaji: 'SYA', romajiHepburn: 'SHA', role: 'youon' }] },
+          { emoji: '👕', kana: 'しゃつ', katakana: 'シャツ', romaji: 'SYATU', romajiHepburn: 'SHATSU', dummies: ['I', 'O', 'K'], tokens: [{ kana: 'しゃ', katakana: 'シャ', romaji: 'SYA', romajiHepburn: 'SHA', role: 'youon' }, { kana: 'つ', katakana: 'ツ', romaji: 'TU', romajiHepburn: 'TSU' }] }
+        ]
+      }
+    };
+
+    const VARIANT_META = {
+      omote: {
+        pageTitle: 'もじあつめ パズル｜キーボードへのみち 6',
+        bannerTitle: 'もじあつめ パズル',
+        bannerPillHtml: '<span>6</span>',
+        shellBadge: '6',
+        shellTitle: 'もじあつめ パズル',
+        mascotBubble: 'マップを あるいて、たんごの ローマじを じゅんばんに あつめよう！',
+        finalBadgeHtml: '<span>6 クリア！</span>',
+        genreHeading: 'ジャンルを えらぼう',
+        changeGenreLabel: 'ジャンルを かえる',
+        obstacleEmoji: '🌳',
+        defaultGenre: 'animal',
+        genreKeys: ['animal', 'food', 'vehicle', 'school'],
+        genreOrder: ['animal', 'food', 'vehicle', 'school', 'all'],
+        genres: {
+          animal:  { icon: '🐱', label: 'どうぶつ',       previewKana: 'ねこ', previewRomaji: 'NEKO' },
+          food:    { icon: '🍎', label: 'たべもの',       previewKana: 'すし', previewRomaji: 'SUSI', previewRomajiHepburn: 'SUSHI', previewIcon: '🍣' },
+          vehicle: { icon: '🚗', label: 'のりもの',       previewKana: 'ふね', previewRomaji: 'HUNE', previewRomajiHepburn: 'FUNE',  previewIcon: '🚢' },
+          school:  { icon: '✏️', label: 'がっこう',       previewKana: 'いす', previewRomaji: 'ISU',  previewIcon: '🪑' },
+          all:     { icon: '🎲', label: 'ぜんぶミックス', previewKana: 'いろいろ', previewEmojis: ['🐱', '🍎', '🚗', '✏️'] }
+        }
+      },
+      ura: {
+        pageTitle: 'うら・もじあつめ パズル｜キーボードへのみち EX',
+        bannerTitle: 'うら・もじあつめ パズル',
+        bannerPillHtml: '<span>✨ EX</span>',
+        shellBadge: 'EX',
+        shellTitle: 'うら・もじあつめ パズル',
+        mascotBubble: '「が・ん・っ・ゃ」の ことばを じゅんばんに あつめよう！',
+        finalBadgeHtml: '<span>✨ EX クリア！</span>',
+        genreHeading: 'とくべつな おとを えらぼう',
+        changeGenreLabel: 'もんだいを かえる',
+        obstacleEmoji: '🌲',
+        defaultGenre: 'dakuon',
+        genreKeys: ['dakuon', 'n_sound', 'sokuon', 'youon'],
+        genreOrder: ['dakuon', 'n_sound', 'sokuon', 'youon', 'all'],
+        genres: {
+          dakuon:  { icon: '🚌', label: 'が〜ぱ',         previewKana: 'ばす',   previewKatakana: 'バス',   previewRomaji: 'BASU',    previewIcon: '🚌' },
+          n_sound: { icon: '🐼', label: '「ん」のことば', previewKana: 'ぱんだ', previewKatakana: 'パンダ', previewRomaji: 'PANDA',   previewIcon: '🐼' },
+          sokuon:  { icon: '🚀', label: 'ちいさい「っ」', previewKana: 'はっぱ', previewRomaji: 'HAPPA',  previewIcon: '🍃' },
+          youon:   { icon: '🍵', label: 'きゃ〜ぴゃ',     previewKana: 'おちゃ', previewRomaji: 'OTYA',   previewRomajiHepburn: 'OCHA', previewIcon: '🍵' },
+          all:     { icon: '🎲', label: 'うら ミックス',  previewKana: 'いろいろ', previewEmojis: ['🚌', '🐼', '🚀', '🍵'] }
+        }
+      }
     };
 
     function shuffleArray(list) {
@@ -1160,27 +1688,55 @@
       return arr;
     }
 
-    function buildQuestionList(genre) {
+    function buildQuestionList(variant, genre) {
+      const db = PUZZLE_DATABASES[variant] || PUZZLE_DATABASES.omote;
+      const meta = VARIANT_META[variant] || VARIANT_META.omote;
       if (genre === 'all') {
-        const genreKeys = ['animal', 'food', 'vehicle', 'school'];
+        const keys = meta.genreKeys;
         const picked = [];
         const pools = {};
-        genreKeys.forEach(key => {
-          pools[key] = shuffleArray(QUESTION_DATABASE[key]);
+        keys.forEach(key => {
+          pools[key] = shuffleArray(db[key]);
           picked.push(pools[key][0], pools[key][1]);
         });
-        shuffleArray(genreKeys).slice(0, 2).forEach(key => {
+        shuffleArray(keys).slice(0, 2).forEach(key => {
           picked.push(pools[key][2]);
         });
         return shuffleArray(picked);
       }
-      return shuffleArray(QUESTION_DATABASE[genre] || []).slice(0, 5);
+      return shuffleArray(db[genre] || []).slice(0, 5);
     }
 
     function getWordRomaji(q, style = null) {
       const mode = style || (typeof RomajiStyle !== 'undefined' ? RomajiStyle.getStyle() : 'kunrei');
       if (mode === 'hepburn' && q.romajiHepburn) return q.romajiHepburn;
       return q.romaji;
+    }
+
+    function getReadingScriptSafe() {
+      return (typeof AlphabetReading !== 'undefined' && typeof AlphabetReading.getScript === 'function')
+        ? AlphabetReading.getScript()
+        : 'katakana';
+    }
+
+    function getWordDisplayKana(q) {
+      if (!q) return '';
+      return (getReadingScriptSafe() === 'katakana' && q.katakana) ? q.katakana : q.kana;
+    }
+
+    function getTokenDisplayKana(token) {
+      if (!token) return '';
+      return (getReadingScriptSafe() === 'katakana' && token.katakana) ? token.katakana : token.kana;
+    }
+
+    function getWordTokens(q, style = null) {
+      const mode = style || (typeof RomajiStyle !== 'undefined' ? RomajiStyle.getStyle() : 'kunrei');
+      return (q.tokens || []).map(t => ({
+        kana: t.kana,
+        katakana: t.katakana || null,
+        romaji: (mode === 'hepburn' && t.romajiHepburn) ? t.romajiHepburn : t.romaji,
+        role: t.role || ''
+      }));
     }
 
     const GameSound = {
@@ -1201,15 +1757,7 @@
       speak(text) { if (this.enabled && typeof SpeechManager !== 'undefined') SpeechManager.speak(text, 'ja'); }
     };
 
-    const GENRE_ORDER = ['animal', 'food', 'vehicle', 'school', 'all'];
-    const GENRE_META = {
-      animal:  { icon: '🐱', label: 'どうぶつ',       previewKana: 'ねこ', previewRomaji: 'NEKO' },
-      food:    { icon: '🍎', label: 'たべもの',       previewKana: 'すし', previewRomaji: 'SUSI', previewRomajiHepburn: 'SUSHI', previewIcon: '🍣' },
-      vehicle: { icon: '🚗', label: 'のりもの',       previewKana: 'ふね', previewRomaji: 'HUNE', previewRomajiHepburn: 'FUNE',  previewIcon: '🚢' },
-      school:  { icon: '✏️', label: 'がっこう',       previewKana: 'ほん', previewRomaji: 'HON',  previewIcon: '📖' },
-      all:     { icon: '🎲', label: 'ぜんぶミックス', previewKana: 'いろいろ', previewEmojis: ['🐱', '🍎', '🚗', '✏️'] }
-    };
-
+    let currentVariant = 'omote';
     let selectedGenre = 'animal';
     let suggestedNextGenre = null;
     let settingSpellHint = false;
@@ -1232,20 +1780,45 @@
     let isShortestClear = false;
     let isFinalClearModal = false;
 
+    function getActiveStepId() {
+      return currentVariant === 'ura' ? 'roman_puzzle_ura' : 'roman_puzzle';
+    }
+
+    function isUraUnlockedSafe() {
+      return typeof ProgressManager !== 'undefined'
+        && typeof ProgressManager.isUraPuzzleUnlocked === 'function'
+        && ProgressManager.isUraPuzzleUnlocked();
+    }
+
+    function blurActiveElement() {
+      if (document.activeElement && typeof document.activeElement.blur === 'function') {
+        document.activeElement.blur();
+      }
+    }
+
     function setRomajiStyle(style) {
       RomajiStyle.setStyle(style);
       syncRomajiStyleUI();
     }
 
+    function setReadingScript(script) {
+      if (typeof AlphabetReading !== 'undefined' && typeof AlphabetReading.setScript === 'function') {
+        AlphabetReading.setScript(script);
+      }
+      syncReadingScriptUI();
+    }
+
     function getClearedGenres() {
+      const activeStepId = getActiveStepId();
+      const validGenres = VARIANT_META[currentVariant].genres;
       const cleared = new Set();
       try {
         if (typeof ProgressManager !== 'undefined' && typeof ProgressManager.load === 'function') {
           const data = ProgressManager.load();
           if (data && Array.isArray(data.sessions)) {
             data.sessions.forEach(s => {
-              if (s && s.stepId === 'roman_puzzle' && (Number(s.clearCount) || 0) > 0 && s.settings && s.settings.genre) {
-                if (GENRE_META[s.settings.genre]) cleared.add(s.settings.genre);
+              if (s && s.stepId === activeStepId && (Number(s.clearCount) || 0) > 0 && s.settings && s.settings.genre) {
+                if (validGenres[s.settings.genre]) cleared.add(s.settings.genre);
               }
             });
           }
@@ -1256,8 +1829,99 @@
       return cleared;
     }
 
+    function syncVariantAvailability() {
+      const unlocked = isUraUnlockedSafe();
+      const switcher = document.getElementById('pz-mode-switcher');
+      if (switcher) switcher.classList.toggle('hidden', !unlocked);
+      if (!unlocked && currentVariant === 'ura') {
+        setVariant('omote', true);
+      }
+    }
+
+    function renderGenreButtons() {
+      const vMeta = VARIANT_META[currentVariant];
+      const container = document.getElementById('genre-selector');
+      if (!container) return;
+      container.innerHTML = '';
+
+      vMeta.genreOrder.forEach(key => {
+        const gMeta = vMeta.genres[key];
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.setAttribute('data-genre', key);
+        btn.className = key === 'all' ? 'genre-btn genre-btn--wide' : 'genre-btn';
+        btn.setAttribute('aria-pressed', 'false');
+        btn.innerHTML = `<span aria-hidden="true">${gMeta.icon}</span><span>${gMeta.label}</span><span class="genre-clear-badge hidden" aria-hidden="true">⭐</span>`;
+        btn.addEventListener('click', () => selectGenre(key));
+        container.appendChild(btn);
+      });
+    }
+
+    function setVariant(nextVariant, updateUrl = true) {
+      const unlocked = isUraUnlockedSafe();
+      const target = (nextVariant === 'ura' && unlocked) ? 'ura' : 'omote';
+      currentVariant = target;
+      const isUra = target === 'ura';
+      const vMeta = VARIANT_META[target];
+
+      document.body.classList.toggle('pz-ura-mode', isUra);
+      document.title = vMeta.pageTitle;
+
+      const banner = document.getElementById('pz-banner');
+      if (banner) {
+        banner.classList.toggle('tower-card-banner--step-6', !isUra);
+        banner.classList.toggle('tower-card-banner--ura', isUra);
+      }
+      const pill = document.getElementById('pz-banner-pill');
+      if (pill) pill.innerHTML = vMeta.bannerPillHtml;
+      const title = document.getElementById('pz-banner-title');
+      if (title) title.textContent = vMeta.bannerTitle;
+
+      const shellBadge = document.querySelector('#app-shell-bar .app-shell-step-badge');
+      if (shellBadge) shellBadge.textContent = vMeta.shellBadge;
+      const shellTitle = document.querySelector('#app-shell-bar .app-shell-title');
+      if (shellTitle) shellTitle.textContent = vMeta.shellTitle;
+
+      const bubble = document.getElementById('pz-mascot-bubble');
+      if (bubble) bubble.textContent = vMeta.mascotBubble;
+
+      const genreHeading = document.getElementById('genre-heading');
+      if (genreHeading) genreHeading.textContent = vMeta.genreHeading;
+
+      const finalBadge = document.getElementById('pz-final-badge');
+      if (finalBadge) finalBadge.innerHTML = vMeta.finalBadgeHtml;
+
+      const changeGenreBtn = document.getElementById('change-genre-btn');
+      if (changeGenreBtn) changeGenreBtn.textContent = vMeta.changeGenreLabel;
+
+      document.querySelectorAll('#pz-mode-switcher .pz-mode-tab').forEach(btn => {
+        const active = btn.getAttribute('data-variant') === target;
+        btn.classList.toggle('active', active);
+        btn.setAttribute('aria-selected', String(active));
+      });
+
+      if (updateUrl && window.history && typeof window.history.replaceState === 'function') {
+        try {
+          const nextUrl = isUra ? 'roman_puzzle.html?mode=ura' : 'roman_puzzle.html';
+          window.history.replaceState(null, '', nextUrl);
+        } catch (e) {
+          // file:// 環境等で replaceState が制限される場合は無視
+        }
+      }
+
+      selectedGenre = vMeta.defaultGenre;
+      renderGenreButtons();
+      syncGenreUI(false);
+      syncRomajiStyleUI();
+      if (updateUrl) {
+        GameSound.playStep();
+        blurActiveElement();
+      }
+    }
+
     function updateGenrePreview(animate = false) {
-      const meta = GENRE_META[selectedGenre] || GENRE_META.animal;
+      const vMeta = VARIANT_META[currentVariant];
+      const meta = vMeta.genres[selectedGenre] || vMeta.genres[vMeta.defaultGenre];
       const previewBox = document.getElementById('preview-box');
       const kanaEl = document.getElementById('preview-kana');
       const keysEl = document.getElementById('preview-keys');
@@ -1275,7 +1939,10 @@
       } else {
         const style = typeof RomajiStyle !== 'undefined' ? RomajiStyle.getStyle() : 'kunrei';
         const romaji = (style === 'hepburn' && meta.previewRomajiHepburn) ? meta.previewRomajiHepburn : meta.previewRomaji;
-        kanaEl.textContent = `${meta.previewIcon || meta.icon} ${meta.previewKana}`;
+        const previewWord = (getReadingScriptSafe() === 'katakana' && meta.previewKatakana)
+          ? meta.previewKatakana
+          : meta.previewKana;
+        kanaEl.textContent = `${meta.previewIcon || meta.icon} ${previewWord}`;
         keysEl.innerHTML = '';
         romaji.split('').forEach(ch => {
           const span = document.createElement('span');
@@ -1293,12 +1960,13 @@
     }
 
     function syncGenreUI(animatePreview = false) {
+      const vMeta = VARIANT_META[currentVariant];
       const cleared = getClearedGenres();
       document.querySelectorAll('#genre-selector .genre-btn').forEach(btn => {
         const genre = btn.getAttribute('data-genre');
         const isActive = genre === selectedGenre;
         const isCleared = cleared.has(genre);
-        const meta = GENRE_META[genre];
+        const meta = vMeta.genres[genre];
         btn.classList.toggle('active', isActive);
         btn.setAttribute('aria-pressed', isActive ? 'true' : 'false');
         const badge = btn.querySelector('.genre-clear-badge');
@@ -1310,22 +1978,23 @@
 
       const countEl = document.getElementById('genre-clear-count');
       if (countEl) {
-        countEl.textContent = `⭐ ${cleared.size} / ${GENRE_ORDER.length}`;
+        countEl.textContent = `⭐ ${cleared.size} / ${vMeta.genreOrder.length}`;
       }
       updateGenrePreview(animatePreview);
     }
 
     function updateNextGenreSuggestion() {
+      const vMeta = VARIANT_META[currentVariant];
       const btn = document.getElementById('next-genre-btn');
       const labelEl = document.getElementById('next-genre-btn-label');
       if (!btn || !labelEl) return;
 
       const cleared = getClearedGenres();
-      const nextGenre = GENRE_ORDER.find(g => g !== selectedGenre && !cleared.has(g)) || null;
+      const nextGenre = vMeta.genreOrder.find(g => g !== selectedGenre && !cleared.has(g)) || null;
       suggestedNextGenre = nextGenre;
 
-      if (nextGenre && GENRE_META[nextGenre]) {
-        const meta = GENRE_META[nextGenre];
+      if (nextGenre && vMeta.genres[nextGenre]) {
+        const meta = vMeta.genres[nextGenre];
         labelEl.textContent = `${meta.icon} ${meta.label} で あそぶ`;
         btn.classList.remove('hidden');
       } else {
@@ -1334,7 +2003,8 @@
     }
 
     function playNextSuggestedGenre() {
-      if (!suggestedNextGenre || !GENRE_META[suggestedNextGenre]) {
+      const vMeta = VARIANT_META[currentVariant];
+      if (!suggestedNextGenre || !vMeta.genres[suggestedNextGenre]) {
         goToStartScreen();
         return;
       }
@@ -1351,12 +2021,45 @@
       if (hBtn) hBtn.classList.toggle('active', style === 'hepburn');
       const note = document.getElementById('pz-style-note');
       if (note) {
-        note.textContent = style === 'hepburn'
-          ? 'れい：すし ➜ SUSHI ／ ふね ➜ FUNE'
-          : 'れい：すし ➜ SUSI ／ ふね ➜ HUNE';
+        if (currentVariant === 'ura') {
+          note.textContent = style === 'hepburn'
+            ? 'れい：おちゃ ➜ OCHA ／ しゃつ ➜ SHATSU'
+            : 'れい：おちゃ ➜ OTYA ／ しゃつ ➜ SYATU';
+        } else {
+          note.textContent = style === 'hepburn'
+            ? 'れい：すし ➜ SUSHI ／ ふね ➜ FUNE'
+            : 'れい：すし ➜ SUSI ／ ふね ➜ HUNE';
+        }
       }
       updateGenrePreview(false);
       updateSettingsSummary();
+    }
+
+    function syncReadingScriptUI() {
+      const script = getReadingScriptSafe();
+      const kBtn = document.getElementById('pz-script-katakana');
+      const hBtn = document.getElementById('pz-script-hiragana');
+      if (kBtn) kBtn.classList.toggle('active', script === 'katakana');
+      if (hBtn) hBtn.classList.toggle('active', script === 'hiragana');
+      const note = document.getElementById('pz-script-note');
+      if (note) {
+        note.textContent = script === 'hiragana'
+          ? 'れい：ぱんだ ／ ばす（すべて ひらがな）'
+          : 'れい：パンダ ／ バス（かたかなごは カタカナ）';
+      }
+      updateGenrePreview(false);
+      updateSettingsSummary();
+      const gameScreen = document.getElementById('game-screen');
+      if (gameScreen && !gameScreen.classList.contains('hidden') && currentQuestions[currentIdx]) {
+        const q = currentQuestions[currentIdx];
+        document.getElementById('target-kana').textContent = getWordDisplayKana(q);
+        updateSlots();
+        const modal = document.getElementById('success-modal');
+        if (modal && !modal.classList.contains('hidden')) {
+          document.getElementById('modal-desc').textContent = `（${getWordDisplayKana(q)}）`;
+          renderModalBreakdown(q);
+        }
+      }
     }
 
     function updateSettingsSummary() {
@@ -1368,14 +2071,16 @@
       if (spellOn) hintParts.push('おてほん');
       if (guideOn) hintParts.push('ひかるガイド');
       const hintLabel = hintParts.length > 0 ? hintParts.join('+') : 'ヒントなし';
-      el.textContent = `${RomajiStyle.getLabel()} ・ ${hintLabel}`;
+      const scriptLabel = getReadingScriptSafe() === 'hiragana' ? 'ひらがな' : 'カタカナ';
+      el.textContent = `${RomajiStyle.getLabel()} ・ ${scriptLabel} ・ ${hintLabel}`;
     }
 
     function selectGenre(genre) {
-      if (!GENRE_META[genre]) return;
+      if (!VARIANT_META[currentVariant].genres[genre]) return;
       selectedGenre = genre;
       syncGenreUI(true);
       GameSound.playStep();
+      blurActiveElement();
     }
 
     function goToStartScreen() {
@@ -1385,6 +2090,7 @@
       isFinalClearModal = false;
       syncGenreUI(false);
       syncRomajiStyleUI();
+      blurActiveElement();
     }
 
     function replayGame() {
@@ -1399,23 +2105,30 @@
       sessionShortestCount = 0;
       sessionWordMistakes = {};
       isFinalClearModal = false;
-      if (typeof ProgressManager !== 'undefined') ProgressManager.markPlayed('roman_puzzle');
+
+      if (typeof ProgressManager !== 'undefined') {
+        ProgressManager.markPlayed(getActiveStepId());
+      }
       if (typeof SpeechManager !== 'undefined') SpeechManager.unlock();
       GameSound.init();
       settingSpellHint = document.getElementById('setting-spell').checked;
       settingGuideGlow = document.getElementById('setting-guide').checked;
       const styleSnapshot = RomajiStyle.getStyle();
 
-      const rawList = buildQuestionList(selectedGenre);
+      const rawList = buildQuestionList(currentVariant, selectedGenre);
       currentQuestions = rawList.map(q => ({
         emoji: q.emoji,
         kana: q.kana,
+        katakana: q.katakana || null,
         romaji: getWordRomaji(q, styleSnapshot),
+        tokens: getWordTokens(q, styleSnapshot),
+        noteType: q.noteType || null,
         dummies: [...q.dummies]
       }));
       currentIdx = 0;
 
-      const genreMeta = GENRE_META[selectedGenre] || GENRE_META.animal;
+      const vMeta = VARIANT_META[currentVariant];
+      const genreMeta = vMeta.genres[selectedGenre] || vMeta.genres[vMeta.defaultGenre];
       const playIconEl = document.getElementById('play-genre-icon');
       const playNameEl = document.getElementById('play-genre-name');
       const playBadgeEl = document.getElementById('play-stage-badge');
@@ -1427,6 +2140,7 @@
       document.getElementById('success-modal').classList.add('hidden');
       document.getElementById('game-screen').classList.remove('hidden');
 
+      blurActiveElement();
       loadStage(currentIdx);
     }
 
@@ -1434,7 +2148,7 @@
       const q = currentQuestions[index];
       document.getElementById('stage-indicator').textContent = `${index + 1} / ${currentQuestions.length}`;
       document.getElementById('target-emoji').textContent = q.emoji;
-      document.getElementById('target-kana').textContent = q.kana;
+      document.getElementById('target-kana').textContent = getWordDisplayKana(q);
       document.getElementById('target-hint').textContent = `${q.romaji.length}もじ`;
       document.getElementById('combo-badge').classList.add('hidden');
 
@@ -1485,23 +2199,48 @@
       return -1;
     }
 
-    function calculateShortestRoute(targets, dummies, obsList) {
-      let currentPos = { x: 0, y: 0 };
-      let totalDist = 0;
-      for (let i = 0; i < targets.length; i++) {
-        const target = targets[i];
-        const blockedCells = new Set();
-        obsList.forEach(o => blockedCells.add(`${o.x},${o.y}`));
-        dummies.forEach(d => blockedCells.add(`${d.x},${d.y}`));
-        for (let j = i + 1; j < targets.length; j++) {
-          blockedCells.add(`${targets[j].x},${targets[j].y}`);
+    // 同一文字タイルの順不同に対応した最短歩数計算（枝刈りDFS＋BFS）
+    function calculateShortestRoute(romaji, targets, dummies, obsList) {
+      const staticBlocked = new Set();
+      obsList.forEach(o => staticBlocked.add(`${o.x},${o.y}`));
+      dummies.forEach(d => staticBlocked.add(`${d.x},${d.y}`));
+
+      const usedIds = new Set();
+      let bestTotal = Infinity;
+
+      function dfs(stepIdx, curPos, accumDist) {
+        if (accumDist >= bestTotal) return;
+        if (stepIdx === romaji.length) {
+          bestTotal = accumDist;
+          return;
         }
-        const dist = getShortestDistance(currentPos, target, blockedCells);
-        if (dist === -1) return -1;
-        totalDist += dist;
-        currentPos = { x: target.x, y: target.y };
+        const neededChar = romaji[stepIdx];
+        const candidates = targets.filter(t => !usedIds.has(t.id) && t.char === neededChar);
+        if (candidates.length === 0) return;
+
+        candidates.sort((a, b) =>
+          (Math.abs(a.x - curPos.x) + Math.abs(a.y - curPos.y)) -
+          (Math.abs(b.x - curPos.x) + Math.abs(b.y - curPos.y))
+        );
+
+        for (const cand of candidates) {
+          const blockedCells = new Set(staticBlocked);
+          for (const t of targets) {
+            if (!usedIds.has(t.id) && t.id !== cand.id) {
+              blockedCells.add(`${t.x},${t.y}`);
+            }
+          }
+          const dist = getShortestDistance(curPos, cand, blockedCells);
+          if (dist === -1 || accumDist + dist >= bestTotal) continue;
+
+          usedIds.add(cand.id);
+          dfs(stepIdx + 1, { x: cand.x, y: cand.y }, accumDist + dist);
+          usedIds.delete(cand.id);
+        }
       }
-      return totalDist;
+
+      dfs(0, { x: 0, y: 0 }, 0);
+      return bestTotal === Infinity ? -1 : bestTotal;
     }
 
     function initMapStage(q) {
@@ -1523,27 +2262,27 @@
             availableCells.push({ x, y });
           }
         }
-        availableCells.sort(() => Math.random() - 0.5);
+        const shuffledCells = shuffleArray(availableCells);
 
         candidateTargets = [];
         q.romaji.split('').forEach((char, i) => {
-          const cell = availableCells.pop();
+          const cell = shuffledCells.pop();
           candidateTargets.push({ id: `target-${i}`, x: cell.x, y: cell.y, char, isTarget: true, targetIndex: i });
         });
 
         candidateDummies = [];
         for (let i = 0; i < dummyCount; i++) {
-          const cell = availableCells.pop();
+          const cell = shuffledCells.pop();
           candidateDummies.push({ id: `dummy-${i}`, x: cell.x, y: cell.y, char: q.dummies[i], isTarget: false, targetIndex: -1 });
         }
 
         candidateObs = [];
         const obsCount = attempt < 50 ? 2 : 0;
         for (let i = 0; i < obsCount; i++) {
-          if (availableCells.length > 0) candidateObs.push(availableCells.pop());
+          if (shuffledCells.length > 0) candidateObs.push(shuffledCells.pop());
         }
 
-        shortestSteps = calculateShortestRoute(candidateTargets, candidateDummies, candidateObs);
+        shortestSteps = calculateShortestRoute(q.romaji, candidateTargets, candidateDummies, candidateObs);
         if (shortestSteps !== -1) {
           currentMapShortestSteps = shortestSteps;
           break;
@@ -1574,6 +2313,7 @@
       const nextTargetIndex = placedSlots.findIndex(s => s === null);
       const q = currentQuestions[currentIdx];
       const nextChar = nextTargetIndex !== -1 ? q.romaji[nextTargetIndex] : null;
+      const obsEmoji = VARIANT_META[currentVariant].obstacleEmoji;
 
       for (let y = 0; y < GRID_SIZE; y++) {
         for (let x = 0; x < GRID_SIZE; x++) {
@@ -1581,13 +2321,14 @@
           cellEl.className = 'map-cell';
           if (obstacles.some(o => o.x === x && o.y === y)) {
             cellEl.classList.add('obstacle');
-            cellEl.textContent = '🌳';
+            cellEl.textContent = obsEmoji;
           }
           const item = mapItems.find(it => it.x === x && it.y === y);
           if (item) {
             cellEl.textContent = item.char;
             cellEl.classList.add('item');
-            if (settingGuideGlow && item.isTarget && item.char === nextChar && item.targetIndex === nextTargetIndex) {
+            // 同一文字が複数ある場合、未回収の同名タイルをすべて光らせる
+            if (settingGuideGlow && item.isTarget && item.char === nextChar) {
               cellEl.classList.add('next-target-pulse');
             }
           }
@@ -1671,25 +2412,120 @@
       renderMapGrid();
     }
 
+    function createSlotElement(slotIdx, q, isCompact) {
+      const item = placedSlots[slotIdx];
+      const slotEl = document.createElement('div');
+      const compactClass = isCompact ? ' pz-slot--compact' : '';
+      if (item) {
+        slotEl.className = `pz-slot${compactClass} filled`;
+        slotEl.textContent = item.char;
+      } else if (settingSpellHint) {
+        slotEl.className = `pz-slot${compactClass} hint-char`;
+        slotEl.textContent = q.romaji[slotIdx];
+      } else {
+        slotEl.className = `pz-slot${compactClass}`;
+        slotEl.textContent = '_';
+      }
+      return slotEl;
+    }
+
     function updateSlots() {
       const container = document.getElementById('slots-container');
       container.innerHTML = '';
       const q = currentQuestions[currentIdx];
-      for (let i = 0; i < q.romaji.length; i++) {
-        const item = placedSlots[i];
-        const slotEl = document.createElement('div');
-        if (item) {
-          slotEl.className = 'pz-slot filled';
-          slotEl.textContent = item.char;
-        } else if (settingSpellHint) {
-          slotEl.className = 'pz-slot hint-char';
-          slotEl.textContent = q.romaji[i];
-        } else {
-          slotEl.className = 'pz-slot';
-          slotEl.textContent = '_';
+      const isCompact = q.romaji.length >= 7;
+
+      if (settingSpellHint && Array.isArray(q.tokens) && q.tokens.length > 0) {
+        container.className = 'pz-slots-container pz-slots-container--grouped';
+        let charIdx = 0;
+        q.tokens.forEach(token => {
+          const groupEl = document.createElement('div');
+          groupEl.className = 'pz-slot-group';
+
+          const rowEl = document.createElement('div');
+          rowEl.className = 'pz-slot-group-row' + (token.role ? ` pz-slot-group-row--${token.role}` : '');
+          for (let j = 0; j < token.romaji.length; j++) {
+            rowEl.appendChild(createSlotElement(charIdx, q, isCompact));
+            charIdx++;
+          }
+
+          const kanaEl = document.createElement('span');
+          kanaEl.className = 'pz-slot-kana' + (token.role ? ` pz-slot-kana--${token.role}` : '');
+          kanaEl.textContent = getTokenDisplayKana(token);
+
+          groupEl.appendChild(rowEl);
+          groupEl.appendChild(kanaEl);
+          container.appendChild(groupEl);
+        });
+      } else {
+        container.className = 'pz-slots-container';
+        for (let i = 0; i < q.romaji.length; i++) {
+          container.appendChild(createSlotElement(i, q, isCompact));
         }
-        container.appendChild(slotEl);
       }
+    }
+
+    function renderModalBreakdown(q) {
+      const box = document.getElementById('modal-breakdown');
+      const chipsEl = document.getElementById('modal-breakdown-chips');
+      const tipEl = document.getElementById('modal-breakdown-tip');
+      const noteEl = document.getElementById('modal-input-note');
+      if (!box || !chipsEl || !tipEl || !noteEl) return;
+
+      chipsEl.innerHTML = '';
+      tipEl.classList.add('hidden');
+      tipEl.textContent = '';
+
+      if (currentVariant !== 'ura') {
+        box.classList.add('hidden');
+        noteEl.classList.add('hidden');
+        return;
+      }
+
+      box.classList.remove('hidden');
+      let sokuonChar = null;
+
+      (q.tokens || []).forEach(token => {
+        const chip = document.createElement('div');
+        chip.className = 'pz-chip' + (token.role ? ` pz-chip--${token.role}` : '');
+
+        const kanaSpan = document.createElement('span');
+        kanaSpan.className = 'pz-chip-kana';
+        kanaSpan.textContent = getTokenDisplayKana(token);
+
+        const romajiSpan = document.createElement('span');
+        romajiSpan.className = 'pz-chip-romaji';
+        if (token.role === 'sokuon') {
+          sokuonChar = token.romaji;
+          romajiSpan.textContent = token.romaji;
+        } else if (token.role === 'sokuon-next' && token.romaji.length > 0) {
+          const dupSpan = document.createElement('span');
+          dupSpan.className = 'pz-chip-dup';
+          dupSpan.textContent = token.romaji[0];
+          romajiSpan.appendChild(dupSpan);
+          romajiSpan.appendChild(document.createTextNode(token.romaji.slice(1)));
+        } else {
+          romajiSpan.textContent = token.romaji;
+        }
+
+        chip.appendChild(kanaSpan);
+        chip.appendChild(romajiSpan);
+        chipsEl.appendChild(chip);
+
+        if (token.role === 'sokuon') {
+          const arrow = document.createElement('span');
+          arrow.className = 'pz-chip-arrow';
+          arrow.textContent = '➔';
+          chipsEl.appendChild(arrow);
+        }
+      });
+
+      if (sokuonChar) {
+        tipEl.textContent = `✨「っ」は つぎの ${sokuonChar} と おなじ！`;
+        tipEl.classList.remove('hidden');
+      }
+
+      noteEl.classList.toggle('hidden', q.noteType !== 'final-n');
     }
 
     function setModalSelection(index) {
@@ -1728,15 +2564,19 @@
     }
 
     function checkAnswer() {
+      const q = currentQuestions[currentIdx];
       const assembledWord = placedSlots.map(s => s ? s.char : '').join('');
-      const targetWord = currentQuestions[currentIdx].romaji;
+      const targetWord = q.romaji;
 
       if (assembledWord === targetWord) {
         GameSound.playSuccess();
         if (typeof MicroReward !== 'undefined') MicroReward.pop(document.getElementById('slots-container'));
         document.getElementById('modal-word-display').textContent = targetWord;
-        document.getElementById('modal-desc').textContent = `（${currentQuestions[currentIdx].kana}）`;
+        document.getElementById('modal-desc').textContent = `（${getWordDisplayKana(q)}）`;
         document.getElementById('modal-step-count').textContent = stepCount;
+
+        // うらモード用の音分解チップ ＆ 語末「ん」メモ
+        renderModalBreakdown(q);
 
         const stepCard = document.getElementById('modal-step-card');
         const shortcutTip = document.getElementById('modal-shortcut-tip');
@@ -1763,6 +2603,7 @@
         const stageActions = document.getElementById('modal-stage-actions');
         const unifiedNav = document.getElementById('modal-unified-nav');
         const finalBadge = document.getElementById('pz-final-badge');
+        const feedbackSlot = document.getElementById('progress-feedback-slot');
         const isLast = currentIdx === currentQuestions.length - 1;
         isFinalClearModal = isLast;
 
@@ -1772,11 +2613,12 @@
           stageActions.classList.add('hidden');
           unifiedNav.classList.remove('hidden');
 
+          const activeStepId = getActiveStepId();
           const isPerfectRun = sessionMistakes === 0;
           const totalQ = currentQuestions.length;
           const totalAttempts = totalQ + sessionMistakes;
           const accuracy = Math.round((totalQ / Math.max(1, totalAttempts)) * 100);
-          const recRes = ProgressManager.recordSession('roman_puzzle', {
+          const recRes = ProgressManager.recordSession(activeStepId, {
             totalQuestions: totalQ,
             clearCount: totalQ,
             firstTryCorrect: Math.max(0, totalQ - Object.keys(sessionWordMistakes).length),
@@ -1790,18 +2632,18 @@
               shortestCount: sessionShortestCount,
               romajiStyle: RomajiStyle.getStyle()
             },
-            itemsTested: currentQuestions.map(q => q.kana),
+            itemsTested: currentQuestions.map(item => item.kana),
             itemMistakes: { ...sessionWordMistakes },
             allChars: selectedGenre === 'all',
             perfect: isPerfectRun
           });
-          const progressInfo = recRes ? recRes.progressInfo : ProgressManager.markCleared('roman_puzzle', { allChars: selectedGenre === 'all', perfect: isPerfectRun });
+          const progressInfo = recRes ? recRes.progressInfo : ProgressManager.markCleared(activeStepId, { allChars: selectedGenre === 'all', perfect: isPerfectRun });
           updateNextGenreSuggestion();
           if (window.ProgressUI && recRes) {
-            ProgressUI.renderGameResultBanner(document.getElementById('progress-feedback-slot'), recRes);
+            ProgressUI.renderGameResultBanner(feedbackSlot, recRes);
           }
           CelebrationManager.celebrate(progressInfo, { isPerfect: isPerfectRun });
-          AppShell.mountResultNav('#pz-result-nav-slot', 'roman_puzzle');
+          AppShell.mountResultNav('#pz-result-nav-slot', activeStepId);
         } else {
           document.getElementById('modal-title').textContent = 'だいせいかい！';
           finalBadge.classList.add('hidden');
@@ -1888,6 +2730,7 @@
     }
 
     window.addEventListener('keydown', (e) => {
+      if (e.repeat || e.ctrlKey || e.altKey || e.metaKey) return;
       if (document.getElementById('quit-modal-common')) return;
       const gameScreen = document.getElementById('game-screen');
       const startScreen = document.getElementById('start-screen');
@@ -1945,12 +2788,26 @@
       document.querySelectorAll('#setting-spell, #setting-guide').forEach(cb => {
         cb.addEventListener('change', updateSettingsSummary);
       });
-      syncGenreUI(false);
-      syncRomajiStyleUI();
-      window.addEventListener('settingsChanged', syncRomajiStyleUI);
+
+      const params = new URLSearchParams(window.location.search);
+      const initialVariant = params.get('mode') === 'ura' ? 'ura' : 'omote';
+      syncVariantAvailability();
+      setVariant(initialVariant, false);
+      syncReadingScriptUI();
+
+      window.addEventListener('settingsChanged', () => {
+        syncRomajiStyleUI();
+        syncReadingScriptUI();
+      });
       window.addEventListener('storage', () => {
+        syncVariantAvailability();
         syncGenreUI(false);
         syncRomajiStyleUI();
+        syncReadingScriptUI();
+      });
+      window.addEventListener('progressChanged', () => {
+        syncVariantAvailability();
+        syncGenreUI(false);
       });
     });
   </script>

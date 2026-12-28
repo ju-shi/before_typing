@@ -4,12 +4,12 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>ローマじ マスター｜キーボードへのみち 8</title>
-    <link rel="stylesheet" href="css/common.css?v=4.7">
-    <link rel="stylesheet" href="css/tower-theme.css?v=4.7">
-    <link rel="stylesheet" href="css/progress.css?v=4.7">
-    <script src="js/common.js?v=4.7"></script>
-    <script src="js/progress_analytics.js?v=4.7"></script>
-    <script src="js/progress_ui.js?v=4.7"></script>
+    <link rel="stylesheet" href="css/common.css?v=5.2">
+    <link rel="stylesheet" href="css/tower-theme.css?v=5.2">
+    <link rel="stylesheet" href="css/progress.css?v=5.2">
+    <script src="js/common.js?v=5.2"></script>
+    <script src="js/progress_analytics.js?v=5.2"></script>
+    <script src="js/progress_ui.js?v=5.2"></script>
     <style>
         body {
             display: flex;
@@ -136,6 +136,12 @@
         .miss-tag { display: inline-block; background: #fef3c7; border: 1px solid #f59e0b; color: #92400e; padding: 4px 10px; border-radius: 20px; margin: 4px; font-size: 13px; font-weight: bold; }
 
         /* 表／裏 モード切替タブ＆高さ統一 */
+        .r2-start-card .tower-banner-pill {
+            min-width: 72px;
+            min-height: 30px;
+            justify-content: center;
+            line-height: 1;
+        }
         .r2-start-card .tower-banner-title {
             white-space: nowrap;
             font-size: clamp(1.2rem, 4.6vw, 1.75rem);
@@ -282,11 +288,11 @@
             <div class="tower-card-body">
                 <div id="r2-mode-switcher" class="r2-mode-switcher hidden" role="tablist" aria-label="おもて・うら モードきりかえ">
                     <button type="button" class="r2-mode-tab active" data-variant="omote" role="tab" aria-selected="true" onclick="setVariant('omote')">おもて（50おん）</button>
-                    <button type="button" class="r2-mode-tab" data-variant="ura" role="tab" aria-selected="false" onclick="setVariant('ura')">✨ うら（てんてん・ゃゅょ）</button>
+                    <button type="button" class="r2-mode-tab" data-variant="ura" role="tab" aria-selected="false" onclick="setVariant('ura')">✨ うら（が・ぱ・しゃ）</button>
                 </div>
                 <div class="mascot-row">
                     <div class="mascot-avatar mascot-avatar--lg">
-                        <img src="images/tower_mascot.png" alt="ひよこ けんちくし マスコット" onerror="this.style.display='none'; this.parentElement.innerHTML='<svg width=&quot;64&quot; height=&quot;64&quot; viewBox=&quot;0 0 80 80&quot; fill=&quot;none&quot;><circle cx=&quot;40&quot; cy=&quot;46&quot; r=&quot;24&quot; fill=&quot;#FDE047&quot; stroke=&quot;#CA8A04&quot; stroke-width=&quot;3&quot;/><path d=&quot;M18 32C18 19 28 11 40 11C52 11 62 19 62 32H18Z&quot; fill=&quot;#F59E0B&quot; stroke=&quot;#92400E&quot; stroke-width=&quot;3&quot;/><rect x=&quot;13&quot; y=&quot;30&quot; width=&quot;54&quot; height=&quot;7&quot; rx=&quot;3.5&quot; fill=&quot;#FACC15&quot; stroke=&quot;#92400E&quot; stroke-width=&quot;2.5&quot;/><circle cx=&quot;31&quot; cy=&quot;45&quot; r=&quot;3.5&quot; fill=&quot;#1E293B&quot;/><circle cx=&quot;49&quot; cy=&quot;45&quot; r=&quot;3.5&quot; fill=&quot;#1E293B&quot;/><ellipse cx=&quot;40&quot; cy=&quot;52&quot; rx=&quot;6&quot; ry=&quot;4&quot; fill=&quot;#FB923C&quot;/></svg>';">
+                        <img src="images/tower_mascot.png" alt="ひよこ マスコット" onerror="this.style.display='none'; this.parentElement.innerHTML='<svg width=&quot;64&quot; height=&quot;64&quot; viewBox=&quot;0 0 80 80&quot; fill=&quot;none&quot;><circle cx=&quot;40&quot; cy=&quot;46&quot; r=&quot;24&quot; fill=&quot;#FDE047&quot; stroke=&quot;#CA8A04&quot; stroke-width=&quot;3&quot;/><path d=&quot;M18 32C18 19 28 11 40 11C52 11 62 19 62 32H18Z&quot; fill=&quot;#F59E0B&quot; stroke=&quot;#92400E&quot; stroke-width=&quot;3&quot;/><rect x=&quot;13&quot; y=&quot;30&quot; width=&quot;54&quot; height=&quot;7&quot; rx=&quot;3.5&quot; fill=&quot;#FACC15&quot; stroke=&quot;#92400E&quot; stroke-width=&quot;2.5&quot;/><circle cx=&quot;31&quot; cy=&quot;45&quot; r=&quot;3.5&quot; fill=&quot;#1E293B&quot;/><circle cx=&quot;49&quot; cy=&quot;45&quot; r=&quot;3.5&quot; fill=&quot;#1E293B&quot;/><ellipse cx=&quot;40&quot; cy=&quot;52&quot; rx=&quot;6&quot; ry=&quot;4&quot; fill=&quot;#FB923C&quot;/></svg>';">
                     </div>
                     <div id="r2-mascot-bubble" class="mascot-bubble">
                         おちてくる ひらがなを ローマじで うって、てっぺんを めざそう！
@@ -372,8 +378,8 @@
                         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
                             <span class="settings-label" style="margin-bottom:0">れんしゅうする グループ</span>
                             <div class="r2-ura-quick-actions">
-                                <button type="button" class="r2-mini-btn" onclick="selectUraGroupPreset('daku')">てんてん・まる</button>
-                                <button type="button" class="r2-mini-btn" onclick="selectUraGroupPreset('yoon')">ちいさい ゃゅょ</button>
+                                <button type="button" class="r2-mini-btn" onclick="selectUraGroupPreset('daku')">が〜ぱ</button>
+                                <button type="button" class="r2-mini-btn" onclick="selectUraGroupPreset('yoon')">きゃ〜ぴゃ</button>
                                 <button type="button" class="r2-mini-btn" onclick="selectUraGroupPreset('all')">ぜんぶ</button>
                             </div>
                         </div>
@@ -415,7 +421,7 @@
         <div class="result-card tower-result-card">
             <div class="tower-result-hero">
                 <div class="mascot-avatar mascot-avatar--sm">
-                    <img src="images/tower_mascot.png" alt="ひよこ けんちくし マスコット" onerror="this.style.display='none'; this.parentElement.innerHTML='<svg width=&quot;52&quot; height=&quot;52&quot; viewBox=&quot;0 0 80 80&quot; fill=&quot;none&quot;><circle cx=&quot;40&quot; cy=&quot;46&quot; r=&quot;24&quot; fill=&quot;#FDE047&quot; stroke=&quot;#CA8A04&quot; stroke-width=&quot;3&quot;/><path d=&quot;M18 32C18 19 28 11 40 11C52 11 62 19 62 32H18Z&quot; fill=&quot;#F59E0B&quot; stroke=&quot;#92400E&quot; stroke-width=&quot;3&quot;/><rect x=&quot;13&quot; y=&quot;30&quot; width=&quot;54&quot; height=&quot;7&quot; rx=&quot;3.5&quot; fill=&quot;#FACC15&quot; stroke=&quot;#92400E&quot; stroke-width=&quot;2.5&quot;/><circle cx=&quot;31&quot; cy=&quot;45&quot; r=&quot;3.5&quot; fill=&quot;#1E293B&quot;/><circle cx=&quot;49&quot; cy=&quot;45&quot; r=&quot;3.5&quot; fill=&quot;#1E293B&quot;/><ellipse cx=&quot;40&quot; cy=&quot;52&quot; rx=&quot;6&quot; ry=&quot;4&quot; fill=&quot;#FB923C&quot;/></svg>';">
+                    <img src="images/tower_mascot.png" alt="ひよこ マスコット" onerror="this.style.display='none'; this.parentElement.innerHTML='<svg width=&quot;52&quot; height=&quot;52&quot; viewBox=&quot;0 0 80 80&quot; fill=&quot;none&quot;><circle cx=&quot;40&quot; cy=&quot;46&quot; r=&quot;24&quot; fill=&quot;#FDE047&quot; stroke=&quot;#CA8A04&quot; stroke-width=&quot;3&quot;/><path d=&quot;M18 32C18 19 28 11 40 11C52 11 62 19 62 32H18Z&quot; fill=&quot;#F59E0B&quot; stroke=&quot;#92400E&quot; stroke-width=&quot;3&quot;/><rect x=&quot;13&quot; y=&quot;30&quot; width=&quot;54&quot; height=&quot;7&quot; rx=&quot;3.5&quot; fill=&quot;#FACC15&quot; stroke=&quot;#92400E&quot; stroke-width=&quot;2.5&quot;/><circle cx=&quot;31&quot; cy=&quot;45&quot; r=&quot;3.5&quot; fill=&quot;#1E293B&quot;/><circle cx=&quot;49&quot; cy=&quot;45&quot; r=&quot;3.5&quot; fill=&quot;#1E293B&quot;/><ellipse cx=&quot;40&quot; cy=&quot;52&quot; rx=&quot;6&quot; ry=&quot;4&quot; fill=&quot;#FB923C&quot;/></svg>';">
                 </div>
                 <div style="flex:1; min-width:0;">
                     <span id="result-crown-badge" class="tower-result-badge">
@@ -596,7 +602,7 @@ function renderPreviewBox() {
         const romaji = RomajiStyle.getKanaRomaji(kana, style);
         const keyCaps = romaji.split('').map(ch => `<span class="keycap-preview">${ch}</span>`).join('');
         const dots = URA_PREVIEW_SAMPLES.map((_, i) => `<span class="ura-preview-dot${i === idx ? ' active' : ''}"></span>`).join('');
-        box.setAttribute('aria-label', 'てんてん・まる や ちいさい ゃゅょ を キーでうつ');
+        box.setAttribute('aria-label', 'が・ぱ・しゃ の ローマじを キーでうつ');
         box.innerHTML = `
             <span class="ura-preview-anim">
                 <span class="preview-group preview-group--before">
@@ -657,7 +663,7 @@ function setVariant(nextVariant, updateUrl = true) {
     const bubble = document.getElementById('r2-mascot-bubble');
     if (bubble) {
         bubble.textContent = isUra
-            ? 'てんてん・まる・ゃゅょを すばやく うとう！'
+            ? '「が・ぱ・しゃ」を すばやく うとう！'
             : 'おちてくる ひらがなを ローマじで うって、てっぺんを めざそう！';
     }
 

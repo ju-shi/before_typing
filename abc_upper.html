@@ -4,12 +4,12 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>おおもじあて｜キーボードへのみち 4</title>
-    <link rel="stylesheet" href="css/common.css?v=4.7">
-    <link rel="stylesheet" href="css/tower-theme.css?v=4.7">
-    <link rel="stylesheet" href="css/progress.css?v=4.7">
-    <script src="js/common.js?v=4.7"></script>
-    <script src="js/progress_analytics.js?v=4.7"></script>
-    <script src="js/progress_ui.js?v=4.7"></script>
+    <link rel="stylesheet" href="css/common.css?v=5.2">
+    <link rel="stylesheet" href="css/tower-theme.css?v=5.2">
+    <link rel="stylesheet" href="css/progress.css?v=5.2">
+    <script src="js/common.js?v=5.2"></script>
+    <script src="js/progress_analytics.js?v=5.2"></script>
+    <script src="js/progress_ui.js?v=5.2"></script>
     <style>
         body {
             min-height: 100vh;
@@ -185,7 +185,7 @@
             <div class="tower-cover-body">
                 <div class="mascot-row">
                     <div class="mascot-avatar mascot-avatar--sm">
-                        <img src="images/tower_mascot.png" alt="ひよこ けんちくし マスコット" onerror="this.style.display='none';">
+                        <img src="images/tower_mascot.png" alt="ひよこ マスコット" onerror="this.style.display='none';">
                     </div>
                     <div class="mascot-bubble">こもじの カードを、おなじ おおもじの わくへ はこぼう！</div>
                 </div>
@@ -291,7 +291,7 @@
         <div id="result-screen" class="screen">
             <div class="tower-result-hero tower-result-hero--compact">
                 <div class="mascot-avatar mascot-avatar--sm">
-                    <img src="images/tower_mascot.png" alt="ひよこ けんちくし マスコット" onerror="this.style.display='none';">
+                    <img src="images/tower_mascot.png" alt="ひよこ マスコット" onerror="this.style.display='none';">
                 </div>
                 <div style="text-align:left; flex:1; min-width:0;">
                     <span class="tower-result-badge"><span>4 クリア！</span></span>
@@ -408,10 +408,21 @@
             if (window.SpeechManager) SpeechManager.unlock();
         }
 
+        function preloadCurrentList() {
+            if (!window.SpeechManager || typeof SpeechManager.preload !== 'function') return;
+            if (!Array.isArray(gameSessionList) || gameSessionList.length === 0) return;
+            if (voiceMode === 'en') {
+                SpeechManager.preload(gameSessionList, 'en');
+            } else {
+                SpeechManager.preload(gameSessionList.map(c => AlphabetReading.getSpeechJa(c)), 'ja');
+            }
+        }
+
         function setVoiceMode(mode) {
             voiceMode = mode;
             SettingsManager.set('voiceMode', mode);
             updateSettingsUI();
+            preloadCurrentList();
             if (window.SpeechManager) SpeechManager.unlock();
             SpeechManager.speak(mode === 'en' ? "Ready" : "スタート");
         }
@@ -550,6 +561,7 @@
             gameSessionList = (window.ProgressManager && typeof ProgressManager.pickAlphabetQuestions === 'function')
                 ? ProgressManager.pickAlphabetQuestions('abc_upper', totalQuestionsLimit, questionOrder)
                 : [...alpha].sort(() => Math.random() - 0.5).slice(0, totalQuestionsLimit);
+            preloadCurrentList();
             attemptsPerChar = {};
             selectedElement = null;
             selectedChar = null;
@@ -636,6 +648,7 @@
             gameSessionList = (window.ProgressManager && typeof ProgressManager.pickAlphabetQuestions === 'function')
                 ? ProgressManager.pickAlphabetQuestions('abc_upper', totalQuestionsLimit, questionOrder)
                 : [...alpha].sort(() => Math.random() - 0.5).slice(0, totalQuestionsLimit);
+            preloadCurrentList();
             attemptsPerChar = {};
             renderCollectionMap();
             startRound();

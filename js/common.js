@@ -140,7 +140,14 @@ const SettingsManager = {
         alphabetOrder: 'weak_first', // 'weak_first' (にがて・まだのもじ) / 'random'
         alphabetReadingScript: 'katakana', // 'katakana' (基本) / 'hiragana' (カタカナ未習得の子向け)
         romajiStyle: 'kunrei', // 'kunrei' (くんれいしき) / 'hepburn' (ヘボンしき)
-        mapLayouts: {}   // アプリ別 26マスコレクションマップ表示状態
+        mapLayouts: {},   // アプリ別 26マスコレクションマップ表示状態
+        roman0Config: {
+            mode: 'progress',
+            count: 10,
+            hint: true,
+            selectedRowsOmote: ['a', 'ka', 'sa', 'ta', 'na', 'ha', 'ma', 'ya', 'ra', 'wa'],
+            selectedRowsUra: ['ga', 'za', 'da', 'ba', 'pa']
+        }
     },
 
     getMapLayout(appId, fallback = 'abc') {
@@ -334,7 +341,7 @@ const GlobalSettings = {
                 <p class="global-settings-desc">すべての ゲームに まとめて はんえい されます。</p>
 
                 <div class="settings-row">
-                    <span class="settings-label">アルファベットの よみひょうき</span>
+                    <span class="settings-label">よみ・もじの ひょうき</span>
                     <div class="toggle-group">
                         <button type="button" id="gs-script-katakana" class="toggle-item" onclick="GlobalSettings.setReadingScript('katakana')">カタカナ<br><span class="gs-sub">（きほん）</span></button>
                         <button type="button" id="gs-script-hiragana" class="toggle-item" onclick="GlobalSettings.setReadingScript('hiragana')">ひらがな<br><span class="gs-sub">（まだの子むけ）</span></button>
@@ -449,7 +456,8 @@ const GlobalSettings = {
 
         const preview = document.getElementById('gs-reading-preview');
         if (preview) {
-            preview.textContent = `れい：A ➜ ${AlphabetReading.get('A', script)} ／ B ➜ ${AlphabetReading.get('B', script)}`;
+            const sampleWord = script === 'hiragana' ? 'ぱんだ' : 'パンダ';
+            preview.textContent = `れい：A ➜ ${AlphabetReading.get('A', script)} ／ ${sampleWord}`;
         }
 
         const romajiPreview = document.getElementById('gs-romaji-preview');
@@ -685,11 +693,11 @@ const CelebrationManager = {
         if (MotionUtils.prefersReducedMotion()) return;
 
         const isBig = Boolean(
-            (resultInfo && (resultInfo.isFirstClear || resultInfo.isAllJustCleared || resultInfo.justUnlockedUra || resultInfo.justUnlockedUraMaster)) ||
+            (resultInfo && (resultInfo.isFirstClear || resultInfo.isAllJustCleared || resultInfo.justUnlockedUra || resultInfo.justUnlockedUraPuzzle || resultInfo.justUnlockedUraMaster)) ||
             options.isPerfect
         );
         const colors = ['#0EA5E9', '#22C55E', '#FACC15', '#F97316', '#FB7185'];
-        const count = (resultInfo && (resultInfo.isAllJustCleared || resultInfo.justUnlockedUra || resultInfo.justUnlockedUraMaster)) ? 44 : (isBig ? 32 : 18);
+        const count = (resultInfo && (resultInfo.isAllJustCleared || resultInfo.justUnlockedUra || resultInfo.justUnlockedUraPuzzle || resultInfo.justUnlockedUraMaster)) ? 44 : (isBig ? 32 : 18);
 
         for (let i = 0; i < count; i++) {
             const c = document.createElement('div');
@@ -752,30 +760,62 @@ const ToastManager = {
 // ----------------------------------------------------
 const AudioManager = {
     ctx: null,
+    _unlocked: false,
 
     init() {
-        if (!this.ctx) {
-            this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+        try {
+            if (!this.ctx) {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                if (!AudioCtx) return null;
+                this.ctx = new AudioCtx();
+            }
+            if (this.ctx && this.ctx.state !== 'running') {
+                const p = this.ctx.resume();
+                if (p && typeof p.catch === 'function') {
+                    p.catch(() => {});
+                }
+            }
+            return this.ctx;
+        } catch (e) {
+            console.warn('Audio init error:', e);
+            return null;
         }
-        if (this.ctx && this.ctx.state === 'suspended') {
-            this.ctx.resume();
+    },
+
+    unlock() {
+        const ctx = this.init();
+        if (!ctx) return;
+        if (!this._unlocked || ctx.state !== 'running') {
+            try {
+                const buf = ctx.createBuffer(1, 1, 22050);
+                const src = ctx.createBufferSource();
+                src.buffer = buf;
+                src.connect(ctx.destination);
+                if (typeof src.start === 'function') {
+                    src.start(0);
+                }
+                this._unlocked = true;
+            } catch (e) {
+                // ignore
+            }
         }
     },
 
     playTone(freq, type = 'sine', duration = 0.2, vol = 0.1) {
         if (!SettingsManager.get('soundEnabled')) return;
-        this.init();
+        const ctx = this.init();
+        if (!ctx) return;
         try {
-            const osc = this.ctx.createOscillator();
-            const gain = this.ctx.createGain();
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
             osc.type = type;
-            osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
-            gain.gain.setValueAtTime(vol, this.ctx.currentTime);
-            gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + duration);
+            osc.frequency.setValueAtTime(freq, ctx.currentTime);
+            gain.gain.setValueAtTime(vol, ctx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
             osc.connect(gain);
-            gain.connect(this.ctx.destination);
+            gain.connect(ctx.destination);
             osc.start();
-            osc.stop(this.ctx.currentTime + duration);
+            osc.stop(ctx.currentTime + duration);
         } catch (e) {
             console.warn('Audio play error:', e);
         }
@@ -811,9 +851,14 @@ const AudioManager = {
 // ----------------------------------------------------
 const SpeechManager = {
     voices: [],
-    audioCache: {},
+    bufferCache: {},
+    bufferLoading: {},
+    webAudioUnsupported: Boolean(typeof window !== 'undefined' && window.location && window.location.protocol === 'file:'),
+    sharedAudio: null,
     missingAudioPaths: new Set(),
+    currentSource: null,
     currentAudio: null,
+    _activeUtterance: null,
     playToken: 0,
 
     // 日本語アルファベット読み（ひらがな・カタカナ）・開始合図 -> audio/ja/alphabet/{key}.mp3
@@ -958,8 +1003,20 @@ const SpeechManager = {
     },
 
     stopAudio() {
+        if (this.currentSource) {
+            try {
+                this.currentSource.onended = null;
+                this.currentSource.stop(0);
+                this.currentSource.disconnect();
+            } catch (e) {
+                // ignore
+            }
+            this.currentSource = null;
+        }
         if (this.currentAudio) {
             try {
+                this.currentAudio.onended = null;
+                this.currentAudio.onerror = null;
                 this.currentAudio.pause();
                 this.currentAudio.currentTime = 0;
             } catch (e) {
@@ -967,6 +1024,128 @@ const SpeechManager = {
             }
             this.currentAudio = null;
         }
+    },
+
+    decodeArrayBuffer(ctx, arrayBuffer) {
+        return new Promise((resolve, reject) => {
+            let settled = false;
+            const onOk = (buf) => {
+                if (settled) return;
+                settled = true;
+                resolve(buf);
+            };
+            const onErr = (err) => {
+                if (settled) return;
+                settled = true;
+                reject(err);
+            };
+            try {
+                const copy = arrayBuffer.slice(0);
+                const maybePromise = ctx.decodeAudioData(copy, onOk, onErr);
+                if (maybePromise && typeof maybePromise.then === 'function') {
+                    maybePromise.then(onOk, onErr);
+                }
+            } catch (e) {
+                onErr(e);
+            }
+        });
+    },
+
+    loadAudioBuffer(path) {
+        if (!path) return Promise.resolve(null);
+        if (Object.prototype.hasOwnProperty.call(this.bufferCache, path)) {
+            return Promise.resolve(this.bufferCache[path]);
+        }
+        if (this.bufferLoading[path]) {
+            return this.bufferLoading[path];
+        }
+        if (this.webAudioUnsupported || this.missingAudioPaths.has(path) || typeof fetch !== 'function') {
+            return Promise.resolve(null);
+        }
+        const ctx = AudioManager.init();
+        if (!ctx) {
+            return Promise.resolve(null);
+        }
+
+        const p = fetch(path)
+            .then(res => {
+                if (!res.ok) {
+                    if (res.status === 404) {
+                        this.missingAudioPaths.add(path);
+                    }
+                    return null;
+                }
+                return res.arrayBuffer();
+            })
+            .then(arr => {
+                if (!arr) return null;
+                return this.decodeArrayBuffer(ctx, arr);
+            })
+            .then(buf => {
+                if (buf) {
+                    this.bufferCache[path] = buf;
+                }
+                return buf || null;
+            })
+            .catch(() => null)
+            .then(result => {
+                delete this.bufferLoading[path];
+                return result;
+            });
+
+        this.bufferLoading[path] = p;
+        return p;
+    },
+
+    preload(texts, customLang = null) {
+        if (!Array.isArray(texts) || this.webAudioUnsupported || typeof fetch !== 'function') return;
+        const langMode = customLang || SettingsManager.load().voiceMode;
+        const seen = new Set();
+        texts.forEach(text => {
+            const audioPath = this.resolveAudioPath(text, langMode);
+            if (!audioPath || seen.has(audioPath) || this.missingAudioPaths.has(audioPath)) return;
+            if (Object.prototype.hasOwnProperty.call(this.bufferCache, audioPath)) return;
+            seen.add(audioPath);
+            this.loadAudioBuffer(audioPath);
+        });
+    },
+
+    playBuffer(buffer, token) {
+        if (!buffer || token !== this.playToken) return false;
+        const ctx = AudioManager.init();
+        if (!ctx) return false;
+
+        const startNode = () => {
+            if (token !== this.playToken) return;
+            try {
+                const src = ctx.createBufferSource();
+                src.buffer = buffer;
+                src.connect(ctx.destination);
+                src.onended = () => {
+                    if (this.currentSource === src) {
+                        this.currentSource = null;
+                    }
+                };
+                this.currentSource = src;
+                src.start(0);
+            } catch (e) {
+                if (this.currentSource) {
+                    this.currentSource = null;
+                }
+            }
+        };
+
+        if (ctx.state !== 'running' && typeof ctx.resume === 'function') {
+            const rp = ctx.resume();
+            if (rp && typeof rp.then === 'function') {
+                rp.then(startNode, startNode);
+            } else {
+                startNode();
+            }
+        } else {
+            startNode();
+        }
+        return true;
     },
 
     speakWithWebSpeech(text, langMode) {
@@ -980,6 +1159,14 @@ const SpeechManager = {
             } else if (charKey && charKey.length === 1 && charKey >= 'A' && charKey <= 'Z') {
                 speakText = charKey;
             }
+        }
+
+        try {
+            if (window.speechSynthesis.paused) {
+                window.speechSynthesis.resume();
+            }
+        } catch (e) {
+            // ignore
         }
 
         const uttr = new SpeechSynthesisUtterance(speakText);
@@ -996,32 +1183,43 @@ const SpeechManager = {
             if (jaVoice) uttr.voice = jaVoice;
         }
 
+        this._activeUtterance = uttr;
+        uttr.onend = () => {
+            if (this._activeUtterance === uttr) {
+                this._activeUtterance = null;
+            }
+        };
+        uttr.onerror = () => {
+            if (this._activeUtterance === uttr) {
+                this._activeUtterance = null;
+            }
+        };
+
         window.speechSynthesis.speak(uttr);
     },
 
-    playAudioFile(path, token, onFallback) {
-        let audio = this.audioCache[path];
-        if (!audio) {
-            audio = new Audio(path);
-            audio.preload = 'auto';
-            this.audioCache[path] = audio;
+    playSharedHtmlAudio(path, token, onFallback) {
+        if (typeof Audio === 'undefined') {
+            if (token === this.playToken) onFallback();
+            return;
         }
+        if (!this.sharedAudio) {
+            this.sharedAudio = new Audio();
+            this.sharedAudio.preload = 'auto';
+        }
+        const audio = this.sharedAudio;
 
         let fellBack = false;
-        const triggerFallback = (markMissing) => {
+        const triggerFallback = () => {
             if (fellBack || token !== this.playToken) return;
             fellBack = true;
-            if (markMissing) {
-                this.missingAudioPaths.add(path);
-                delete this.audioCache[path];
-            }
             if (this.currentAudio === audio) {
                 this.currentAudio = null;
             }
             onFallback();
         };
 
-        audio.onerror = () => triggerFallback(true);
+        audio.onerror = () => triggerFallback();
         audio.onended = () => {
             if (this.currentAudio === audio) {
                 this.currentAudio = null;
@@ -1029,6 +1227,7 @@ const SpeechManager = {
         };
 
         try {
+            audio.src = path;
             audio.currentTime = 0;
         } catch (e) {
             // ignore
@@ -1041,24 +1240,14 @@ const SpeechManager = {
                 if (err && err.name === 'AbortError') {
                     return;
                 }
-                if (err && err.name === 'NotAllowedError') {
-                    triggerFallback(false);
-                    return;
-                }
-                triggerFallback(true);
+                triggerFallback();
             });
         }
     },
 
     unlock() {
         this.initVoices();
-        AudioManager.init();
-        if ('speechSynthesis' in window) {
-            window.speechSynthesis.cancel();
-            const u = new SpeechSynthesisUtterance('');
-            u.volume = 0;
-            window.speechSynthesis.speak(u);
-        }
+        AudioManager.unlock();
     },
 
     speak(text, customLang = null) {
@@ -1071,11 +1260,35 @@ const SpeechManager = {
         const langMode = customLang || settings.voiceMode;
 
         const audioPath = this.resolveAudioPath(text, langMode);
-        if (audioPath && !this.missingAudioPaths.has(audioPath) && typeof Audio !== 'undefined') {
-            this.playAudioFile(audioPath, token, () => {
-                this.speakWithWebSpeech(text, langMode);
-            });
-            return;
+        if (audioPath && !this.missingAudioPaths.has(audioPath)) {
+            if (!this.webAudioUnsupported && typeof fetch === 'function') {
+                if (Object.prototype.hasOwnProperty.call(this.bufferCache, audioPath)) {
+                    this.playBuffer(this.bufferCache[audioPath], token);
+                    return;
+                }
+                this.loadAudioBuffer(audioPath).then(buf => {
+                    if (token !== this.playToken) return;
+                    if (buf) {
+                        this.playBuffer(buf, token);
+                        return;
+                    }
+                    if (this.missingAudioPaths.has(audioPath) || typeof Audio === 'undefined') {
+                        this.speakWithWebSpeech(text, langMode);
+                        return;
+                    }
+                    this.playSharedHtmlAudio(audioPath, token, () => {
+                        this.speakWithWebSpeech(text, langMode);
+                    });
+                });
+                return;
+            }
+
+            if (typeof Audio !== 'undefined') {
+                this.playSharedHtmlAudio(audioPath, token, () => {
+                    this.speakWithWebSpeech(text, langMode);
+                });
+                return;
+            }
         }
 
         this.speakWithWebSpeech(text, langMode);
@@ -1084,7 +1297,7 @@ const SpeechManager = {
     cancel() {
         this.playToken++;
         this.stopAudio();
-        if ('speechSynthesis' in window) {
+        if ('speechSynthesis' in window && (window.speechSynthesis.speaking || window.speechSynthesis.pending)) {
             window.speechSynthesis.cancel();
         }
     }
@@ -1304,7 +1517,7 @@ const AppShell = {
         this.bindDisclosure(btnSelector, panelSelector, 'せっていを かえる', 'せっていを とじる');
     },
 
-    mountResultNav(targetSelector, appId) {
+    mountResultNav(targetSelector, appId, options = {}) {
         const container = typeof targetSelector === 'string'
             ? document.querySelector(targetSelector)
             : targetSelector;
@@ -1314,13 +1527,18 @@ const AppShell = {
         const existing = container.querySelector('.result-nav-bar');
         if (existing) existing.remove();
 
+        const demotePrimary = Boolean(options && options.demotePrimary);
+        const primaryCls = demotePrimary ? 'result-nav-btn--secondary' : 'result-nav-btn--primary';
+
         const nav = document.createElement('div');
         nav.className = 'result-nav-bar';
 
-        if (appId === 'roman0_ura' || appId === 'roman2_ura') {
-            const omoteFile = appId === 'roman2_ura' ? 'roman2.html' : 'roman0.html';
+        if (appId === 'roman0_ura' || appId === 'roman_puzzle_ura' || appId === 'roman2_ura') {
+            const omoteFile = appId === 'roman2_ura'
+                ? 'roman2.html'
+                : (appId === 'roman_puzzle_ura' ? 'roman_puzzle.html' : 'roman0.html');
             nav.innerHTML = `
-                <a href="index.html" class="result-nav-btn result-nav-btn--primary">
+                <a href="index.html" class="result-nav-btn ${primaryCls}">
                     <span>ホームへ もどる</span>
                 </a>
                 <a href="${omoteFile}" class="result-nav-btn result-nav-btn--secondary">おもて（50おん）へ</a>
@@ -1337,7 +1555,7 @@ const AppShell = {
                 : true;
             if (isNextUnlocked) {
                 nav.innerHTML = `
-                    <a href="${next.file}" class="result-nav-btn result-nav-btn--primary">
+                    <a href="${next.file}" class="result-nav-btn ${primaryCls}">
                         <span>つぎへ：${next.title}</span>
                         ${Icons.svg('arrowRight', 16)}
                     </a>
@@ -1353,7 +1571,7 @@ const AppShell = {
                 const partner = partnerId ? CURRICULUM.find(item => item.id === partnerId) : null;
                 if (partner) {
                     nav.innerHTML = `
-                        <a href="${partner.file}" class="result-nav-btn result-nav-btn--primary">
+                        <a href="${partner.file}" class="result-nav-btn ${primaryCls}">
                             <span>つぎへ：${partner.title}</span>
                             ${Icons.svg('arrowRight', 16)}
                         </a>
@@ -1368,7 +1586,7 @@ const AppShell = {
                         : 'まえの ステップを クリアすると ひらくよ！';
                     nav.innerHTML = `
                         <div class="result-nav-lock-note">🔒 ${lockMsg}</div>
-                        <a href="index.html" class="result-nav-btn result-nav-btn--primary">
+                        <a href="index.html" class="result-nav-btn ${primaryCls}">
                             <span>ホームへ もどる</span>
                         </a>
                     `;
@@ -1376,7 +1594,7 @@ const AppShell = {
             }
         } else {
             nav.innerHTML = `
-                <a href="index.html" class="result-nav-btn result-nav-btn--primary">
+                <a href="index.html" class="result-nav-btn ${primaryCls}">
                     <span>ホームへ もどる</span>
                 </a>
             `;

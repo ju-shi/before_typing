@@ -4,12 +4,12 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>アルファベット A-Z｜キーボードへのみち 1</title>
-    <link rel="stylesheet" href="css/common.css?v=4.7">
-    <link rel="stylesheet" href="css/tower-theme.css?v=4.7">
-    <link rel="stylesheet" href="css/progress.css?v=4.7">
-    <script src="js/common.js?v=4.7"></script>
-    <script src="js/progress_analytics.js?v=4.7"></script>
-    <script src="js/progress_ui.js?v=4.7"></script>
+    <link rel="stylesheet" href="css/common.css?v=5.2">
+    <link rel="stylesheet" href="css/tower-theme.css?v=5.2">
+    <link rel="stylesheet" href="css/progress.css?v=5.2">
+    <script src="js/common.js?v=5.2"></script>
+    <script src="js/progress_analytics.js?v=5.2"></script>
+    <script src="js/progress_ui.js?v=5.2"></script>
     <style>
         body {
             min-height: 100vh;
@@ -102,7 +102,7 @@
             <div class="tower-cover-body">
                 <div class="mascot-row">
                     <div class="mascot-avatar mascot-avatar--sm">
-                        <img src="images/tower_mascot.png" alt="ひよこ けんちくし マスコット" onerror="this.style.display='none';">
+                        <img src="images/tower_mascot.png" alt="ひよこ マスコット" onerror="this.style.display='none';">
                     </div>
                     <div class="mascot-bubble">おとを きいて、ただしい アルファベットを えらぼう！</div>
                 </div>
@@ -201,7 +201,7 @@
         <div id="result-screen" class="screen">
             <div class="tower-result-hero tower-result-hero--compact">
                 <div class="mascot-avatar mascot-avatar--sm">
-                    <img src="images/tower_mascot.png" alt="ひよこ けんちくし マスコット" onerror="this.style.display='none';">
+                    <img src="images/tower_mascot.png" alt="ひよこ マスコット" onerror="this.style.display='none';">
                 </div>
                 <div style="text-align:left; flex:1; min-width:0;">
                     <span class="tower-result-badge"><span>1 クリア！</span></span>
@@ -275,6 +275,33 @@
         let isTransitioning = false; // 正解後の自動遷移ガード
         let lastMistakes = []; // リザルト画面での再描画用
         let questionOrder = SettingsManager.get('alphabetOrder') || 'weak_first';
+        let speakTimerId = null;
+
+        function clearSpeakTimer() {
+            if (speakTimerId) {
+                clearTimeout(speakTimerId);
+                speakTimerId = null;
+            }
+        }
+
+        function scheduleTargetSpeech(delayMs) {
+            clearSpeakTimer();
+            speakTimerId = setTimeout(() => {
+                speakTimerId = null;
+                if (isTransitioning || document.getElementById('quit-modal-common')) return;
+                playCurrentTarget();
+            }, delayMs);
+        }
+
+        function preloadCurrentList() {
+            if (!window.SpeechManager || typeof SpeechManager.preload !== 'function') return;
+            if (!Array.isArray(currentQuestionsList) || currentQuestionsList.length === 0) return;
+            if (voiceMode === 'native') {
+                SpeechManager.preload(currentQuestionsList, 'en');
+            } else {
+                SpeechManager.preload(currentQuestionsList.map(c => AlphabetReading.getSpeechJa(c)), 'ja');
+            }
+        }
 
         function syncClearedFromProgress() {
             if (window.ProgressManager && typeof ProgressManager.getStepAlphabetMastery === 'function') {
@@ -317,6 +344,7 @@
             // 共通設定に反映
             SettingsManager.set('voiceMode', mode === 'native' ? 'en' : 'ja');
             updateSettingsSummary();
+            preloadCurrentList();
             if (shouldSpeak) {
                 SpeechManager.unlock();
                 SpeechManager.speak(mode === 'native' ? "Ready" : "スタート");
@@ -431,6 +459,7 @@
         }
 
         function goHome() {
+            clearSpeakTimer();
             SpeechManager.cancel();
             syncClearedFromProgress();
             updateSettingsSummary();
@@ -438,6 +467,7 @@
         }
 
         function initGame() {
+            clearSpeakTimer();
             SpeechManager.unlock();
             ProgressManager.markPlayed('abc_b');
             syncClearedFromProgress();
@@ -460,6 +490,7 @@
                 currentQuestionsList = shuffled.slice(0, Math.min(totalQuestions, alphaKeys.length));
             }
             totalQuestions = currentQuestionsList.length; // 念のため実際のリストの長さで合わせる
+            preloadCurrentList();
 
             showScreen('game-screen');
             renderCollectionMap();
@@ -467,6 +498,7 @@
         }
 
         function playCurrentTarget() {
+            clearSpeakTimer();
             if (!currentTarget) return;
             if (!SoundController.isEnabled()) {
                 const msgEl = document.getElementById('status-msg');
@@ -491,6 +523,7 @@
         }
 
         function nextQuestion() {
+            clearSpeakTimer();
             if (currentQuestionIndex >= currentQuestionsList.length) {
                 return showResult();
             }
@@ -524,7 +557,7 @@
                 grid.appendChild(btn);
             });
 
-            setTimeout(playCurrentTarget, 400);
+            scheduleTargetSpeech(250);
         }
 
         function checkChoiceLock(disableAll) {
@@ -539,6 +572,7 @@
             SpeechManager.unlock();
             const msgEl = document.getElementById('status-msg');
             if (selected === currentTarget) {
+                clearSpeakTimer();
                 isTransitioning = true;
                 checkChoiceLock(true);
                 element.classList.add('correct');
@@ -582,6 +616,9 @@
                 msgEl.style.color = "var(--caution-ink)";
                 AudioManager.play('ng');
                 MicroReward.shake(element);
+                if (SoundController.isEnabled()) {
+                    scheduleTargetSpeech(350);
+                }
             }
         }
 

@@ -5,12 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>アルファベット よみ｜キーボードへのみち 2</title>
     <!-- 共通スタイルと共通JS -->
-    <link rel="stylesheet" href="css/common.css?v=4.7">
-    <link rel="stylesheet" href="css/tower-theme.css?v=4.7">
-    <link rel="stylesheet" href="css/progress.css?v=4.7">
-    <script src="js/common.js?v=4.7"></script>
-    <script src="js/progress_analytics.js?v=4.7"></script>
-    <script src="js/progress_ui.js?v=4.7"></script>
+    <link rel="stylesheet" href="css/common.css?v=5.2">
+    <link rel="stylesheet" href="css/tower-theme.css?v=5.2">
+    <link rel="stylesheet" href="css/progress.css?v=5.2">
+    <script src="js/common.js?v=5.2"></script>
+    <script src="js/progress_analytics.js?v=5.2"></script>
+    <script src="js/progress_ui.js?v=5.2"></script>
     
     <style>
         /* ゲーム独自の追加スタイルのみを定義 */
@@ -192,7 +192,7 @@
             <div class="tower-cover-body">
                 <div class="mascot-row">
                     <div class="mascot-avatar mascot-avatar--sm">
-                        <img src="images/tower_mascot.png" alt="ひよこ けんちくし マスコット" onerror="this.style.display='none';">
+                        <img src="images/tower_mascot.png" alt="ひよこ マスコット" onerror="this.style.display='none';">
                     </div>
                     <div class="mascot-bubble">アルファベットを みて、「<span id="preview-bubble-a">エー</span>」「<span id="preview-bubble-b">ビー</span>」の よみかたを えらぼう！</div>
                 </div>
@@ -298,7 +298,7 @@
         <div id="scr-result" class="screen">
             <div class="tower-result-hero tower-result-hero--compact">
                 <div class="mascot-avatar mascot-avatar--sm">
-                    <img src="images/tower_mascot.png" alt="ひよこ けんちくし マスコット" onerror="this.style.display='none';">
+                    <img src="images/tower_mascot.png" alt="ひよこ マスコット" onerror="this.style.display='none';">
                 </div>
                 <div style="text-align:left; flex:1; min-width:0;">
                     <span class="tower-result-badge"><span>2 クリア！</span></span>
@@ -548,6 +548,16 @@
 
         // DOM読み込み完了時の初期化は末尾の1か所に統合
 
+        function preloadCurrentList() {
+            if (!window.SpeechManager || typeof SpeechManager.preload !== 'function') return;
+            if (!Array.isArray(gState.questionList) || gState.questionList.length === 0) return;
+            if (voiceMode === 'native') {
+                SpeechManager.preload(gState.questionList, 'en');
+            } else {
+                SpeechManager.preload(gState.questionList.map(c => AlphabetReading.getSpeechJa(c)), 'ja');
+            }
+        }
+
         // こえのしゅるいを選択
         function setVoiceMode(mode, shouldSpeak = true) {
             voiceMode = mode;
@@ -556,6 +566,7 @@
             
             SettingsManager.set('voiceMode', mode === 'native' ? 'en' : 'ja');
             updateSettingsSummary();
+            preloadCurrentList();
             if (shouldSpeak) {
                 SpeechManager.unlock();
                 SpeechManager.speak(mode === 'native' ? "Ready" : "スタート");
@@ -611,6 +622,7 @@
                 const keys = Object.keys(alphabetReading);
                 gState.questionList = keys.sort(() => Math.random() - 0.5).slice(0, gState.maxQuestions);
             }
+            preloadCurrentList();
             
             showScreen('scr-game');
             renderCollectionMap();

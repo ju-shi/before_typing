@@ -5,12 +5,12 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>キーボードへのみち 〜A-Zからローマじマスターまで〜</title>
-    <link rel="stylesheet" href="css/common.css?v=4.7">
-    <link rel="stylesheet" href="css/tower-theme.css?v=4.7">
-    <link rel="stylesheet" href="css/progress.css?v=4.7">
-    <script src="js/common.js?v=4.7"></script>
-    <script src="js/progress_analytics.js?v=4.7"></script>
-    <script src="js/progress_ui.js?v=4.7"></script>
+    <link rel="stylesheet" href="css/common.css?v=5.2">
+    <link rel="stylesheet" href="css/tower-theme.css?v=5.2">
+    <link rel="stylesheet" href="css/progress.css?v=5.2">
+    <script src="js/common.js?v=5.2"></script>
+    <script src="js/progress_analytics.js?v=5.2"></script>
+    <script src="js/progress_ui.js?v=5.2"></script>
     <style>
         .tower-footer {
             position: relative;
@@ -236,6 +236,12 @@
                 omoteTabBg: 'linear-gradient(160deg, #B45309 0%, #D97706 100%)',
                 uraShortTitle: 'うら つなぎ'
             },
+            roman_puzzle: {
+                uraId: 'roman_puzzle_ura',
+                step: 6,
+                omoteTabBg: 'linear-gradient(160deg, #C2410C 0%, #EA580C 100%)',
+                uraShortTitle: 'うら パズル'
+            },
             roman2: {
                 uraId: 'roman2_ura',
                 step: 8,
@@ -243,11 +249,13 @@
                 uraShortTitle: 'うら マスター'
             }
         };
-        const deckFace = { roman0: 'omote', roman2: 'omote' };
+        const deckFace = { roman0: 'omote', roman_puzzle: 'omote', roman2: 'omote' };
+        let lastDeckSlide = { baseId: null, dir: null };
         let detailSlideDir = null;
 
         function getDeckBaseId(stepId) {
             if (stepId === 'roman0' || stepId === 'roman0_ura') return 'roman0';
+            if (stepId === 'roman_puzzle' || stepId === 'roman_puzzle_ura') return 'roman_puzzle';
             if (stepId === 'roman2' || stepId === 'roman2_ura') return 'roman2';
             return null;
         }
@@ -255,6 +263,9 @@
         function isDeckUnlocked(baseId) {
             if (baseId === 'roman0') {
                 return typeof ProgressManager.isUraUnlocked === 'function' && ProgressManager.isUraUnlocked();
+            }
+            if (baseId === 'roman_puzzle') {
+                return typeof ProgressManager.isUraPuzzleUnlocked === 'function' && ProgressManager.isUraPuzzleUnlocked();
             }
             if (baseId === 'roman2') {
                 return typeof ProgressManager.isUraMasterUnlocked === 'function' && ProgressManager.isUraMasterUnlocked();
@@ -269,7 +280,7 @@
             }
         }
 
-        function toggleDeckFace(baseId, forceFace = null, event = null) {
+        function toggleDeckFace(baseId, forceFace = null, event = null, slideDir = 'next') {
             if (!DECK_PAIRS[baseId] || !isDeckUnlocked(baseId)) return;
             const pair = DECK_PAIRS[baseId];
             const current = deckFace[baseId] || 'omote';
@@ -277,9 +288,12 @@
             deckFace[baseId] = next;
             selectedStepId = next === 'ura' ? pair.uraId : baseId;
             if (current !== next) {
-                detailSlideDir = next === 'ura' ? 'to-ura' : 'to-omote';
+                const resolvedDir = slideDir === 'prev' ? 'prev' : 'next';
+                lastDeckSlide = { baseId, dir: resolvedDir };
+                detailSlideDir = resolvedDir;
                 playDeckSlideSound(next === 'ura');
             } else {
+                lastDeckSlide = { baseId: null, dir: null };
                 detailSlideDir = null;
             }
 
@@ -308,7 +322,7 @@
         const STEP_META = {
             abc_b: {
                 shortTitle: 'A-Z',
-                zoneLabel: 'どだいエリア',
+                zoneLabel: 'きほん',
                 bg: '#38BDF8', tint: '#F0F9FF', accent: '#0284C7', shadow: '#0369A1',
                 bannerGrad: 'linear-gradient(135deg, #0284C7 0%, #38BDF8 100%)',
                 bannerBorder: '#0369A1',
@@ -323,7 +337,7 @@
             },
             abc_read: {
                 shortTitle: 'よみ',
-                zoneLabel: 'どだいエリア',
+                zoneLabel: 'きほん',
                 bg: '#22D3EE', tint: '#ECFEFF', accent: '#0891B2', shadow: '#0E7490',
                 bannerGrad: 'linear-gradient(135deg, #0891B2 0%, #22D3EE 100%)',
                 bannerBorder: '#0E7490',
@@ -336,7 +350,7 @@
             },
             abc_s: {
                 shortTitle: 'こもじ',
-                zoneLabel: 'どだいエリア',
+                zoneLabel: 'きほん',
                 bg: '#4ADE80', tint: '#F0FDF4', accent: '#16A34A', shadow: '#15803D',
                 bannerGrad: 'linear-gradient(135deg, #15803D 0%, #22C55E 100%)',
                 bannerBorder: '#166534',
@@ -348,7 +362,7 @@
             },
             abc_upper: {
                 shortTitle: 'おおもじ',
-                zoneLabel: 'どだいエリア',
+                zoneLabel: 'きほん',
                 bg: '#2DD4BF', tint: '#F0FDFA', accent: '#0D9488', shadow: '#0F766E',
                 bannerGrad: 'linear-gradient(135deg, #0F766E 0%, #14B8A6 100%)',
                 bannerBorder: '#115E59',
@@ -360,7 +374,7 @@
             },
             roman0: {
                 shortTitle: 'つなぎ',
-                zoneLabel: 'はしらエリア',
+                zoneLabel: 'チャレンジ',
                 bg: '#FBBF24', tint: '#FFFBEB', accent: '#B45309', shadow: '#92400E',
                 bannerGrad: 'linear-gradient(135deg, #D97706 0%, #F59E0B 100%)',
                 bannerBorder: '#92400E',
@@ -374,7 +388,7 @@
             },
             roman_puzzle: {
                 shortTitle: 'パズル',
-                zoneLabel: 'はしらエリア',
+                zoneLabel: 'チャレンジ',
                 bg: '#FB923C', tint: '#FFF7ED', accent: '#EA580C', shadow: '#C2410C',
                 bannerGrad: 'linear-gradient(135deg, #EA580C 0%, #FB923C 100%)',
                 bannerBorder: '#9A3412',
@@ -389,7 +403,7 @@
             },
             roman1: {
                 shortTitle: 'AIUEO',
-                zoneLabel: 'てっぺんエリア',
+                zoneLabel: 'てっぺん',
                 bg: '#A78BFA', tint: '#F5F3FF', accent: '#7C3AED', shadow: '#6D28D9',
                 bannerGrad: 'linear-gradient(135deg, #6D28D9 0%, #8B5CF6 100%)',
                 bannerBorder: '#5B21B6',
@@ -405,7 +419,7 @@
             },
             roman2: {
                 shortTitle: 'マスター',
-                zoneLabel: 'てっぺんエリア',
+                zoneLabel: 'てっぺん',
                 bg: '#FB7185', tint: '#FFF1F2', accent: '#E11D48', shadow: '#BE123C',
                 bannerGrad: 'linear-gradient(135deg, #E11D48 0%, #FB7185 55%, #FB923C 100%)',
                 bannerBorder: '#BE123C',
@@ -430,6 +444,22 @@
                     { type: 'key', text: 'A' },
                     { type: 'op', text: '＝' },
                     { type: 'tile', text: 'きゃ' }
+                ]
+            },
+            roman_puzzle_ura: {
+                shortTitle: 'うらパズル',
+                zoneLabel: 'ひみつの ステージ',
+                bg: '#6366F1', tint: '#EEF2FF', accent: '#4338CA', shadow: '#312E81',
+                bannerGrad: 'linear-gradient(135deg, #312E81 0%, #5B21B6 55%, #7C3AED 100%)',
+                bannerBorder: '#F59E0B',
+                preview: [
+                    { type: 'tile', text: 'はっぱ' },
+                    { type: 'op', text: '➜' },
+                    { type: 'key', text: 'H' },
+                    { type: 'key', text: 'A' },
+                    { type: 'key', text: 'P' },
+                    { type: 'key', text: 'P' },
+                    { type: 'key', text: 'A' }
                 ]
             },
             roman2_ura: {
@@ -555,6 +585,14 @@
                             <rect x="3" y="8" width="13" height="16" rx="4" fill="#4338CA" stroke="#F59E0B" stroke-width="2"/>
                             <rect x="16" y="8" width="13" height="16" rx="4" fill="#7C3AED" stroke="#F59E0B" stroke-width="2"/>
                             <path d="M16 5L17.6 9.2L22 10.6L17.6 12L16 16.2L14.4 12L10 10.6L14.4 9.2L16 5Z" fill="#FDE047" stroke="#92400E" stroke-width="1.3" stroke-linejoin="round"/>
+                        </svg>`;
+                    case 'roman_puzzle_ura':
+                        return `<svg width="30" height="30" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+                            <rect x="5" y="5" width="10" height="10" rx="3" fill="#4338CA" stroke="#F59E0B" stroke-width="1.8"/>
+                            <rect x="17" y="5" width="10" height="10" rx="3" fill="#7C3AED" stroke="#F59E0B" stroke-width="1.8"/>
+                            <rect x="5" y="17" width="10" height="10" rx="3" fill="#6366F1" stroke="#F59E0B" stroke-width="1.8"/>
+                            <rect x="17" y="17" width="10" height="10" rx="3" fill="#312E81" stroke="#F59E0B" stroke-width="1.8"/>
+                            <path d="M16 9L17.1 12.2L20.5 13.4L17.1 14.6L16 17.8L14.9 14.6L11.5 13.4L14.9 12.2L16 9Z" fill="#FDE047" stroke="#92400E" stroke-width="1.1" stroke-linejoin="round"/>
                         </svg>`;
                     case 'roman2_ura':
                         return `<svg width="30" height="30" viewBox="0 0 32 32" fill="none" aria-hidden="true">
@@ -756,7 +794,7 @@
             if (lastStepTapId === stepId && (now - lastStepTapTime) <= DOUBLE_TAP_WINDOW_MS) {
                 lastStepTapId = null;
                 lastStepTapTime = 0;
-                if (stepId === 'roman0_ura' || stepId === 'roman2_ura') {
+                if (stepId === 'roman0_ura' || stepId === 'roman_puzzle_ura' || stepId === 'roman2_ura') {
                     const ok = typeof ProgressManager.isExtraUnlocked === 'function'
                         ? ProgressManager.isExtraUnlocked(stepId)
                         : (stepId === 'roman0_ura' && typeof ProgressManager.isUraUnlocked === 'function' && ProgressManager.isUraUnlocked());
@@ -888,12 +926,15 @@
             const isAllCleared = clearedCount === total;
             const isAllPerfect = summary.perfectCount === total;
             const uraUnlocked = isDeckUnlocked('roman0');
+            const uraPuzzleUnlocked = isDeckUnlocked('roman_puzzle');
             const uraMasterUnlocked = isDeckUnlocked('roman2');
             if (!uraUnlocked) deckFace.roman0 = 'omote';
+            if (!uraPuzzleUnlocked) deckFace.roman_puzzle = 'omote';
             if (!uraMasterUnlocked) deckFace.roman2 = 'omote';
 
             const isValidSelection = CURRICULUM.some(c => c.id === selectedStepId)
                 || (uraUnlocked && selectedStepId === 'roman0_ura')
+                || (uraPuzzleUnlocked && selectedStepId === 'roman_puzzle_ura')
                 || (uraMasterUnlocked && selectedStepId === 'roman2_ura');
             if (!selectedStepId || !isValidSelection) {
                 selectedStepId = getDefaultSelectedId();
@@ -938,7 +979,7 @@
                     const statusSr = stateParts.join(' ');
                     const titleText = isLocked
                         ? (rec.lockMessageKid || 'まえの ステップを クリアすると ひらくよ')
-                        : '2かい おすと すぐ はじまるよ';
+                        : '2かい おすと すぐ ひらくよ';
 
                     // 解放済みの5F・8Fはスタイル1（横チラ見せタブ型・2枚重ねスライド行）
                     const pair = DECK_PAIRS[item.id];
@@ -971,37 +1012,42 @@
                                 ? `<span class="perfect-floor-star" aria-hidden="true">👑</span>`
                                 : (!uraRec.played ? `<span class="ura-new-sparkle" aria-hidden="true">✨</span>` : '');
                             const uraStatusSr = uraRec.perfect ? 'パーフェクト' : (uraRec.master ? 'マスター' : (uraRec.cleared ? 'クリアずみ' : (uraRec.played ? 'プレイずみ' : 'ひみつのステージ')));
+                            const slideEnterClass = (lastDeckSlide.baseId === item.id && lastDeckSlide.dir)
+                                ? (lastDeckSlide.dir === 'prev' ? ' deck-enter-from-left' : ' deck-enter-from-right')
+                                : '';
+                            const omoteFaceClass = `keytop-deck-face keytop-deck-face--omote ${isUra ? 'is-standby' : `is-active${slideEnterClass}`}`;
+                            const uraFaceClass = `keytop-deck-face keytop-deck-face--ura ${isUra ? `is-active${slideEnterClass}` : 'is-standby'}`;
 
                             return `
                                 <div class="${deckClasses.join(' ')}" data-deck-base="${item.id}" role="group" aria-label="${item.step}だんめ おもてとうら きりかえ">
                                     <div class="keytop-deck-stage">
                                         <div class="keytop-deck-track">
-                                            <div class="keytop-deck-face keytop-deck-face--omote">
+                                            <div class="${omoteFaceClass}">
                                                 <button type="button" class="${omoteMainClasses.join(' ')}" onclick="handleDeckCardClick(event, '${item.id}')" title="${titleText}" aria-pressed="${String(omoteFaceSelected)}" aria-label="${item.step}だんめ ${item.title} ${statusSr}">
                                                     <span class="keytop-row-cap">
-                                                        <span class="keytop-row-floor">${item.step}F</span>
+                                                        <span class="keytop-row-floor">${item.step}</span>
                                                         <span class="keytop-row-icon">${TowerIcons.step(item.id)}</span>
                                                         <span class="keytop-row-title">${item.title}</span>
                                                         ${badgeHtml}
                                                     </span>
                                                 </button>
-                                                <button type="button" class="deck-peek-tab deck-peek-tab--to-ura ${isMasterDeck ? 'is-master' : ''}" onclick="event.stopPropagation(); toggleDeckFace('${item.id}', 'ura', event)" aria-label="${item.step}だんめ ${uraDef.title} に きりかえる" title="クリックまたは左スワイプで うらへ">
+                                                <button type="button" class="deck-peek-tab deck-peek-tab--to-ura ${isMasterDeck ? 'is-master' : ''}" onclick="event.stopPropagation(); toggleDeckFace('${item.id}', 'ura', event, 'next')" aria-label="${item.step}だんめ ${uraDef.title} に きりかえる" title="クリックまたは左右スワイプで うらへ">
                                                     <span class="deck-peek-tab-icon" aria-hidden="true">✨</span>
-                                                    <span class="deck-peek-tab-label">うら▸</span>
+                                                    <span class="deck-peek-tab-label">うら⇄</span>
                                                 </button>
                                             </div>
-                                            <div class="keytop-deck-face keytop-deck-face--ura">
-                                                <button type="button" class="deck-peek-tab deck-peek-tab--to-omote" style="--omote-tab-bg:${pair.omoteTabBg};" onclick="event.stopPropagation(); toggleDeckFace('${item.id}', 'omote', event)" aria-label="${item.step}だんめ ${item.title} に もどす" title="クリックまたは右スワイプで おもてへ">
-                                                    <span class="deck-peek-tab-icon" aria-hidden="true">◂</span>
-                                                    <span class="deck-peek-tab-label">${item.step}F表</span>
-                                                </button>
-                                                <button type="button" class="${uraMainClasses.join(' ')}" onclick="handleDeckCardClick(event, '${pair.uraId}')" title="2かい おすと すぐ はじまるよ" aria-pressed="${String(uraFaceSelected)}" aria-label="EX ${uraDef.title} ${uraStatusSr}">
+                                            <div class="${uraFaceClass}">
+                                                <button type="button" class="${uraMainClasses.join(' ')}" onclick="handleDeckCardClick(event, '${pair.uraId}')" title="2かい おすと すぐ ひらくよ" aria-pressed="${String(uraFaceSelected)}" aria-label="EX ${uraDef.title} ${uraStatusSr}">
                                                     <span class="keytop-row-cap">
                                                         <span class="keytop-row-floor">EX</span>
                                                         <span class="keytop-row-icon">${TowerIcons.step(pair.uraId)}</span>
                                                         <span class="keytop-row-title">${pair.uraShortTitle}</span>
                                                         ${uraBadgeHtml}
                                                     </span>
+                                                </button>
+                                                <button type="button" class="deck-peek-tab deck-peek-tab--to-omote" style="--omote-tab-bg:${pair.omoteTabBg};" onclick="event.stopPropagation(); toggleDeckFace('${item.id}', 'omote', event, 'next')" aria-label="${item.step}だんめ ${item.title} に もどす" title="クリックまたは左右スワイプで おもてへ">
+                                                    <span class="deck-peek-tab-icon" aria-hidden="true">⇄</span>
+                                                    <span class="deck-peek-tab-label">${item.step}表</span>
                                                 </button>
                                             </div>
                                         </div>
@@ -1027,7 +1073,7 @@
                     return `
                         <button type="button" class="${classes.join(' ')}" onclick="handleStepClick('${item.id}', event)" title="${titleText}" aria-pressed="${String(isSelected)}" aria-label="${item.step}だんめ ${item.title} ${statusSr}">
                             <span class="keytop-row-cap">
-                                <span class="keytop-row-floor">${item.step}F</span>
+                                <span class="keytop-row-floor">${item.step}</span>
                                 <span class="keytop-row-icon">${TowerIcons.step(item.id)}</span>
                                 <span class="keytop-row-title">${item.title}</span>
                                 ${badgeHtml}
@@ -1045,14 +1091,15 @@
                     <div class="tower-crown-row ${isAllCleared ? 'tower-crown-row--complete' : ''}">
                         <div class="tower-crown-mini ${isAllCleared ? 'tower-crown-mini--complete' : ''} ${isAllPerfect ? 'tower-crown-mini--perfect' : ''}">
                             ${TowerIcons.crown(22, !isAllCleared)}
-                            <span>${isAllPerfect ? '🌈 8だん パーフェクト！' : (isAllCleared ? '8だん かんせい！' : '8だんで タワー かんせい！')}</span>
+                            <span>${isAllPerfect ? '🌈 8だん パーフェクト！' : (isAllCleared ? '8だん のぼったよ！' : '8だん のぼって ゴール！')}</span>
                         </div>
-                        ${isAllCleared ? `<span class="tower-summit-walker" role="img" aria-label="${isAllPerfect ? '全8だん パーフェクト！ レインボーダンス！' : 'タワーの てっぺんに とうたつ！'}">${TowerIcons.walkerKidSummit(isAllPerfect)}</span>` : ''}
+                        ${isAllCleared ? `<span class="tower-summit-walker" role="img" aria-label="${isAllPerfect ? '全8だん パーフェクト！ レインボーダンス！' : 'かいだんの てっぺんに とうたつ！'}">${TowerIcons.walkerKidSummit(isAllPerfect)}</span>` : ''}
                     </div>
                     <div class="tower-stack">${rowsHtml}</div>
-                    <div class="tower-ground-mini"><span>タイピングの どだい</span></div>
+                    <div class="tower-ground-mini"><span>ここから スタート！</span></div>
                 `;
 
+                lastDeckSlide = { baseId: null, dir: null };
                 bindDeckPointerGestures();
             }
 
@@ -1083,10 +1130,10 @@
                 }
 
                 detailCard.classList.remove('detail-slide-from-right', 'detail-slide-from-left');
-                if (detailSlideDir === 'to-ura') {
+                if (detailSlideDir === 'next') {
                     void detailCard.offsetWidth;
                     detailCard.classList.add('detail-slide-from-right');
-                } else if (detailSlideDir === 'to-omote') {
+                } else if (detailSlideDir === 'prev') {
                     void detailCard.offsetWidth;
                     detailCard.classList.add('detail-slide-from-left');
                 }
@@ -1111,7 +1158,7 @@
                 );
 
                 let statusPill = isSelectedExtra ? '✨ ひみつの チャレンジ' : 'さきどり チャレンジ';
-                const ctaLabel = 'はじめる';
+                const ctaLabel = 'これにする';
                 if (isLocked) {
                     statusPill = '🔒 まだ ひらいて いないよ';
                 } else if (rec.perfect) {
@@ -1144,7 +1191,7 @@
                 } else if (detailEv.playCount > 0) {
                     const remText = (!rec.cleared && rec.remainingLettersCount !== null && rec.remainingLettersCount > 0)
                         ? ` ・ のこり ${rec.remainingLettersCount}もじで クリア！`
-                        : (isSelectedExtra ? ` ・ ${detailEv.clearedGroupsCount}/8グループ クリア` : '');
+                        : (isSelectedExtra && selectedItem.id !== 'roman_puzzle_ura' ? ` ・ ${detailEv.clearedGroupsCount}/8グループ クリア` : '');
                     detailStats = `${detailEv.playCount}かい${detailEv.bestAccuracy > 0 ? ` ・ さいこう ${detailEv.bestAccuracy}%` : ''}${remText}`;
                 } else {
                     detailStats = detailEv.step.passHintKid;
@@ -1158,16 +1205,28 @@
                 const ctaHtml = isLocked
                     ? `<div class="step-detail-cta--locked" aria-disabled="true">
                             <span>🔒 ${rec.lockMessageKid || 'まえの ステップを クリアすると ひらくよ！'}</span>
-                            ${nextStep ? `<button type="button" class="step-detail-back-open-btn" onclick="selectStep('${nextStep.id}')">いま ひらいている ${nextStep.step}F へ</button>` : ''}
+                            ${nextStep ? `<button type="button" class="step-detail-back-open-btn" onclick="selectStep('${nextStep.id}')">いま ひらいている ${nextStep.step}だんめ へ</button>` : ''}
                        </div>`
                     : `<a href="${selectedItem.file}" class="step-detail-cta">
-                            ${Icons.svg('play', 20)}
                             <span>${ctaLabel}</span>
+                            ${Icons.svg('arrowRight', 20)}
                        </a>`;
 
-                const zonePillLabel = isSelectedExtra ? `EX・${meta.zoneLabel}` : `${selectedItem.step}F・${meta.zoneLabel}`;
-                const detailSwitchBtnHtml = hasDeck
-                    ? `<button type="button" class="detail-switch-btn ${isSelectedExtra ? '' : 'detail-switch-btn--to-ura'}" onclick="toggleDeckFace('${deckBaseId}', '${isSelectedExtra ? 'omote' : 'ura'}', event)" aria-label="${isSelectedExtra ? 'おもて' : 'うら'} に きりかえる">${isSelectedExtra ? '◂ おもてへ' : '✨ うらへ ▸'}</button>`
+                const zonePillLabel = isSelectedExtra ? `EX・${meta.zoneLabel}` : `${selectedItem.step}だんめ・${meta.zoneLabel}`;
+                const deckPair = deckBaseId ? DECK_PAIRS[deckBaseId] : null;
+                const isMasterDeck = deckBaseId === 'roman2';
+                const detailSwitchBtnHtml = (hasDeck && deckPair)
+                    ? (isSelectedExtra
+                        ? `<button type="button" class="detail-switch-tab detail-switch-tab--to-omote" style="--omote-tab-bg:${deckPair.omoteTabBg};" onclick="toggleDeckFace('${deckBaseId}', 'omote', event, 'next')" aria-label="おもて に きりかえる" title="クリックまたは左右スワイプで おもてへ">
+                                <span class="detail-switch-tab-icon" aria-hidden="true">⇄</span>
+                                <span class="detail-switch-tab-label">おもて</span>
+                                <span class="detail-switch-tab-sub" aria-hidden="true">${deckPair.step}</span>
+                           </button>`
+                        : `<button type="button" class="detail-switch-tab detail-switch-tab--to-ura ${isMasterDeck ? 'is-master' : ''}" onclick="toggleDeckFace('${deckBaseId}', 'ura', event, 'next')" aria-label="うら に きりかえる" title="クリックまたは左右スワイプで うらへ">
+                                <span class="detail-switch-tab-icon" aria-hidden="true">✨</span>
+                                <span class="detail-switch-tab-label">うら</span>
+                                <span class="detail-switch-tab-sub" aria-hidden="true">⇄</span>
+                           </button>`)
                     : '';
                 stopUraPreviewLoop();
                 const isUraPreview = selectedItem.id === 'roman0_ura' || selectedItem.id === 'roman2_ura';
@@ -1176,18 +1235,18 @@
                     : renderPreviewChips(meta);
 
                 detailCard.innerHTML = `
-                    <div class="step-detail-banner">
-                        <div class="step-detail-banner-left">
-                            <div class="step-detail-pills">
-                                <span class="step-detail-zone-pill">${zonePillLabel}</span>
-                                <span class="step-detail-status-pill">${statusPill}</span>
+                    <div class="step-detail-banner ${hasDeck ? 'step-detail-banner--has-tab' : ''}">
+                        <div class="step-detail-banner-main">
+                            <div class="step-detail-banner-left">
+                                <div class="step-detail-pills">
+                                    <span class="step-detail-zone-pill">${zonePillLabel}</span>
+                                    <span class="step-detail-status-pill">${statusPill}</span>
+                                </div>
+                                <h2 class="step-detail-title">${selectedItem.title}</h2>
                             </div>
-                            <h2 class="step-detail-title">${selectedItem.title}</h2>
-                        </div>
-                        <div class="detail-banner-right">
                             <div class="step-detail-icon-wrap">${TowerIcons.step(selectedItem.id)}</div>
-                            ${detailSwitchBtnHtml}
                         </div>
+                        ${detailSwitchBtnHtml}
                     </div>
                     <div class="step-detail-body">
                         <div class="step-detail-meta-row">
@@ -1225,17 +1284,17 @@
             if (clearedCard) {
                 let mascotMsg = '';
                 if (summary.playedCount === 0) {
-                    mascotMsg = 'ひだりの 1F から タワーを つみあげよう！ あそぶと あしあとが ふえていくよ！';
+                    mascotMsg = 'ひだりの 1だんめ から のぼっていこう！ あそぶと あしあとが ふえていくよ！';
                 } else if (clearedCount === 0) {
                     mascotMsg = `${summary.playedCount}だん あそんだね！ さいごまで クリアして ほしを ゲットしよう！`;
                 } else if (isAllCleared && summary.perfectCount === total) {
-                    mascotMsg = '全8だん パーフェクト！ さいきょうの タワーが かんせい したよ！';
+                    mascotMsg = '全8だん パーフェクト！ てっぺんまで ぜんぶ かんぺき だよ！';
                 } else if (isAllCleared && summary.masterCount === total) {
                     mascotMsg = '全8だん マスター！ すごい！ つぎは ぜんはんい ノーミス（パーフェクト）にも ちょうせんしよう！';
                 } else if (isAllCleared) {
                     mascotMsg = '8だん クリア おめでとう！ つぎは「ぜんぶのもじ」や「マスター」を めざそう！';
                 } else {
-                    mascotMsg = `${clearedCount}だん クリア！ つぎは ${nextStep.step}F「${nextStep.title}」に チャレンジしよう！`;
+                    mascotMsg = `${clearedCount}だん クリア！ つぎは ${nextStep.step}だんめ「${nextStep.title}」に チャレンジしよう！`;
                 }
 
                 const slotsHtml = CURRICULUM.map(item => {
@@ -1263,8 +1322,8 @@
 
                     const statusSr = `${rec.played ? 'プレイずみ ' : ''}${rec.cleared ? 'クリア ' : ''}${rec.allChars ? 'ぜんぶのもじ ' : ''}${rec.perfect ? 'パーフェクト' : (rec.master ? 'マスター' : '')}`.trim() || 'まだ';
                     return `
-                        <button type="button" class="${cls.join(' ')}" style="--slot-bg:${meta.bg}; --slot-tint:${meta.tint}; --slot-shadow:${meta.shadow};" onclick="handleStepClick('${item.id}', event)" aria-label="${item.step}F ${item.title} ${statusSr}">
-                            <span class="medal-slot-floor"><span>${item.step}F ${meta.shortTitle}</span></span>
+                        <button type="button" class="${cls.join(' ')}" style="--slot-bg:${meta.bg}; --slot-tint:${meta.tint}; --slot-shadow:${meta.shadow};" onclick="handleStepClick('${item.id}', event)" aria-label="${item.step}だんめ ${item.title} ${statusSr}">
+                            <span class="medal-slot-floor"><span>${item.step} ${meta.shortTitle}</span></span>
                             <span class="medal-pips" aria-hidden="true">
                                 <span class="medal-pip medal-pip--play ${rec.played ? 'on' : ''}"></span>
                                 <span class="medal-pip medal-pip--clear ${rec.cleared ? 'on' : ''}"></span>
@@ -1300,7 +1359,7 @@
                         <div class="cleared-summary-body-inner">
                             <div class="mascot-row">
                                 <div class="mascot-avatar mascot-avatar--sm">
-                                    <img src="images/tower_mascot.png" alt="ひよこ けんちくし マスコット" onerror="this.style.display='none'; this.parentElement.innerHTML = TowerIcons.mascotFallback();">
+                                    <img src="images/tower_mascot.png" alt="ひよこ マスコット" onerror="this.style.display='none'; this.parentElement.innerHTML = TowerIcons.mascotFallback();">
                                 </div>
                                 <div class="mascot-bubble">${mascotMsg}</div>
                             </div>
@@ -1375,6 +1434,7 @@
                     deck.querySelectorAll('.keytop-deck-face').forEach(el => {
                         el.classList.remove('is-dragging');
                         el.style.transform = '';
+                        el.style.opacity = '';
                     });
                 };
 
@@ -1409,16 +1469,22 @@
                     const omote = deck.querySelector('.keytop-deck-face--omote');
                     const ura = deck.querySelector('.keytop-deck-face--ura');
                     if (omote && ura) {
-                        omote.classList.add('is-dragging');
-                        ura.classList.add('is-dragging');
-                        if (!isUra) {
-                            const shift = dx < 0 ? Math.max(dx, -width) : dx * 0.18;
-                            omote.style.transform = `translateX(${shift}px)`;
-                            ura.style.transform = `translateX(${width + shift}px)`;
+                        const activeEl = isUra ? ura : omote;
+                        const standbyEl = isUra ? omote : ura;
+                        activeEl.classList.remove('deck-enter-from-right', 'deck-enter-from-left');
+                        standbyEl.classList.remove('deck-enter-from-right', 'deck-enter-from-left');
+                        activeEl.classList.add('is-dragging');
+                        standbyEl.classList.add('is-dragging');
+                        activeEl.style.opacity = '1';
+                        standbyEl.style.opacity = '1';
+                        if (dx < 0) {
+                            const shift = Math.max(dx, -width);
+                            activeEl.style.transform = `translateX(${shift}px)`;
+                            standbyEl.style.transform = `translateX(${width + shift}px)`;
                         } else {
-                            const shift = dx > 0 ? Math.min(dx, width) : dx * 0.18;
-                            ura.style.transform = `translateX(${shift}px)`;
-                            omote.style.transform = `translateX(${-width + shift}px)`;
+                            const shift = Math.min(dx, width);
+                            activeEl.style.transform = `translateX(${shift}px)`;
+                            standbyEl.style.transform = `translateX(${-width + shift}px)`;
                         }
                     }
                 });
@@ -1439,12 +1505,13 @@
                     });
 
                     const isUra = (deckFace[baseId] || 'omote') === 'ura';
+                    const nextFace = isUra ? 'omote' : 'ura';
                     const isQuickFlick = elapsed < 260 && Math.abs(dx) >= 22;
                     const passedThreshold = Math.abs(dx) >= 36 || isQuickFlick;
-                    if (passedThreshold && !isUra && dx < 0) {
-                        toggleDeckFace(baseId, 'ura', e);
-                    } else if (passedThreshold && isUra && dx > 0) {
-                        toggleDeckFace(baseId, 'omote', e);
+                    if (passedThreshold && dx < 0) {
+                        toggleDeckFace(baseId, nextFace, e, 'next');
+                    } else if (passedThreshold && dx > 0) {
+                        toggleDeckFace(baseId, nextFace, e, 'prev');
                     }
                 };
 
@@ -1476,9 +1543,9 @@
                 if (Math.abs(dx) < 42 || Math.abs(dx) <= Math.abs(dy)) return;
                 const baseId = getDeckBaseId(selectedStepId);
                 if (!baseId || !isDeckUnlocked(baseId)) return;
-                const isUra = (deckFace[baseId] || 'omote') === 'ura';
-                if (!isUra && dx < 0) toggleDeckFace(baseId, 'ura');
-                else if (isUra && dx > 0) toggleDeckFace(baseId, 'omote');
+                const nextFace = (deckFace[baseId] || 'omote') === 'ura' ? 'omote' : 'ura';
+                if (dx < 0) toggleDeckFace(baseId, nextFace, null, 'next');
+                else toggleDeckFace(baseId, nextFace, null, 'prev');
             });
             wrap.addEventListener('pointercancel', () => { tracking = false; });
         }
@@ -1498,9 +1565,9 @@
                 if (document.querySelector('.pui-overlay, .modal-overlay')) return;
                 const baseId = getDeckBaseId(selectedStepId);
                 if (!baseId || !isDeckUnlocked(baseId)) return;
-                const isUra = (deckFace[baseId] || 'omote') === 'ura';
-                if (e.key === 'ArrowRight' && !isUra) toggleDeckFace(baseId, 'ura');
-                else if (e.key === 'ArrowLeft' && isUra) toggleDeckFace(baseId, 'omote');
+                const nextFace = (deckFace[baseId] || 'omote') === 'ura' ? 'omote' : 'ura';
+                if (e.key === 'ArrowRight') toggleDeckFace(baseId, nextFace, null, 'next');
+                else if (e.key === 'ArrowLeft') toggleDeckFace(baseId, nextFace, null, 'prev');
             });
             renderHome();
             SoundController.updateAllUI();
