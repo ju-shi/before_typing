@@ -263,7 +263,7 @@
             step: 'EX',
             file: 'roman_puzzle.html?mode=ura',
             title: 'うら・もじあつめ パズル',
-            desc: '「が・ん・っ・ゃ」で たんごをつくる',
+            desc: '「が・ん・っ・ゃ」で ことばをつくる',
             shortName: 'うらパズル',
             device: 'keyboard',
             phase: 2,

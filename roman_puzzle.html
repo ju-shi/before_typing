@@ -179,6 +179,13 @@
       flex-wrap: nowrap;
       gap: 8px;
       white-space: nowrap;
+      min-height: 76px;
+    }
+
+    .pz-start-card .ura-preview-anim {
+      flex-wrap: nowrap;
+      white-space: nowrap;
+      gap: 8px;
     }
 
     .pz-start-card .kana-tile-preview {
@@ -1220,6 +1227,10 @@
         flex-wrap: nowrap;
         gap: 6px;
         padding: 10px 8px;
+        min-height: 68px;
+      }
+      .pz-start-card .ura-preview-anim {
+        gap: 6px;
       }
       .pz-start-card .kana-tile-preview {
         font-size: 16px;
@@ -1341,9 +1352,9 @@
         <div class="mascot-avatar mascot-avatar--sm">
           <img src="images/tower_mascot.png" alt="ひよこ マスコット" onerror="this.style.display='none';">
         </div>
-        <div id="pz-mascot-bubble" class="mascot-bubble">マップを あるいて、たんごの ローマじを じゅんばんに あつめよう！</div>
+        <div id="pz-mascot-bubble" class="mascot-bubble">マップを あるいて、ことばの ローマじを じゅんばんに あつめよう！</div>
       </div>
-      <div class="tower-preview-box" id="preview-box" aria-label="たんごの もじを じゅんばんに あつめる">
+      <div class="tower-preview-box" id="preview-box" aria-label="ことばの もじを じゅんばんに あつめる">
         <span class="preview-group preview-group--before">
           <span class="kana-tile-preview kana-tile-preview--step-6" id="preview-kana">🐱 ねこ</span>
         </span>
@@ -1639,7 +1650,7 @@
         bannerPillHtml: '<span>6</span>',
         shellBadge: '6',
         shellTitle: 'もじあつめ パズル',
-        mascotBubble: 'マップを あるいて、たんごの ローマじを じゅんばんに あつめよう！',
+        mascotBubble: 'マップを あるいて、ことばの ローマじを じゅんばんに あつめよう！',
         finalBadgeHtml: '<span>6 クリア！</span>',
         genreHeading: 'ジャンルを えらぼう',
         changeGenreLabel: 'ジャンルを かえる',
@@ -1670,11 +1681,69 @@
         genreKeys: ['dakuon', 'n_sound', 'sokuon', 'youon'],
         genreOrder: ['dakuon', 'n_sound', 'sokuon', 'youon', 'all'],
         genres: {
-          dakuon:  { icon: '🚌', label: 'が〜ぱ',         previewKana: 'ばす',   previewKatakana: 'バス',   previewRomaji: 'BASU',    previewIcon: '🚌' },
-          n_sound: { icon: '🐼', label: '「ん」のことば', previewKana: 'ぱんだ', previewKatakana: 'パンダ', previewRomaji: 'PANDA',   previewIcon: '🐼' },
-          sokuon:  { icon: '🚀', label: 'ちいさい「っ」', previewKana: 'はっぱ', previewRomaji: 'HAPPA',  previewIcon: '🍃' },
-          youon:   { icon: '🍵', label: 'きゃ〜ぴゃ',     previewKana: 'おちゃ', previewRomaji: 'OTYA',   previewRomajiHepburn: 'OCHA', previewIcon: '🍵' },
-          all:     { icon: '🎲', label: 'うら ミックス',  previewKana: 'いろいろ', previewEmojis: ['🚌', '🐼', '🚀', '🍵'] }
+          dakuon: {
+            icon: '🚌',
+            label: 'が〜ぱ',
+            previewKana: 'ばす',
+            previewKatakana: 'バス',
+            previewRomaji: 'BASU',
+            previewIcon: '🚌',
+            previewSamples: [
+              { icon: '🚌', kana: 'ばす', katakana: 'バス', romaji: 'BASU' },
+              { icon: '🦛', kana: 'かば', romaji: 'KABA' },
+              { icon: '🍕', kana: 'ぴざ', katakana: 'ピザ', romaji: 'PIZA' }
+            ]
+          },
+          n_sound: {
+            icon: '🐼',
+            label: '「ん」のことば',
+            previewKana: 'ぱんだ',
+            previewKatakana: 'パンダ',
+            previewRomaji: 'PANDA',
+            previewIcon: '🐼',
+            previewSamples: [
+              { icon: '🐼', kana: 'ぱんだ', katakana: 'パンダ', romaji: 'PANDA' },
+              { icon: '🍎', kana: 'りんご', romaji: 'RINGO' },
+              { icon: '📖', kana: 'ほん', romaji: 'HON' }
+            ]
+          },
+          sokuon: {
+            icon: '🚀',
+            label: 'ちいさい「っ」',
+            previewKana: 'はっぱ',
+            previewRomaji: 'HAPPA',
+            previewIcon: '🍃',
+            previewSamples: [
+              { icon: '🍃', kana: 'はっぱ', romaji: 'HAPPA' },
+              { icon: '⛵', kana: 'よっと', katakana: 'ヨット', romaji: 'YOTTO' },
+              { icon: '🦦', kana: 'らっこ', romaji: 'RAKKO' }
+            ]
+          },
+          youon: {
+            icon: '🍵',
+            label: 'きゃ〜ぴゃ',
+            previewKana: 'おちゃ',
+            previewRomaji: 'OTYA',
+            previewRomajiHepburn: 'OCHA',
+            previewIcon: '🍵',
+            previewSamples: [
+              { icon: '🍵', kana: 'おちゃ', romaji: 'OTYA', romajiHepburn: 'OCHA' },
+              { icon: '🍫', kana: 'ちょこ', katakana: 'チョコ', romaji: 'TYOKO', romajiHepburn: 'CHOKO' },
+              { icon: '🚂', kana: 'きしゃ', romaji: 'KISYA', romajiHepburn: 'KISHA' }
+            ]
+          },
+          all: {
+            icon: '🎲',
+            label: 'うら ミックス',
+            previewKana: 'いろいろ',
+            previewEmojis: ['🚌', '🐼', '🚀', '🍵'],
+            previewSamples: [
+              { icon: '🚌', kana: 'ばす', katakana: 'バス', romaji: 'BASU' },
+              { icon: '🐼', kana: 'ぱんだ', katakana: 'パンダ', romaji: 'PANDA' },
+              { icon: '🍃', kana: 'はっぱ', romaji: 'HAPPA' },
+              { icon: '🍵', kana: 'おちゃ', romaji: 'OTYA', romajiHepburn: 'OCHA' }
+            ]
+          }
         }
       }
     };
@@ -1779,6 +1848,43 @@
     let modalSelectedOption = 0;
     let isShortestClear = false;
     let isFinalClearModal = false;
+    let uraPreviewIndex = 0;
+    let uraPreviewTimerId = null;
+
+    function stopUraPreviewLoop() {
+      if (uraPreviewTimerId) {
+        clearInterval(uraPreviewTimerId);
+        uraPreviewTimerId = null;
+      }
+    }
+
+    function getActiveUraPreviewSamples() {
+      if (currentVariant !== 'ura') return null;
+      const gMeta = VARIANT_META.ura.genres[selectedGenre];
+      return (gMeta && Array.isArray(gMeta.previewSamples) && gMeta.previewSamples.length > 0)
+        ? gMeta.previewSamples
+        : null;
+    }
+
+    function startUraPreviewLoop() {
+      stopUraPreviewLoop();
+      if (currentVariant !== 'ura') return;
+      if (typeof MotionUtils !== 'undefined' && MotionUtils.prefersReducedMotion()) return;
+      const startScreen = document.getElementById('start-screen');
+      if (!startScreen || startScreen.classList.contains('hidden')) return;
+      const samples = getActiveUraPreviewSamples();
+      if (!samples || samples.length < 2) return;
+      uraPreviewTimerId = setInterval(() => {
+        const screen = document.getElementById('start-screen');
+        const activeSamples = getActiveUraPreviewSamples();
+        if (currentVariant !== 'ura' || !screen || screen.classList.contains('hidden') || !activeSamples || activeSamples.length < 2) {
+          stopUraPreviewLoop();
+          return;
+        }
+        uraPreviewIndex = (uraPreviewIndex + 1) % activeSamples.length;
+        updateGenrePreview(false);
+      }, 2400);
+    }
 
     function getActiveStepId() {
       return currentVariant === 'ura' ? 'roman_puzzle_ura' : 'roman_puzzle';
@@ -1910,9 +2016,15 @@
       }
 
       selectedGenre = vMeta.defaultGenre;
+      uraPreviewIndex = 0;
       renderGenreButtons();
       syncGenreUI(false);
       syncRomajiStyleUI();
+      if (isUra) {
+        startUraPreviewLoop();
+      } else {
+        stopUraPreviewLoop();
+      }
       if (updateUrl) {
         GameSound.playStep();
         blurActiveElement();
@@ -1923,36 +2035,37 @@
       const vMeta = VARIANT_META[currentVariant];
       const meta = vMeta.genres[selectedGenre] || vMeta.genres[vMeta.defaultGenre];
       const previewBox = document.getElementById('preview-box');
-      const kanaEl = document.getElementById('preview-kana');
-      const keysEl = document.getElementById('preview-keys');
-      if (!kanaEl || !keysEl) return;
+      if (!previewBox) return;
+
+      if (currentVariant === 'ura' && Array.isArray(meta.previewSamples) && meta.previewSamples.length > 0) {
+        const samples = meta.previewSamples;
+        const idx = ((uraPreviewIndex % samples.length) + samples.length) % samples.length;
+        const sample = samples[idx];
+        const style = typeof RomajiStyle !== 'undefined' ? RomajiStyle.getStyle() : 'kunrei';
+        const romaji = (style === 'hepburn' && sample.romajiHepburn) ? sample.romajiHepburn : sample.romaji;
+        const previewWord = (getReadingScriptSafe() === 'katakana' && sample.katakana)
+          ? sample.katakana
+          : sample.kana;
+        const keyCapsHtml = romaji.split('').map(ch => `<span class="keycap-preview">${ch}</span>`).join('');
+        const dotsHtml = samples.map((_, i) => `<span class="ura-preview-dot${i === idx ? ' active' : ''}"></span>`).join('');
+        previewBox.innerHTML = `<span class="ura-preview-anim"><span class="preview-group preview-group--before"><span class="kana-tile-preview kana-tile-preview--step-6" id="preview-kana">${sample.icon} ${previewWord}</span></span><span class="preview-group preview-group--after"><span class="tower-preview-arrow" aria-hidden="true">➜</span><span class="pz-preview-keys" id="preview-keys">${keyCapsHtml}</span></span></span><span class="ura-preview-dots" aria-hidden="true">${dotsHtml}</span>`;
+        return;
+      }
 
       if (meta.previewEmojis) {
-        kanaEl.textContent = `${meta.icon} ${meta.previewKana}`;
-        keysEl.innerHTML = '';
-        meta.previewEmojis.forEach(em => {
-          const span = document.createElement('span');
-          span.className = 'keycap-preview';
-          span.textContent = em;
-          keysEl.appendChild(span);
-        });
+        const keyCapsHtml = meta.previewEmojis.map(em => `<span class="keycap-preview">${em}</span>`).join('');
+        previewBox.innerHTML = `<span class="preview-group preview-group--before"><span class="kana-tile-preview kana-tile-preview--step-6" id="preview-kana">${meta.icon} ${meta.previewKana}</span></span><span class="preview-group preview-group--after"><span class="tower-preview-arrow" aria-hidden="true">➜</span><span class="pz-preview-keys" id="preview-keys">${keyCapsHtml}</span></span>`;
       } else {
         const style = typeof RomajiStyle !== 'undefined' ? RomajiStyle.getStyle() : 'kunrei';
         const romaji = (style === 'hepburn' && meta.previewRomajiHepburn) ? meta.previewRomajiHepburn : meta.previewRomaji;
         const previewWord = (getReadingScriptSafe() === 'katakana' && meta.previewKatakana)
           ? meta.previewKatakana
           : meta.previewKana;
-        kanaEl.textContent = `${meta.previewIcon || meta.icon} ${previewWord}`;
-        keysEl.innerHTML = '';
-        romaji.split('').forEach(ch => {
-          const span = document.createElement('span');
-          span.className = 'keycap-preview';
-          span.textContent = ch;
-          keysEl.appendChild(span);
-        });
+        const keyCapsHtml = romaji.split('').map(ch => `<span class="keycap-preview">${ch}</span>`).join('');
+        previewBox.innerHTML = `<span class="preview-group preview-group--before"><span class="kana-tile-preview kana-tile-preview--step-6" id="preview-kana">${meta.previewIcon || meta.icon} ${previewWord}</span></span><span class="preview-group preview-group--after"><span class="tower-preview-arrow" aria-hidden="true">➜</span><span class="pz-preview-keys" id="preview-keys">${keyCapsHtml}</span></span>`;
       }
 
-      if (animate && previewBox) {
+      if (animate) {
         previewBox.classList.remove('pz-preview-pop');
         void previewBox.offsetWidth;
         previewBox.classList.add('pz-preview-pop');
@@ -2078,7 +2191,13 @@
     function selectGenre(genre) {
       if (!VARIANT_META[currentVariant].genres[genre]) return;
       selectedGenre = genre;
+      uraPreviewIndex = 0;
       syncGenreUI(true);
+      if (currentVariant === 'ura') {
+        startUraPreviewLoop();
+      } else {
+        stopUraPreviewLoop();
+      }
       GameSound.playStep();
       blurActiveElement();
     }
@@ -2088,8 +2207,14 @@
       document.getElementById('game-screen').classList.add('hidden');
       document.getElementById('start-screen').classList.remove('hidden');
       isFinalClearModal = false;
+      uraPreviewIndex = 0;
       syncGenreUI(false);
       syncRomajiStyleUI();
+      if (currentVariant === 'ura') {
+        startUraPreviewLoop();
+      } else {
+        stopUraPreviewLoop();
+      }
       blurActiveElement();
     }
 
@@ -2100,6 +2225,7 @@
     }
 
     function startGame() {
+      stopUraPreviewLoop();
       sessionMistakes = 0;
       sessionStartTime = Date.now();
       sessionShortestCount = 0;

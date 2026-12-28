@@ -98,7 +98,7 @@ const CURRICULUM = [
         stage: 2,
         stageTitle: 'ステージ2：ローマじの しくみを しろう',
         title: 'もじあつめ パズル',
-        desc: 'マップをあるいて たんごをつくる',
+        desc: 'マップをあるいて ことばをつくる',
         file: 'roman_puzzle.html',
         device: 'keyboard',
         iconKey: 'puzzle'
