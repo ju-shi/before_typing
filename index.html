@@ -1849,6 +1849,7 @@
         function closeLicenseModal() {
             const overlay = document.getElementById('license-info-overlay');
             if (overlay) overlay.remove();
+            if (typeof ModalScrollLock !== 'undefined') ModalScrollLock.unlock('license-info-overlay');
             if (licenseModalKeyHandler) {
                 document.removeEventListener('keydown', licenseModalKeyHandler);
                 licenseModalKeyHandler = null;
@@ -1888,6 +1889,7 @@
                 </div>
             `;
             document.body.appendChild(overlay);
+            if (typeof ModalScrollLock !== 'undefined') ModalScrollLock.lock('license-info-overlay');
             const closeBtn = overlay.querySelector('#close-license-btn');
             if (closeBtn) {
                 closeBtn.addEventListener('click', closeLicenseModal);

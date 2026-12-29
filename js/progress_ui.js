@@ -375,6 +375,7 @@
             </div>
         `;
         document.body.appendChild(overlay);
+        if (typeof ModalScrollLock !== 'undefined') ModalScrollLock.lock('kid-zukan-overlay');
     }
 
     // ===== おうちの人用モーダル（保護者専用：講師向け情報とは完全分離） =====
@@ -615,6 +616,7 @@
             </div>
         `;
         document.body.appendChild(overlay);
+        if (typeof ModalScrollLock !== 'undefined') ModalScrollLock.lock('parent-overview-overlay');
     }
 
     // ===== せんせい用ダッシュボード（5タブ） =====
@@ -629,6 +631,7 @@
                 if (e.target === overlay) closeOverlay('supporter-overlay');
             });
             document.body.appendChild(overlay);
+            if (typeof ModalScrollLock !== 'undefined') ModalScrollLock.lock('supporter-overlay');
         }
         renderSupporterDashboard();
     }
@@ -1727,6 +1730,7 @@
     function closeOverlay(id) {
         const el = document.getElementById(id);
         if (el) el.remove();
+        if (typeof ModalScrollLock !== 'undefined') ModalScrollLock.unlock(id);
     }
 
     function switchSupporterTab(tab) {

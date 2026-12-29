@@ -316,6 +316,56 @@ const RomajiStyle = {
 };
 
 // ----------------------------------------------------
+// 1.25 ModalScrollLock (スマホでダイアログ開閉時に元画面がズレるのを防ぐ)
+// ----------------------------------------------------
+const ModalScrollLock = {
+    activeKeys: new Set(),
+    savedScrollY: 0,
+    isLocked: false,
+
+    lock(key) {
+        const lockKey = key || 'default';
+        this.activeKeys.add(lockKey);
+        if (this.isLocked) return;
+        this.savedScrollY = window.scrollY || window.pageYOffset || (document.documentElement && document.documentElement.scrollTop) || 0;
+        this.isLocked = true;
+        if (document.documentElement && document.documentElement.classList) {
+            document.documentElement.classList.add('modal-scroll-locked');
+        }
+        if (document.body && document.body.style) {
+            document.body.style.position = 'fixed';
+            document.body.style.top = `-${this.savedScrollY}px`;
+            document.body.style.left = '0';
+            document.body.style.right = '0';
+            document.body.style.width = '100%';
+        }
+    },
+
+    unlock(key) {
+        const lockKey = key || 'default';
+        this.activeKeys.delete(lockKey);
+        if (!this.isLocked || this.activeKeys.size > 0) return;
+        this.isLocked = false;
+        if (document.documentElement && document.documentElement.classList) {
+            document.documentElement.classList.remove('modal-scroll-locked');
+        }
+        if (document.body && document.body.style) {
+            document.body.style.position = '';
+            document.body.style.top = '';
+            document.body.style.left = '';
+            document.body.style.right = '';
+            document.body.style.width = '';
+        }
+        const y = this.savedScrollY;
+        try {
+            window.scrollTo({ top: y, left: 0, behavior: 'instant' });
+        } catch (e) {
+            window.scrollTo(0, y);
+        }
+    }
+};
+
+// ----------------------------------------------------
 // 1.3 GlobalSettings (全ゲーム共通の総合設定モーダル)
 // ----------------------------------------------------
 const GlobalSettings = {
@@ -389,12 +439,17 @@ const GlobalSettings = {
         };
 
         document.body.appendChild(overlay);
+        ModalScrollLock.lock(this.MODAL_ID);
         document.addEventListener('keydown', this._onKeyDown);
 
         const closeBtn = document.getElementById('gs-close-btn');
         if (closeBtn) {
             closeBtn.addEventListener('click', () => this.close());
-            closeBtn.focus();
+            try {
+                closeBtn.focus({ preventScroll: true });
+            } catch (e) {
+                closeBtn.focus();
+            }
         }
 
         this.syncModalUI();
@@ -403,6 +458,7 @@ const GlobalSettings = {
     close() {
         const overlay = document.getElementById(this.MODAL_ID);
         if (overlay) overlay.remove();
+        ModalScrollLock.unlock(this.MODAL_ID);
         if (this._onKeyDown) {
             document.removeEventListener('keydown', this._onKeyDown);
             this._onKeyDown = null;
@@ -1341,6 +1397,7 @@ const Navigation = {
         const close = () => {
             document.removeEventListener('keydown', onKeyDown);
             overlay.remove();
+            ModalScrollLock.unlock('quit-modal-common');
         };
 
         const onKeyDown = (e) => {
@@ -1354,6 +1411,7 @@ const Navigation = {
         });
 
         document.body.appendChild(overlay);
+        ModalScrollLock.lock('quit-modal-common');
         document.addEventListener('keydown', onKeyDown);
 
         const cancelBtn = document.getElementById('modal-btn-cancel');
@@ -1369,7 +1427,11 @@ const Navigation = {
             }
         });
 
-        cancelBtn.focus();
+        try {
+            cancelBtn.focus({ preventScroll: true });
+        } catch (e) {
+            cancelBtn.focus();
+        }
     }
 };
 

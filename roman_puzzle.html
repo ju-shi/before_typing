@@ -786,43 +786,48 @@
 
     .puzzle-touch-controls {
       width: 100%;
-      max-width: 390px;
+      max-width: 420px;
       margin-top: 12px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      padding: 10px 12px;
+      gap: 12px;
+      padding: 12px 14px;
       background: var(--surface-subtle);
       border: 2px solid var(--border-color);
-      border-radius: 20px;
+      border-radius: 22px;
     }
 
     .puzzle-dpad {
       display: grid;
-      grid-template-columns: repeat(3, 54px);
-      grid-template-rows: repeat(3, 48px);
-      gap: 5px;
+      grid-template-columns: repeat(3, 58px);
+      grid-template-rows: repeat(3, 54px);
+      gap: 7px;
       align-items: center;
       justify-items: center;
     }
 
     .puzzle-pad-key {
+      width: 100%;
+      height: 100%;
       min-width: 54px;
-      height: 48px;
-      padding: 0 10px;
+      min-height: 50px;
+      padding: 0 8px;
       background: #FFFFFF;
       border: 2px solid var(--border-strong);
       border-bottom: 5px solid #CFAF80;
-      border-radius: 14px;
-      font-size: 22px;
+      border-radius: 16px;
+      font-size: 24px;
       font-weight: 800;
       color: var(--text-main);
       display: inline-flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      touch-action: manipulation;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
       transition: transform 0.08s ease, border-bottom-width 0.08s ease, background-color 0.08s ease;
     }
 
@@ -839,14 +844,14 @@
     #pad-down { grid-column: 2; grid-row: 3; }
 
     .puzzle-pad-space {
-      flex: 1 1 100px;
-      min-width: 100px;
-      max-width: 144px;
-      height: 56px;
+      flex: 1 1 88px;
+      min-width: 84px;
+      max-width: 148px;
+      height: 68px;
       flex-direction: column;
-      gap: 1px;
-      line-height: 1.1;
-      font-size: 16px;
+      gap: 2px;
+      line-height: 1.15;
+      font-size: 15px;
     }
 
     .puzzle-pad-space small {
@@ -1298,21 +1303,56 @@
       .map-grid {
         max-width: 320px;
       }
-      .puzzle-touch-controls {
-        max-width: 340px;
-        padding: 8px 10px;
-      }
-      .puzzle-dpad {
-        grid-template-columns: repeat(3, 48px);
-        grid-template-rows: repeat(3, 44px);
-      }
-      .puzzle-pad-key {
-        min-width: 48px;
-        height: 44px;
-        font-size: 19px;
-      }
       .pz-modal-card {
         padding: 16px 14px;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .puzzle-touch-controls {
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        max-width: 100%;
+        gap: 10px;
+        padding: 10px 12px;
+      }
+      .puzzle-dpad {
+        width: 100%;
+        max-width: 300px;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        grid-template-rows: repeat(3, 52px);
+        gap: 8px;
+      }
+      #pad-up { grid-column: 2 / 4; grid-row: 1; }
+      #pad-left { grid-column: 1 / 3; grid-row: 2; }
+      #pad-right { grid-column: 3 / 5; grid-row: 2; }
+      #pad-down { grid-column: 2 / 4; grid-row: 3; }
+      .puzzle-pad-key {
+        min-width: 0;
+        min-height: 50px;
+        font-size: 25px;
+      }
+      .puzzle-pad-space {
+        align-self: flex-end;
+        flex: none;
+        width: auto;
+        min-width: 104px;
+        max-width: 140px;
+        height: 56px;
+        padding: 0 14px;
+        flex-direction: row;
+        gap: 6px;
+        font-size: 15px;
+      }
+    }
+
+    @media (hover: none) and (pointer: coarse) {
+      .pz-guide-bar {
+        display: none;
+      }
+      .pad-space-sub {
+        display: none;
       }
     }
 
@@ -1482,8 +1522,8 @@
           <button type="button" id="pad-down" class="puzzle-pad-key" data-dir="down" aria-label="したに うごく">↓</button>
         </div>
         <button type="button" id="pad-space" class="puzzle-pad-key puzzle-pad-space" aria-label="1つ もどす">
-          <span>Space</span>
-          <small>1つもどす</small>
+          <span class="pad-space-main">↩ もどす</span>
+          <small class="pad-space-sub">Space</small>
         </button>
       </div>
     </section>
@@ -2845,25 +2885,69 @@
 
     function bindTouchControls() {
       const actions = [
-        { id: 'pad-up', run: () => movePlayer(0, -1) },
-        { id: 'pad-down', run: () => movePlayer(0, 1) },
-        { id: 'pad-left', run: () => movePlayer(-1, 0) },
-        { id: 'pad-right', run: () => movePlayer(1, 0) },
-        { id: 'pad-space', run: () => undoLastItem() }
+        { id: 'pad-up', repeat: true, run: () => movePlayer(0, -1) },
+        { id: 'pad-down', repeat: true, run: () => movePlayer(0, 1) },
+        { id: 'pad-left', repeat: true, run: () => movePlayer(-1, 0) },
+        { id: 'pad-right', repeat: true, run: () => movePlayer(1, 0) },
+        { id: 'pad-space', repeat: false, run: () => undoLastItem() }
       ];
-      actions.forEach(({ id, run }) => {
+      let repeatDelayTimer = null;
+      let repeatIntervalTimer = null;
+      const stopRepeat = () => {
+        if (repeatDelayTimer) {
+          clearTimeout(repeatDelayTimer);
+          repeatDelayTimer = null;
+        }
+        if (repeatIntervalTimer) {
+          clearInterval(repeatIntervalTimer);
+          repeatIntervalTimer = null;
+        }
+      };
+      const canPlayNow = () => {
+        const gameScreen = document.getElementById('game-screen');
+        const modal = document.getElementById('success-modal');
+        return Boolean(
+          gameScreen && !gameScreen.classList.contains('hidden') &&
+          modal && modal.classList.contains('hidden') &&
+          !document.getElementById('quit-modal-common')
+        );
+      };
+      actions.forEach(({ id, repeat, run }) => {
         const btn = document.getElementById(id);
         if (!btn) return;
+        btn.addEventListener('contextmenu', (e) => {
+          e.preventDefault();
+        });
         btn.addEventListener('pointerdown', (e) => {
           if (e.pointerType === 'mouse' && e.button !== 0) return;
           e.preventDefault();
-          const gameScreen = document.getElementById('game-screen');
-          const modal = document.getElementById('success-modal');
-          if (gameScreen.classList.contains('hidden') || !modal.classList.contains('hidden') || document.getElementById('quit-modal-common')) return;
+          stopRepeat();
+          if (!canPlayNow()) return;
           flashPadKey(id);
           run();
+          if (repeat) {
+            repeatDelayTimer = setTimeout(() => {
+              repeatDelayTimer = null;
+              if (!canPlayNow()) {
+                stopRepeat();
+                return;
+              }
+              repeatIntervalTimer = setInterval(() => {
+                if (!canPlayNow()) {
+                  stopRepeat();
+                  return;
+                }
+                flashPadKey(id);
+                run();
+              }, 140);
+            }, 240);
+          }
         });
+        btn.addEventListener('pointerup', stopRepeat);
+        btn.addEventListener('pointercancel', stopRepeat);
+        btn.addEventListener('pointerleave', stopRepeat);
       });
+      window.addEventListener('blur', stopRepeat);
     }
 
     window.addEventListener('keydown', (e) => {
