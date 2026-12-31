@@ -8,8 +8,78 @@
         alphaFilter: 'all',
         historyFilter: 'all',
         settingsOpen: false,
-        criteriaOpen: false
+        criteriaOpen: false,
+        kidRomajiView: 'row', // 'row' | 'table'
+        kidUraView: 'row'     // 'row' | 'table'
     };
+
+    // 50音表配列（添付「あいうえお ひょう」準拠：右→左、上→下）
+    const OMOTE_50ON_GRID = [
+        ['わ', 'ら', 'や', 'ま', 'は', 'な', 'た', 'さ', 'か', 'あ'],
+        ['',   'り', '',   'み', 'ひ', 'に', 'ち', 'し', 'き', 'い'],
+        ['を', 'る', 'ゆ', 'む', 'ふ', 'ぬ', 'つ', 'す', 'く', 'う'],
+        ['',   'れ', '',   'め', 'へ', 'ね', 'て', 'せ', 'け', 'え'],
+        ['ん', 'ろ', 'よ', 'も', 'ほ', 'の', 'と', 'そ', 'こ', 'お']
+    ];
+    const URA_DAKU_GRID = [
+        ['ぱ', 'ば', 'だ', 'ざ', 'が'],
+        ['ぴ', 'び', 'ぢ', 'じ', 'ぎ'],
+        ['ぷ', 'ぶ', 'づ', 'ず', 'ぐ'],
+        ['ぺ', 'べ', 'で', 'ぜ', 'げ'],
+        ['ぽ', 'ぼ', 'ど', 'ぞ', 'ご']
+    ];
+    const URA_YOON_TOP_GRID = [
+        ['りゃ', 'みゃ', 'ひゃ', 'にゃ', 'ちゃ', 'しゃ', 'きゃ'],
+        ['りゅ', 'みゅ', 'ひゅ', 'にゅ', 'ちゅ', 'しゅ', 'きゅ'],
+        ['りょ', 'みょ', 'ひょ', 'にょ', 'ちょ', 'しょ', 'きょ']
+    ];
+    const URA_YOON_BOT_GRID = [
+        ['ぴゃ', 'びゃ', 'じゃ', 'ぎゃ'],
+        ['ぴゅ', 'びゅ', 'じゅ', 'ぎゅ'],
+        ['ぴょ', 'びょ', 'じょ', 'ぎょ']
+    ];
+
+    function getActiveRomajiStyle() {
+        return (typeof RomajiStyle !== 'undefined' && typeof RomajiStyle.getStyle === 'function')
+            ? RomajiStyle.getStyle()
+            : 'kunrei';
+    }
+
+    function getKanaRomajiLabel(kana, style) {
+        if (typeof RomajiStyle !== 'undefined' && typeof RomajiStyle.getKanaRomaji === 'function') {
+            return RomajiStyle.getKanaRomaji(kana, style);
+        }
+        return '';
+    }
+
+    function renderKidKanaGridHtml(grid, kanaMap, romajiStyle, isUra) {
+        const cols = (grid[0] && grid[0].length) || 5;
+        const gridCls = isUra ? 'kid-kana-grid kid-kana-grid--ura' : 'kid-kana-grid';
+        const cells = [];
+        grid.forEach(row => {
+            row.forEach(ch => {
+                if (!ch) {
+                    cells.push('<div class="kid-kana-cell empty" aria-hidden="true"></div>');
+                    return;
+                }
+                const info = kanaMap && kanaMap[ch];
+                const st = info ? info.kidStatus : 'untested';
+                const isMulti = ch.length >= 2;
+                const badge = st === 'mastered' ? '✓' : (st === 'overcome' ? '👍' : '');
+                const showRomaji = st !== 'untested';
+                const romaji = showRomaji ? getKanaRomajiLabel(ch, romajiStyle) : '';
+                const statusWord = st === 'mastered' ? 'できた' : (st === 'overcome' ? 'グッド' : (st === 'weak' ? 'もうすこし' : 'まだ'));
+                cells.push(
+                    `<div class="kid-kana-cell ${st}${isMulti ? ' multi' : ''}" title="${escapeHtml(ch)}${romaji ? `（${escapeHtml(romaji)}）` : ''}：${statusWord}" aria-label="${escapeHtml(ch)} ${statusWord}">` +
+                    (badge ? `<span class="kid-kana-badge" aria-hidden="true">${badge}</span>` : '') +
+                    `<span class="kid-kana-char">${escapeHtml(ch)}</span>` +
+                    (romaji ? `<span class="kid-kana-romaji">${escapeHtml(romaji)}</span>` : '') +
+                    `</div>`
+                );
+            });
+        });
+        return `<div class="${gridCls}" data-cols="${cols}" style="--cols:${cols};">${cells.join('')}</div>`;
+    }
 
     function getPM() {
         return root.ProgressManager || (typeof ProgressManager !== 'undefined' ? ProgressManager : null);
@@ -292,6 +362,13 @@
             return `<div class="kid-az-cell ${cls}"><span>${ch}</span>${sub ? `<span class="kid-az-sub">${sub}</span>` : ''}</div>`;
         }).join('');
 
+        const romajiStyle = getActiveRomajiStyle();
+        const romajiStyleLabel = romajiStyle === 'hepburn' ? 'ヘボンしき' : 'くんれいしき';
+        const omoteKana = (summary.romaji && summary.romaji.omoteKana)
+            || (typeof PM.getKanaAnalytics === 'function' ? PM.getKanaAnalytics('omote') : { kanaMap: {}, clearedCount: 0, totalCount: 46, allCleared: false });
+        const uraKana = (summary.romaji && summary.romaji.uraKana)
+            || (typeof PM.getKanaAnalytics === 'function' ? PM.getKanaAnalytics('ura') : { kanaMap: {}, clearedCount: 0, totalCount: 58, allCleared: false });
+
         const rowHtml = PM.ROW_ORDER.map(rk => {
             const r5 = summary.romaji.step5Rows[rk];
             const r8 = summary.romaji.step8Rows[rk];
@@ -302,6 +379,21 @@
             const kanaLabel = PM.ROW_LABELS[rk].replace('行', '');
             return `<div class="kid-row-card ${cls}"><div class="kid-row-kana">${kanaLabel}</div><div style="font-size:11px; margin-top:2px;">${mark}</div></div>`;
         }).join('');
+
+        const omoteBodyHtml = UIState.kidRomajiView === 'table'
+            ? `
+                <div class="kid-kana-meta">
+                    <span class="kid-kana-count ${omoteKana.allCleared ? 'complete' : ''}">
+                        ${omoteKana.allCleared ? '🎉 46もじ コンプリート！' : `できた ${omoteKana.clearedCount} / ${omoteKana.totalCount} もじ`}
+                    </span>
+                    <span class="kid-kana-note">5だんめ（ローマじ つなぎ）の きろく</span>
+                    <span class="kid-kana-style-tag">${romajiStyleLabel}</span>
+                </div>
+                <div class="kid-kana-table-scroll">
+                    ${renderKidKanaGridHtml(OMOTE_50ON_GRID, omoteKana.kanaMap, romajiStyle, false)}
+                </div>
+            `
+            : `<div class="kid-row-grid">${rowHtml}</div>`;
 
         const overcomeBanner = summary.alphabet.kidOvercomeList.length > 0
             ? `<div style="background:#FEF9C3; border:2px solid #FACC15; border-radius:14px; padding:10px 14px; margin-bottom:14px; font-size:14px; font-weight:800; color:#854D0E;">
@@ -333,13 +425,43 @@
             if (uraUnlocked) links.push(`<a href="roman0.html?mode=ura" class="kid-ura-play-link">うらつなぎ →</a>`);
             if (uraPuzzleUnlocked) links.push(`<a href="roman_puzzle.html?mode=ura" class="kid-ura-play-link" style="background:#4F46E5; box-shadow:0 3px 0 #312E81;">うらパズル →</a>`);
             if (uraMasterUnlocked) links.push(`<a href="roman2.html?mode=ura" class="kid-ura-play-link" style="background:#7E22CE; box-shadow:0 3px 0 #3B0764;">うらマスター →</a>`);
+            const uraBodyHtml = UIState.kidUraView === 'table'
+                ? `
+                    <div class="kid-kana-meta kid-kana-meta--ura">
+                        <span class="kid-kana-count ${uraKana.allCleared ? 'complete' : ''}">
+                            ${uraKana.allCleared ? '👑 58もじ コンプリート！' : `できた ${uraKana.clearedCount} / ${uraKana.totalCount} もじ`}
+                        </span>
+                        <span class="kid-kana-note">うら（5だんめ）の きろく</span>
+                        <span class="kid-kana-style-tag">${romajiStyleLabel}</span>
+                    </div>
+                    <div class="kid-ura-table-wrap">
+                        <div class="kid-ura-subhead">だくおん・はんだくおん（25もじ）</div>
+                        <div class="kid-kana-table-scroll">
+                            ${renderKidKanaGridHtml(URA_DAKU_GRID, uraKana.kanaMap, romajiStyle, true)}
+                        </div>
+                        <div class="kid-ura-subhead" style="margin-top:12px;">ちいさい ゃ・ゅ・ょ（33もじ）</div>
+                        <div class="kid-kana-table-scroll">
+                            ${renderKidKanaGridHtml(URA_YOON_TOP_GRID, uraKana.kanaMap, romajiStyle, true)}
+                        </div>
+                        <div class="kid-kana-table-scroll" style="margin-top:6px;">
+                            ${renderKidKanaGridHtml(URA_YOON_BOT_GRID, uraKana.kanaMap, romajiStyle, true)}
+                        </div>
+                    </div>
+                `
+                : `<div class="kid-ura-grid">${uraCards}</div>`;
             return `
                 <div class="kid-section kid-ura-section">
                     <div class="kid-ura-head">
-                        <h3 class="kid-section-title" style="margin:0; color:#312E81;">✨ うら（が・ぱ・しゃ）</h3>
+                        <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
+                            <h3 class="kid-section-title" style="margin:0; color:#312E81;">✨ うら（が・ぱ・しゃ）</h3>
+                            <div class="kid-view-toggle kid-view-toggle--ura" role="tablist" aria-label="うら ひょうじ きりかえ">
+                                <button type="button" class="kid-view-btn ${UIState.kidUraView === 'row' ? 'active' : ''}" role="tab" aria-selected="${String(UIState.kidUraView === 'row')}" onclick="ProgressUI.setKidUraView('row')">グループ</button>
+                                <button type="button" class="kid-view-btn ${UIState.kidUraView === 'table' ? 'active' : ''}" role="tab" aria-selected="${String(UIState.kidUraView === 'table')}" onclick="ProgressUI.setKidUraView('table')">ひょう</button>
+                            </div>
+                        </div>
                         <div style="display:flex; flex-wrap:wrap; gap:6px;">${links.join('')}</div>
                     </div>
-                    <div class="kid-ura-grid">${uraCards}</div>
+                    ${uraBodyHtml}
                 </div>
             `;
         })() : '';
@@ -367,8 +489,14 @@
                         <div class="kid-az-grid">${azHtml}</div>
                     </div>
                     <div class="kid-section">
-                        <h3 class="kid-section-title">⌨️ ローマじ（あ〜わ）</h3>
-                        <div class="kid-row-grid">${rowHtml}</div>
+                        <div class="kid-section-head">
+                            <h3 class="kid-section-title" style="margin:0;">⌨️ ローマじ（あ〜わ）</h3>
+                            <div class="kid-view-toggle" role="tablist" aria-label="ローマじ ひょうじ きりかえ">
+                                <button type="button" class="kid-view-btn ${UIState.kidRomajiView === 'row' ? 'active' : ''}" role="tab" aria-selected="${String(UIState.kidRomajiView === 'row')}" onclick="ProgressUI.setKidRomajiView('row')">ぎょう</button>
+                                <button type="button" class="kid-view-btn ${UIState.kidRomajiView === 'table' ? 'active' : ''}" role="tab" aria-selected="${String(UIState.kidRomajiView === 'table')}" onclick="ProgressUI.setKidRomajiView('table')">ひょう</button>
+                            </div>
+                        </div>
+                        ${omoteBodyHtml}
                     </div>
                     ${uraSectionHtml}
                 </div>
@@ -376,6 +504,13 @@
         `;
         document.body.appendChild(overlay);
         if (typeof ModalScrollLock !== 'undefined') ModalScrollLock.lock('kid-zukan-overlay');
+        if (typeof overlay.querySelectorAll === 'function') {
+            overlay.querySelectorAll('.kid-kana-table-scroll').forEach(el => {
+                if (el.scrollWidth > el.clientWidth) {
+                    el.scrollLeft = el.scrollWidth;
+                }
+            });
+        }
     }
 
     // ===== おうちの人用モーダル（保護者専用：講師向け情報とは完全分離） =====
@@ -1973,10 +2108,34 @@
         showToast('記録をリセットしました');
     }
 
+    function setKidRomajiView(view) {
+        UIState.kidRomajiView = view === 'table' ? 'table' : 'row';
+        const prevOverlay = document.getElementById('kid-zukan-overlay');
+        const prevBody = prevOverlay && typeof prevOverlay.querySelector === 'function' ? prevOverlay.querySelector('.pui-modal-body') : null;
+        const savedScroll = prevBody ? prevBody.scrollTop : 0;
+        openKidModal();
+        const nextOverlay = document.getElementById('kid-zukan-overlay');
+        const nextBody = nextOverlay && typeof nextOverlay.querySelector === 'function' ? nextOverlay.querySelector('.pui-modal-body') : null;
+        if (nextBody) nextBody.scrollTop = savedScroll;
+    }
+
+    function setKidUraView(view) {
+        UIState.kidUraView = view === 'table' ? 'table' : 'row';
+        const prevOverlay = document.getElementById('kid-zukan-overlay');
+        const prevBody = prevOverlay && typeof prevOverlay.querySelector === 'function' ? prevOverlay.querySelector('.pui-modal-body') : null;
+        const savedScroll = prevBody ? prevBody.scrollTop : 0;
+        openKidModal();
+        const nextOverlay = document.getElementById('kid-zukan-overlay');
+        const nextBody = nextOverlay && typeof nextOverlay.querySelector === 'function' ? nextOverlay.querySelector('.pui-modal-body') : null;
+        if (nextBody) nextBody.scrollTop = savedScroll;
+    }
+
     root.ProgressUI = {
         renderGameResultBanner,
         renderSampleBar,
         openKidModal,
+        setKidRomajiView,
+        setKidUraView,
         openParentModal,
         openSupporterDashboard,
         renderSupporterDashboard,

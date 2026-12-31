@@ -873,6 +873,176 @@ body.has-sample-bar {
 .kid-row-card.cleared { background: #DCFCE7; border-color: #4ADE80; color: #166534; }
 .kid-row-card.tried { background: #FEF9C3; border-color: #FACC15; color: #854D0E; }
 
+/* ===== こども向け「できた！ずかん」50音表（表46もじ・裏58もじ） ===== */
+.kid-section-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
+}
+.kid-view-toggle {
+    display: inline-flex;
+    background: #E2E8F0;
+    border-radius: 9999px;
+    padding: 3px;
+    gap: 2px;
+}
+.kid-view-toggle--ura {
+    background: rgba(99, 102, 241, 0.16);
+}
+.kid-view-btn {
+    min-height: 36px;
+    padding: 4px 12px;
+    border: none;
+    border-radius: 9999px;
+    background: transparent;
+    color: #475569;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+    white-space: nowrap;
+}
+.kid-view-btn.active {
+    background: #FFFFFF;
+    color: #0284C7;
+    box-shadow: 0 2px 4px rgba(15, 23, 42, 0.1);
+}
+.kid-view-toggle--ura .kid-view-btn.active {
+    color: #4338CA;
+}
+
+.kid-kana-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 10px;
+    margin-bottom: 10px;
+    font-size: 12px;
+    font-weight: 800;
+}
+.kid-kana-count {
+    padding: 3px 10px;
+    border-radius: 9999px;
+    background: #E0F2FE;
+    color: #0369A1;
+}
+.kid-kana-count.complete {
+    background: linear-gradient(120deg, #DCFCE7, #FEF08A);
+    color: #166534;
+    border: 1.5px solid #22C55E;
+}
+.kid-kana-meta--ura .kid-kana-count {
+    background: #EDE9FE;
+    color: #4338CA;
+}
+.kid-kana-meta--ura .kid-kana-count.complete {
+    background: linear-gradient(120deg, #DDD6FE, #FEF08A);
+    color: #312E81;
+    border: 1.5px solid #7C3AED;
+}
+.kid-kana-note {
+    color: #64748B;
+    font-weight: 700;
+}
+.kid-kana-style-tag {
+    margin-left: auto;
+    padding: 2px 8px;
+    border-radius: 8px;
+    background: #F1F5F9;
+    border: 1px solid #CBD5E1;
+    color: #475569;
+    font-size: 11px;
+}
+
+.kid-kana-table-scroll {
+    overflow-x: auto;
+    padding-bottom: 4px;
+    -webkit-overflow-scrolling: touch;
+}
+.kid-kana-grid {
+    display: grid;
+    grid-template-columns: repeat(var(--cols, 10), minmax(0, 1fr));
+    gap: 5px;
+}
+.kid-kana-grid[data-cols="10"] { min-width: 540px; }
+.kid-kana-grid[data-cols="7"] { min-width: 420px; }
+.kid-kana-grid[data-cols="5"],
+.kid-kana-grid[data-cols="4"] { min-width: 0; }
+
+.kid-kana-cell {
+    position: relative;
+    min-height: 52px;
+    padding: 6px 2px 4px 2px;
+    border-radius: 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1px;
+    text-align: center;
+    line-height: 1.1;
+}
+.kid-kana-cell.empty {
+    background: transparent;
+    border: none;
+    min-height: 0;
+    pointer-events: none;
+}
+.kid-kana-cell.untested {
+    background: #F8FAFC;
+    border: 1.5px dashed #CBD5E1;
+    color: #94A3B8;
+}
+.kid-kana-cell.weak {
+    background: #E0F2FE;
+    border: 2px solid #7DD3FC;
+    color: #0369A1;
+}
+.kid-kana-cell.weak .kid-kana-romaji { opacity: 0.72; }
+.kid-kana-cell.overcome {
+    background: #FEF08A;
+    border: 2px solid #F59E0B;
+    color: #92400E;
+}
+.kid-kana-cell.mastered {
+    background: #DCFCE7;
+    border: 2px solid #22C55E;
+    color: #166534;
+}
+.kid-kana-char {
+    font-size: 16px;
+    font-weight: 800;
+}
+.kid-kana-cell.multi .kid-kana-char {
+    font-size: 13px;
+}
+.kid-kana-romaji {
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+}
+.kid-kana-badge {
+    position: absolute;
+    top: 2px;
+    right: 3px;
+    font-size: 9px;
+    line-height: 1;
+    font-weight: 800;
+}
+
+.kid-ura-table-wrap {
+    margin-top: 4px;
+}
+.kid-ura-subhead {
+    font-size: 12px;
+    font-weight: 800;
+    color: #3730A3;
+    margin-bottom: 6px;
+}
+
 /* ===== 補助者ダッシュボード ===== */
 .sup-tabs {
     display: flex;
