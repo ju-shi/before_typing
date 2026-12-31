@@ -2506,7 +2506,7 @@ body.tower-theme > .modal-overlay {
     }
 
     .tower-selector-panel {
-        display: none;
+        display: none !important;
     }
 
     .tower-detail-col {

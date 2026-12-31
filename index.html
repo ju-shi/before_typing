@@ -5,12 +5,12 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>キーボードへのみち 〜A-Zからローマじマスターまで〜</title>
-    <link rel="stylesheet" href="css/common.css?v=5.2">
-    <link rel="stylesheet" href="css/tower-theme.css?v=5.2">
-    <link rel="stylesheet" href="css/progress.css?v=5.3">
-    <script src="js/common.js?v=5.2"></script>
-    <script src="js/progress_analytics.js?v=5.3"></script>
-    <script src="js/progress_ui.js?v=5.3"></script>
+    <link rel="stylesheet" href="css/common.css?v=5.4">
+    <link rel="stylesheet" href="css/tower-theme.css?v=5.4">
+    <link rel="stylesheet" href="css/progress.css?v=5.4">
+    <script src="js/common.js?v=5.4"></script>
+    <script src="js/progress_analytics.js?v=5.4"></script>
+    <script src="js/progress_ui.js?v=5.4"></script>
     <style>
         .tower-footer {
             position: relative;
@@ -908,6 +908,10 @@
         let stageMapKeyHandler = null;
         let stageMapLockNoticeTimer = null;
 
+        function isCompactMapMode() {
+            return Boolean(window.matchMedia && window.matchMedia(COMPACT_MAP_MQ).matches);
+        }
+
         function showStageMapLockNotice(message) {
             const notice = document.getElementById('stage-map-lock-notice');
             if (!notice) return;
@@ -1349,10 +1353,12 @@
             // 1. 左カラム：キートップ・タワー（＆スマホ縦持ち用ステージマップモーダル）
             const selectorPanel = document.getElementById('tower-selector');
             const modalMapContent = document.getElementById('stage-map-modal-content');
+            const isCompact = isCompactMapMode();
             if (selectorPanel || modalMapContent) {
                 const towerHtml = buildTowerSelectorInnerHtml(nextStep, isAllCleared, isAllPerfect);
                 if (selectorPanel) {
-                    selectorPanel.innerHTML = towerHtml;
+                    selectorPanel.hidden = isCompact;
+                    selectorPanel.innerHTML = isCompact ? '' : towerHtml;
                 }
                 if (modalMapContent) {
                     const modalBody = modalMapContent.closest('.stage-map-modal-body');
@@ -1890,6 +1896,7 @@
                 const compactMq = window.matchMedia(COMPACT_MAP_MQ);
                 const onMqChange = (e) => {
                     if (!e.matches) closeStageMapModal();
+                    renderHome();
                 };
                 if (typeof compactMq.addEventListener === 'function') {
                     compactMq.addEventListener('change', onMqChange);
