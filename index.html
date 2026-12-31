@@ -7,10 +7,10 @@
     <title>キーボードへのみち 〜A-Zからローマじマスターまで〜</title>
     <link rel="stylesheet" href="css/common.css?v=5.2">
     <link rel="stylesheet" href="css/tower-theme.css?v=5.2">
-    <link rel="stylesheet" href="css/progress.css?v=5.2">
+    <link rel="stylesheet" href="css/progress.css?v=5.3">
     <script src="js/common.js?v=5.2"></script>
-    <script src="js/progress_analytics.js?v=5.2"></script>
-    <script src="js/progress_ui.js?v=5.2"></script>
+    <script src="js/progress_analytics.js?v=5.3"></script>
+    <script src="js/progress_ui.js?v=5.3"></script>
     <style>
         .tower-footer {
             position: relative;
@@ -299,6 +299,14 @@
 
         <!-- 右カラム：選択中ステップ詳細 ＋ これまでクリアしたところ -->
         <div class="tower-detail-col">
+            <button type="button" class="stage-map-open-btn" id="stage-map-open-btn" onclick="openStageMapModal()">
+                <span class="stage-map-open-btn-main">
+                    <span class="stage-map-open-btn-icon" aria-hidden="true">🗺️</span>
+                    <span>ステージをえらぶ</span>
+                </span>
+                <span class="stage-map-open-btn-chevron" aria-hidden="true">▸</span>
+            </button>
+
             <div class="detail-deck-wrap" id="detail-deck-wrap">
                 <div class="detail-deck-back-layer" id="detail-deck-back" aria-hidden="true" style="display:none;"></div>
                 <section class="step-detail-card" id="step-detail-card" aria-label="えらんだ ステップの じょうほう">
@@ -511,9 +519,9 @@
             roman1: {
                 shortTitle: 'AIUEO',
                 zoneLabel: 'てっぺん',
-                bg: '#A78BFA', tint: '#F5F3FF', accent: '#7C3AED', shadow: '#6D28D9',
-                bannerGrad: 'linear-gradient(135deg, #6D28D9 0%, #8B5CF6 100%)',
-                bannerBorder: '#5B21B6',
+                bg: '#F472B6', tint: '#FDF2F8', accent: '#DB2777', shadow: '#BE185D',
+                bannerGrad: 'linear-gradient(135deg, #DB2777 0%, #EC4899 100%)',
+                bannerBorder: '#BE185D',
                 preview: [
                     { type: 'tile', text: 'あ' },
                     { type: 'tile', text: 'い' },
@@ -896,7 +904,116 @@
             }
         }
 
+        const COMPACT_MAP_MQ = '(max-width: 768px), (max-width: 900px) and (orientation: portrait)';
+        let stageMapKeyHandler = null;
+        let stageMapLockNoticeTimer = null;
+
+        function showStageMapLockNotice(message) {
+            const notice = document.getElementById('stage-map-lock-notice');
+            if (!notice) return;
+            notice.textContent = `🔒 ${message}`;
+            notice.classList.remove('hidden');
+            if (stageMapLockNoticeTimer) clearTimeout(stageMapLockNoticeTimer);
+            stageMapLockNoticeTimer = setTimeout(() => {
+                notice.classList.add('hidden');
+                stageMapLockNoticeTimer = null;
+            }, 3200);
+        }
+
+        function closeStageMapModal() {
+            const overlay = document.getElementById('stage-map-overlay');
+            if (overlay) overlay.remove();
+            if (typeof ModalScrollLock !== 'undefined') ModalScrollLock.unlock('stage-map-overlay');
+            if (stageMapKeyHandler) {
+                document.removeEventListener('keydown', stageMapKeyHandler);
+                stageMapKeyHandler = null;
+            }
+            if (stageMapLockNoticeTimer) {
+                clearTimeout(stageMapLockNoticeTimer);
+                stageMapLockNoticeTimer = null;
+            }
+        }
+
+        function openStageMapModal() {
+            closeStageMapModal();
+            const overlay = document.createElement('div');
+            overlay.id = 'stage-map-overlay';
+            overlay.className = 'pui-overlay';
+            overlay.addEventListener('click', (e) => {
+                if (e.target === overlay) closeStageMapModal();
+            });
+            overlay.innerHTML = `
+                <div class="pui-modal stage-map-modal" role="dialog" aria-modal="true" aria-label="ステージをえらぶ">
+                    <div class="pui-modal-header kid-theme">
+                        <h2 class="pui-modal-title">🗺️ ステージをえらぶ</h2>
+                        <button type="button" class="pui-close-btn" id="close-stage-map-btn">とじる</button>
+                    </div>
+                    <div id="stage-map-lock-notice" class="stage-map-lock-notice hidden" role="status"></div>
+                    <div class="pui-modal-body stage-map-modal-body">
+                        <div id="stage-map-modal-content" class="stage-map-modal-content"></div>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(overlay);
+            if (typeof ModalScrollLock !== 'undefined') ModalScrollLock.lock('stage-map-overlay');
+
+            const closeBtn = overlay.querySelector('#close-stage-map-btn');
+            if (closeBtn) {
+                closeBtn.addEventListener('click', closeStageMapModal);
+            }
+            stageMapKeyHandler = (e) => {
+                if (e.key === 'Escape') closeStageMapModal();
+            };
+            document.addEventListener('keydown', stageMapKeyHandler);
+
+            renderHome();
+
+            const summary = ProgressManager.getStatsSummary();
+            const isAllCleared = summary.clearedCount === CURRICULUM.length;
+            requestAnimationFrame(() => {
+                const bodyEl = overlay.querySelector('.stage-map-modal-body');
+                if (!bodyEl) return;
+                if (isAllCleared) {
+                    bodyEl.scrollTop = 0;
+                    return;
+                }
+                const targetEl = bodyEl.querySelector('.keytop-row--walker-here')
+                    || bodyEl.querySelector('.keytop-row--selected, .keytop-deck.is-selected');
+                if (!targetEl) return;
+                const bodyRect = bodyEl.getBoundingClientRect();
+                const targetRect = targetEl.getBoundingClientRect();
+                const offsetInBody = (targetRect.top - bodyRect.top) + bodyEl.scrollTop;
+                const centeredTop = offsetInBody - (bodyEl.clientHeight / 2) + (targetRect.height / 2);
+                bodyEl.scrollTop = Math.max(0, centeredTop);
+            });
+        }
+
         function handleStepClick(stepId, event) {
+            const inStageMapModal = Boolean(
+                event && event.currentTarget && event.currentTarget.closest && event.currentTarget.closest('#stage-map-overlay')
+            );
+            if (inStageMapModal) {
+                const isExtra = stepId === 'roman0_ura' || stepId === 'roman_puzzle_ura' || stepId === 'roman2_ura';
+                const rec = ProgressManager.getRecord(stepId);
+                const isUnlocked = isExtra
+                    ? (typeof ProgressManager.isExtraUnlocked === 'function'
+                        ? ProgressManager.isExtraUnlocked(stepId)
+                        : (stepId === 'roman0_ura' && typeof ProgressManager.isUraUnlocked === 'function' && ProgressManager.isUraUnlocked()))
+                    : (typeof ProgressManager.isStepUnlocked !== 'function' || ProgressManager.isStepUnlocked(stepId));
+                if (!isUnlocked) {
+                    showStageMapLockNotice((rec && rec.lockMessageKid) || 'まえの ステップを クリアすると ひらくよ！');
+                    if (typeof AudioManager !== 'undefined' && typeof AudioManager.play === 'function') {
+                        AudioManager.play('ng');
+                    }
+                    if (typeof MicroReward !== 'undefined' && typeof MicroReward.shake === 'function' && event.currentTarget) {
+                        MicroReward.shake(event.currentTarget);
+                    }
+                    return;
+                }
+                openStep(stepId);
+                return;
+            }
+
             const now = Date.now();
             if (lastStepTapId === stepId && (now - lastStepTapTime) <= DOUBLE_TAP_WINDOW_MS) {
                 lastStepTapId = null;
@@ -1049,6 +1166,158 @@
             return `<span class="preview-group preview-group--before">${renderChipList(before)}</span><span class="preview-group preview-group--after">${renderChipList(afterIncludingOp)}</span>`;
         }
 
+        function buildTowerSelectorInnerHtml(nextStep, isAllCleared, isAllPerfect) {
+            const rowsDesc = CURRICULUM.slice().sort((a, b) => b.step - a.step);
+            const currentPosStep = isAllCleared ? null : nextStep;
+            const rowsHtml = rowsDesc.map(item => {
+                const rec = ProgressManager.getRecord(item.id);
+                const isLocked = rec.unlocked === false;
+                const isNext = nextStep && nextStep.id === item.id;
+                const isCurrentPos = currentPosStep && currentPosStep.id === item.id;
+                const isDimmed = currentDeviceFilter !== 'all' && item.device !== currentDeviceFilter;
+
+                // 左メニューは現在地キャラ・ロック鍵・パーフェクト達成フロアの王冠を表示
+                let badgeHtml = '';
+                if (isLocked) {
+                    badgeHtml = `<span class="locked-floor-badge" aria-hidden="true">🔒</span>`;
+                } else if (isCurrentPos) {
+                    badgeHtml = `<span class="next-walker-badge" aria-hidden="true"><span class="walker-stage">${TowerIcons.walkerKid()}</span></span>`;
+                } else if (rec.perfect) {
+                    badgeHtml = `<span class="perfect-floor-star" aria-hidden="true">👑</span>`;
+                }
+
+                const stateParts = [];
+                if (isLocked) stateParts.push('まだ ひらいていません');
+                if (isCurrentPos) stateParts.push('いまここにいるよ');
+                if (rec.perfect) stateParts.push('パーフェクト');
+                else if (rec.master) stateParts.push('マスター');
+                else if (rec.cleared) stateParts.push('クリアずみ');
+                else if (rec.played) stateParts.push('プレイずみ');
+                else if (isNext) stateParts.push('つぎのステップ');
+                const statusSr = stateParts.join(' ');
+                const titleText = isLocked
+                    ? (rec.lockMessageKid || 'まえの ステップを クリアすると ひらくよ')
+                    : '2かい おすと すぐ ひらくよ';
+
+                // 解放済みの5F・8Fはスタイル1（横チラ見せタブ型・2枚重ねスライド行）
+                const pair = DECK_PAIRS[item.id];
+                if (pair && isDeckUnlocked(item.id)) {
+                    const uraDef = ProgressManager.EX_STEPS && ProgressManager.EX_STEPS[pair.uraId];
+                    if (uraDef) {
+                        const uraRec = ProgressManager.getRecord(pair.uraId);
+                        const face = deckFace[item.id] || 'omote';
+                        const isUra = face === 'ura';
+                        const isMasterDeck = item.id === 'roman2';
+                        const isDeckSelected = selectedStepId === item.id || selectedStepId === pair.uraId;
+                        const omoteFaceSelected = selectedStepId === item.id;
+                        const uraFaceSelected = selectedStepId === pair.uraId;
+                        const deckClasses = ['keytop-deck', 'keytop-deck--peek', `keytop-row--step-${item.step}`, isUra ? 'is-ura' : 'is-omote'];
+                        if (isDeckSelected) deckClasses.push('is-selected');
+                        if (isDimmed) deckClasses.push('keytop-row--dimmed');
+
+                        const omoteMainClasses = ['deck-card-main'];
+                        if (rec.perfect) omoteMainClasses.push('is-face-perfect');
+                        else if (rec.cleared) omoteMainClasses.push('is-face-cleared');
+                        if (omoteFaceSelected) omoteMainClasses.push('is-face-selected');
+
+                        const uraMainClasses = ['deck-card-main', 'deck-card-main--ura'];
+                        if (isMasterDeck) uraMainClasses.push('is-master');
+                        if (uraRec.perfect) uraMainClasses.push('is-face-perfect');
+                        else if (uraRec.cleared) uraMainClasses.push('is-face-cleared');
+                        if (uraFaceSelected) uraMainClasses.push('is-face-selected');
+
+                        const uraBadgeHtml = uraRec.perfect
+                            ? `<span class="perfect-floor-star" aria-hidden="true">👑</span>`
+                            : (!uraRec.played ? `<span class="ura-new-sparkle" aria-hidden="true">✨</span>` : '');
+                        const uraStatusSr = uraRec.perfect ? 'パーフェクト' : (uraRec.master ? 'マスター' : (uraRec.cleared ? 'クリアずみ' : (uraRec.played ? 'プレイずみ' : 'ひみつのステージ')));
+                        const slideEnterClass = (lastDeckSlide.baseId === item.id && lastDeckSlide.dir)
+                            ? (lastDeckSlide.dir === 'prev' ? ' deck-enter-from-left' : ' deck-enter-from-right')
+                            : '';
+                        const omoteFaceClass = `keytop-deck-face keytop-deck-face--omote ${isUra ? 'is-standby' : `is-active${slideEnterClass}`}`;
+                        const uraFaceClass = `keytop-deck-face keytop-deck-face--ura ${isUra ? `is-active${slideEnterClass}` : 'is-standby'}`;
+
+                        return `
+                            <div class="${deckClasses.join(' ')}" data-deck-base="${item.id}" role="group" aria-label="${item.step}だんめ おもてとうら きりかえ">
+                                <div class="keytop-deck-stage">
+                                    <div class="keytop-deck-track">
+                                        <div class="${omoteFaceClass}">
+                                            <button type="button" class="${omoteMainClasses.join(' ')}" onclick="handleDeckCardClick(event, '${item.id}')" title="${titleText}" aria-pressed="${String(omoteFaceSelected)}" aria-label="${item.step}だんめ ${item.title} ${statusSr}">
+                                                <span class="keytop-row-cap">
+                                                    <span class="keytop-row-floor">${item.step}</span>
+                                                    <span class="keytop-row-icon">${TowerIcons.step(item.id)}</span>
+                                                    <span class="keytop-row-title">${item.title}</span>
+                                                    ${badgeHtml}
+                                                </span>
+                                            </button>
+                                            <button type="button" class="deck-peek-tab deck-peek-tab--to-ura ${isMasterDeck ? 'is-master' : ''}" onclick="event.stopPropagation(); toggleDeckFace('${item.id}', 'ura', event, 'next')" aria-label="${item.step}だんめ ${uraDef.title} に きりかえる" title="クリックまたは左右スワイプで うらへ">
+                                                <span class="deck-peek-tab-icon" aria-hidden="true">✨</span>
+                                                <span class="deck-peek-tab-label">うら⇄</span>
+                                            </button>
+                                        </div>
+                                        <div class="${uraFaceClass}">
+                                            <button type="button" class="${uraMainClasses.join(' ')}" onclick="handleDeckCardClick(event, '${pair.uraId}')" title="2かい おすと すぐ ひらくよ" aria-pressed="${String(uraFaceSelected)}" aria-label="EX ${uraDef.title} ${uraStatusSr}">
+                                                <span class="keytop-row-cap">
+                                                    <span class="keytop-row-floor">EX</span>
+                                                    <span class="keytop-row-icon">${TowerIcons.step(pair.uraId)}</span>
+                                                    <span class="keytop-row-title">${pair.uraShortTitle}</span>
+                                                    ${uraBadgeHtml}
+                                                </span>
+                                            </button>
+                                            <button type="button" class="deck-peek-tab deck-peek-tab--to-omote" style="--omote-tab-bg:${pair.omoteTabBg};" onclick="event.stopPropagation(); toggleDeckFace('${item.id}', 'omote', event, 'next')" aria-label="${item.step}だんめ ${item.title} に もどす" title="クリックまたは左右スワイプで おもてへ">
+                                                <span class="deck-peek-tab-icon" aria-hidden="true">⇄</span>
+                                                <span class="deck-peek-tab-label">${item.step}</span>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                    }
+                }
+
+                const isSelected = selectedStepId === item.id;
+                const classes = ['keytop-row', `keytop-row--step-${item.step}`];
+                if (isLocked) classes.push('keytop-row--locked');
+                if (rec.perfect) classes.push('keytop-row--perfect');
+                else if (rec.master) classes.push('keytop-row--master');
+                if (rec.cleared) classes.push('keytop-row--cleared');
+                else if (isNext) classes.push('keytop-row--next');
+                else if (rec.played) classes.push('keytop-row--played');
+                else classes.push('keytop-row--blueprint');
+                if (isCurrentPos) classes.push('keytop-row--walker-here');
+                if (isSelected) classes.push('keytop-row--selected');
+                if (isDimmed) classes.push('keytop-row--dimmed');
+
+                return `
+                    <button type="button" class="${classes.join(' ')}" onclick="handleStepClick('${item.id}', event)" title="${titleText}" aria-pressed="${String(isSelected)}" aria-label="${item.step}だんめ ${item.title} ${statusSr}">
+                        <span class="keytop-row-cap">
+                            <span class="keytop-row-floor">${item.step}</span>
+                            <span class="keytop-row-icon">${TowerIcons.step(item.id)}</span>
+                            <span class="keytop-row-title">${item.title}</span>
+                            ${badgeHtml}
+                        </span>
+                    </button>
+                `;
+            }).join('');
+
+            return `
+                <div class="tower-mini-filter" role="tablist" aria-label="つかえる たんまつで しぼる">
+                    <button type="button" class="tower-mini-filter-btn ${currentDeviceFilter === 'all' ? 'active' : ''}" role="tab" aria-selected="${String(currentDeviceFilter === 'all')}" onclick="setDeviceFilter('all')">ぜんぶ</button>
+                    <button type="button" class="tower-mini-filter-btn ${currentDeviceFilter === 'touch' ? 'active' : ''}" role="tab" aria-selected="${String(currentDeviceFilter === 'touch')}" onclick="setDeviceFilter('touch')">タッチ(1〜4)</button>
+                    <button type="button" class="tower-mini-filter-btn ${currentDeviceFilter === 'keyboard' ? 'active' : ''}" role="tab" aria-selected="${String(currentDeviceFilter === 'keyboard')}" onclick="setDeviceFilter('keyboard')">キー(5〜8)</button>
+                </div>
+                <div class="tower-crown-row ${isAllCleared ? 'tower-crown-row--complete' : ''}">
+                    <div class="tower-crown-mini ${isAllCleared ? 'tower-crown-mini--complete' : ''} ${isAllPerfect ? 'tower-crown-mini--perfect' : ''}">
+                        ${TowerIcons.crown(22, !isAllCleared)}
+                        <span>${isAllPerfect ? '🌈 8だん パーフェクト！' : (isAllCleared ? '8だん のぼったよ！' : '8だん のぼって ゴール！')}</span>
+                    </div>
+                    ${isAllCleared ? `<span class="tower-summit-walker" role="img" aria-label="${isAllPerfect ? '全8だん パーフェクト！ レインボーダンス！' : 'かいだんの てっぺんに とうたつ！'}">${TowerIcons.walkerKidSummit(isAllPerfect)}</span>` : ''}
+                </div>
+                <div class="tower-stack">${rowsHtml}</div>
+                <div class="tower-ground-mini"><span>ここから スタート！</span></div>
+            `;
+        }
+
         function renderHome() {
             const total = CURRICULUM.length;
             const summary = ProgressManager.getStatsSummary();
@@ -1077,159 +1346,20 @@
                 headerProgress.innerHTML = `${TowerIcons.star(16)}<span>できた ${clearedCount} / ${total} だん</span>`;
             }
 
-            // 1. 左カラム：キートップ・タワー（常に8段：8F → 1F・5F/8Fは解放後に2枚重ねスライド行）
+            // 1. 左カラム：キートップ・タワー（＆スマホ縦持ち用ステージマップモーダル）
             const selectorPanel = document.getElementById('tower-selector');
-            if (selectorPanel) {
-                const rowsDesc = CURRICULUM.slice().sort((a, b) => b.step - a.step);
-                const currentPosStep = isAllCleared ? null : nextStep;
-                const rowsHtml = rowsDesc.map(item => {
-                    const rec = ProgressManager.getRecord(item.id);
-                    const isLocked = rec.unlocked === false;
-                    const isNext = nextStep && nextStep.id === item.id;
-                    const isCurrentPos = currentPosStep && currentPosStep.id === item.id;
-                    const isDimmed = currentDeviceFilter !== 'all' && item.device !== currentDeviceFilter;
-
-                    // 左メニューは現在地キャラ・ロック鍵・パーフェクト達成フロアの王冠を表示
-                    let badgeHtml = '';
-                    if (isLocked) {
-                        badgeHtml = `<span class="locked-floor-badge" aria-hidden="true">🔒</span>`;
-                    } else if (isCurrentPos) {
-                        badgeHtml = `<span class="next-walker-badge" aria-hidden="true"><span class="walker-stage">${TowerIcons.walkerKid()}</span></span>`;
-                    } else if (rec.perfect) {
-                        badgeHtml = `<span class="perfect-floor-star" aria-hidden="true">👑</span>`;
-                    }
-
-                    const stateParts = [];
-                    if (isLocked) stateParts.push('まだ ひらいていません');
-                    if (isCurrentPos) stateParts.push('いまここにいるよ');
-                    if (rec.perfect) stateParts.push('パーフェクト');
-                    else if (rec.master) stateParts.push('マスター');
-                    else if (rec.cleared) stateParts.push('クリアずみ');
-                    else if (rec.played) stateParts.push('プレイずみ');
-                    else if (isNext) stateParts.push('つぎのステップ');
-                    const statusSr = stateParts.join(' ');
-                    const titleText = isLocked
-                        ? (rec.lockMessageKid || 'まえの ステップを クリアすると ひらくよ')
-                        : '2かい おすと すぐ ひらくよ';
-
-                    // 解放済みの5F・8Fはスタイル1（横チラ見せタブ型・2枚重ねスライド行）
-                    const pair = DECK_PAIRS[item.id];
-                    if (pair && isDeckUnlocked(item.id)) {
-                        const uraDef = ProgressManager.EX_STEPS && ProgressManager.EX_STEPS[pair.uraId];
-                        if (uraDef) {
-                            const uraRec = ProgressManager.getRecord(pair.uraId);
-                            const face = deckFace[item.id] || 'omote';
-                            const isUra = face === 'ura';
-                            const isMasterDeck = item.id === 'roman2';
-                            const isDeckSelected = selectedStepId === item.id || selectedStepId === pair.uraId;
-                            const omoteFaceSelected = selectedStepId === item.id;
-                            const uraFaceSelected = selectedStepId === pair.uraId;
-                            const deckClasses = ['keytop-deck', 'keytop-deck--peek', `keytop-row--step-${item.step}`, isUra ? 'is-ura' : 'is-omote'];
-                            if (isDeckSelected) deckClasses.push('is-selected');
-                            if (isDimmed) deckClasses.push('keytop-row--dimmed');
-
-                            const omoteMainClasses = ['deck-card-main'];
-                            if (rec.perfect) omoteMainClasses.push('is-face-perfect');
-                            else if (rec.cleared) omoteMainClasses.push('is-face-cleared');
-                            if (omoteFaceSelected) omoteMainClasses.push('is-face-selected');
-
-                            const uraMainClasses = ['deck-card-main', 'deck-card-main--ura'];
-                            if (isMasterDeck) uraMainClasses.push('is-master');
-                            if (uraRec.perfect) uraMainClasses.push('is-face-perfect');
-                            else if (uraRec.cleared) uraMainClasses.push('is-face-cleared');
-                            if (uraFaceSelected) uraMainClasses.push('is-face-selected');
-
-                            const uraBadgeHtml = uraRec.perfect
-                                ? `<span class="perfect-floor-star" aria-hidden="true">👑</span>`
-                                : (!uraRec.played ? `<span class="ura-new-sparkle" aria-hidden="true">✨</span>` : '');
-                            const uraStatusSr = uraRec.perfect ? 'パーフェクト' : (uraRec.master ? 'マスター' : (uraRec.cleared ? 'クリアずみ' : (uraRec.played ? 'プレイずみ' : 'ひみつのステージ')));
-                            const slideEnterClass = (lastDeckSlide.baseId === item.id && lastDeckSlide.dir)
-                                ? (lastDeckSlide.dir === 'prev' ? ' deck-enter-from-left' : ' deck-enter-from-right')
-                                : '';
-                            const omoteFaceClass = `keytop-deck-face keytop-deck-face--omote ${isUra ? 'is-standby' : `is-active${slideEnterClass}`}`;
-                            const uraFaceClass = `keytop-deck-face keytop-deck-face--ura ${isUra ? `is-active${slideEnterClass}` : 'is-standby'}`;
-
-                            return `
-                                <div class="${deckClasses.join(' ')}" data-deck-base="${item.id}" role="group" aria-label="${item.step}だんめ おもてとうら きりかえ">
-                                    <div class="keytop-deck-stage">
-                                        <div class="keytop-deck-track">
-                                            <div class="${omoteFaceClass}">
-                                                <button type="button" class="${omoteMainClasses.join(' ')}" onclick="handleDeckCardClick(event, '${item.id}')" title="${titleText}" aria-pressed="${String(omoteFaceSelected)}" aria-label="${item.step}だんめ ${item.title} ${statusSr}">
-                                                    <span class="keytop-row-cap">
-                                                        <span class="keytop-row-floor">${item.step}</span>
-                                                        <span class="keytop-row-icon">${TowerIcons.step(item.id)}</span>
-                                                        <span class="keytop-row-title">${item.title}</span>
-                                                        ${badgeHtml}
-                                                    </span>
-                                                </button>
-                                                <button type="button" class="deck-peek-tab deck-peek-tab--to-ura ${isMasterDeck ? 'is-master' : ''}" onclick="event.stopPropagation(); toggleDeckFace('${item.id}', 'ura', event, 'next')" aria-label="${item.step}だんめ ${uraDef.title} に きりかえる" title="クリックまたは左右スワイプで うらへ">
-                                                    <span class="deck-peek-tab-icon" aria-hidden="true">✨</span>
-                                                    <span class="deck-peek-tab-label">うら⇄</span>
-                                                </button>
-                                            </div>
-                                            <div class="${uraFaceClass}">
-                                                <button type="button" class="${uraMainClasses.join(' ')}" onclick="handleDeckCardClick(event, '${pair.uraId}')" title="2かい おすと すぐ ひらくよ" aria-pressed="${String(uraFaceSelected)}" aria-label="EX ${uraDef.title} ${uraStatusSr}">
-                                                    <span class="keytop-row-cap">
-                                                        <span class="keytop-row-floor">EX</span>
-                                                        <span class="keytop-row-icon">${TowerIcons.step(pair.uraId)}</span>
-                                                        <span class="keytop-row-title">${pair.uraShortTitle}</span>
-                                                        ${uraBadgeHtml}
-                                                    </span>
-                                                </button>
-                                                <button type="button" class="deck-peek-tab deck-peek-tab--to-omote" style="--omote-tab-bg:${pair.omoteTabBg};" onclick="event.stopPropagation(); toggleDeckFace('${item.id}', 'omote', event, 'next')" aria-label="${item.step}だんめ ${item.title} に もどす" title="クリックまたは左右スワイプで おもてへ">
-                                                    <span class="deck-peek-tab-icon" aria-hidden="true">⇄</span>
-                                                    <span class="deck-peek-tab-label">${item.step}表</span>
-                                                </button>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            `;
-                        }
-                    }
-
-                    const isSelected = selectedStepId === item.id;
-                    const classes = ['keytop-row', `keytop-row--step-${item.step}`];
-                    if (isLocked) classes.push('keytop-row--locked');
-                    if (rec.perfect) classes.push('keytop-row--perfect');
-                    else if (rec.master) classes.push('keytop-row--master');
-                    if (rec.cleared) classes.push('keytop-row--cleared');
-                    else if (isNext) classes.push('keytop-row--next');
-                    else if (rec.played) classes.push('keytop-row--played');
-                    else classes.push('keytop-row--blueprint');
-                    if (isCurrentPos) classes.push('keytop-row--walker-here');
-                    if (isSelected) classes.push('keytop-row--selected');
-                    if (isDimmed) classes.push('keytop-row--dimmed');
-
-                    return `
-                        <button type="button" class="${classes.join(' ')}" onclick="handleStepClick('${item.id}', event)" title="${titleText}" aria-pressed="${String(isSelected)}" aria-label="${item.step}だんめ ${item.title} ${statusSr}">
-                            <span class="keytop-row-cap">
-                                <span class="keytop-row-floor">${item.step}</span>
-                                <span class="keytop-row-icon">${TowerIcons.step(item.id)}</span>
-                                <span class="keytop-row-title">${item.title}</span>
-                                ${badgeHtml}
-                            </span>
-                        </button>
-                    `;
-                }).join('');
-
-                selectorPanel.innerHTML = `
-                    <div class="tower-mini-filter" role="tablist" aria-label="つかえる たんまつで しぼる">
-                        <button type="button" class="tower-mini-filter-btn ${currentDeviceFilter === 'all' ? 'active' : ''}" role="tab" aria-selected="${String(currentDeviceFilter === 'all')}" onclick="setDeviceFilter('all')">ぜんぶ</button>
-                        <button type="button" class="tower-mini-filter-btn ${currentDeviceFilter === 'touch' ? 'active' : ''}" role="tab" aria-selected="${String(currentDeviceFilter === 'touch')}" onclick="setDeviceFilter('touch')">タッチ(1〜4)</button>
-                        <button type="button" class="tower-mini-filter-btn ${currentDeviceFilter === 'keyboard' ? 'active' : ''}" role="tab" aria-selected="${String(currentDeviceFilter === 'keyboard')}" onclick="setDeviceFilter('keyboard')">キー(5〜8)</button>
-                    </div>
-                    <div class="tower-crown-row ${isAllCleared ? 'tower-crown-row--complete' : ''}">
-                        <div class="tower-crown-mini ${isAllCleared ? 'tower-crown-mini--complete' : ''} ${isAllPerfect ? 'tower-crown-mini--perfect' : ''}">
-                            ${TowerIcons.crown(22, !isAllCleared)}
-                            <span>${isAllPerfect ? '🌈 8だん パーフェクト！' : (isAllCleared ? '8だん のぼったよ！' : '8だん のぼって ゴール！')}</span>
-                        </div>
-                        ${isAllCleared ? `<span class="tower-summit-walker" role="img" aria-label="${isAllPerfect ? '全8だん パーフェクト！ レインボーダンス！' : 'かいだんの てっぺんに とうたつ！'}">${TowerIcons.walkerKidSummit(isAllPerfect)}</span>` : ''}
-                    </div>
-                    <div class="tower-stack">${rowsHtml}</div>
-                    <div class="tower-ground-mini"><span>ここから スタート！</span></div>
-                `;
-
+            const modalMapContent = document.getElementById('stage-map-modal-content');
+            if (selectorPanel || modalMapContent) {
+                const towerHtml = buildTowerSelectorInnerHtml(nextStep, isAllCleared, isAllPerfect);
+                if (selectorPanel) {
+                    selectorPanel.innerHTML = towerHtml;
+                }
+                if (modalMapContent) {
+                    const modalBody = modalMapContent.closest('.stage-map-modal-body');
+                    const prevScrollTop = modalBody ? modalBody.scrollTop : 0;
+                    modalMapContent.innerHTML = towerHtml;
+                    if (modalBody) modalBody.scrollTop = prevScrollTop;
+                }
                 lastDeckSlide = { baseId: null, dir: null };
                 bindDeckPointerGestures();
             }
@@ -1558,6 +1688,8 @@
 
         function bindDeckPointerGestures() {
             document.querySelectorAll('.keytop-deck[data-deck-base]').forEach(deck => {
+                if (deck.dataset.deckGestureBound === '1') return;
+                deck.dataset.deckGestureBound = '1';
                 const baseId = deck.getAttribute('data-deck-base');
                 let startX = 0;
                 let startY = 0;
@@ -1754,6 +1886,17 @@
             if (licenseBtn) {
                 licenseBtn.addEventListener('click', openLicenseModal);
             }
+            if (window.matchMedia) {
+                const compactMq = window.matchMedia(COMPACT_MAP_MQ);
+                const onMqChange = (e) => {
+                    if (!e.matches) closeStageMapModal();
+                };
+                if (typeof compactMq.addEventListener === 'function') {
+                    compactMq.addEventListener('change', onMqChange);
+                } else if (typeof compactMq.addListener === 'function') {
+                    compactMq.addListener(onMqChange);
+                }
+            }
         });
 
         let aboutModalKeyHandler = null;
@@ -1804,6 +1947,12 @@
                                 <li>画面右上の「おうちの人へ（家のアイコン）」から、今の進み具合や声かけのヒントを確認できます。</li>
                             </ul>
                             <p class="about-modal-closing">ぜひ「できたね！」と声をかけながら、親子で楽しんでみてください。</p>
+                        </section>
+
+                        <section class="about-modal-section">
+                            <h3 class="about-modal-heading">■ 文字を「書く」練習について</h3>
+                            <p class="license-modal-text">アルファベットやローマ字を自分の手で書くことは、文字をしっかりと身につけるうえでとても大切です。</p>
+                            <p class="license-modal-text">一方で、本アプリでは「実際に鉛筆などを使って紙に書く体験」を重視しているため、指やマウスで画面をなぞって書く機能はあえて設けていません。アプリでの「見る・聞く・打つ」練習とあわせて、紙と鉛筆で書く体験とも組み合わせてご活用ください。</p>
                         </section>
 
                         <section class="about-modal-section">

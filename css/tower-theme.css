@@ -565,7 +565,7 @@ body.tower-theme > .modal-overlay {
 .keytop-block--step-4 { --block-bg: #2DD4BF; --block-tint: #F0FDFA; --block-accent: #0D9488; --block-shadow: #0F766E; }
 .keytop-block--step-5 { --block-bg: #FBBF24; --block-tint: #FFFBEB; --block-accent: #B45309; --block-shadow: #92400E; }
 .keytop-block--step-6 { --block-bg: #FB923C; --block-tint: #FFF7ED; --block-accent: #EA580C; --block-shadow: #C2410C; }
-.keytop-block--step-7 { --block-bg: #A78BFA; --block-tint: #F5F3FF; --block-accent: #7C3AED; --block-shadow: #6D28D9; }
+.keytop-block--step-7 { --block-bg: #F472B6; --block-tint: #FDF2F8; --block-accent: #DB2777; --block-shadow: #BE185D; }
 .keytop-block--step-8 { --block-bg: #FB7185; --block-tint: #FFF1F2; --block-accent: #E11D48; --block-shadow: #BE123C; }
 
 /* タワーの段差幅（PC幅で積み上げたシルエットに） */
@@ -1415,7 +1415,7 @@ body.tower-theme > .modal-overlay {
 .keytop-row--step-4 { --block-bg: #2DD4BF; --block-tint: #F0FDFA; --block-accent: #0D9488; --block-shadow: #0F766E; --block-selected-grad: linear-gradient(135deg, #0F766E 0%, #0D857B 100%); }
 .keytop-row--step-5 { --block-bg: #FBBF24; --block-tint: #FFFBEB; --block-accent: #B45309; --block-shadow: #92400E; --block-selected-grad: linear-gradient(135deg, #B45309 0%, #C75D0A 100%); }
 .keytop-row--step-6 { --block-bg: #FB923C; --block-tint: #FFF7ED; --block-accent: #EA580C; --block-shadow: #C2410C; --block-selected-grad: linear-gradient(135deg, #C2410C 0%, #D94E0F 100%); }
-.keytop-row--step-7 { --block-bg: #A78BFA; --block-tint: #F5F3FF; --block-accent: #7C3AED; --block-shadow: #6D28D9; --block-selected-grad: linear-gradient(135deg, #6D28D9 0%, #7C3AED 100%); }
+.keytop-row--step-7 { --block-bg: #F472B6; --block-tint: #FDF2F8; --block-accent: #DB2777; --block-shadow: #BE185D; --block-selected-grad: linear-gradient(135deg, #BE185D 0%, #EC4899 100%); }
 .keytop-row--step-8 { --block-bg: #FB7185; --block-tint: #FFF1F2; --block-accent: #E11D48; --block-shadow: #BE123C; --block-selected-grad: linear-gradient(135deg, #BE123C 0%, #E11D48 100%); }
 .keytop-row--ura { --block-bg: #7C3AED; --block-tint: #F5F3FF; --block-accent: #4338CA; --block-shadow: #312E81; --block-selected-grad: linear-gradient(135deg, #312E81 0%, #6D28D9 100%); }
 .keytop-row--ura-master { --block-bg: #9333EA; --block-tint: #FAF5FF; --block-accent: #581C87; --block-shadow: #2E1065; --block-selected-grad: linear-gradient(135deg, #312E81 0%, #7E22CE 55%, #BE185D 100%); }
@@ -2418,29 +2418,105 @@ body.tower-theme > .modal-overlay {
     white-space: nowrap;
 }
 
-/* モバイル（768px以下）：詳細→タワー→スタンプ帳の自然順 */
-@media (max-width: 768px) {
+/* ステージマップ開くボタン & モーダル（スマホ・タブレット縦持ち用） */
+.stage-map-open-btn {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    width: 100%;
+    min-height: 50px;
+    padding: 10px 16px;
+    border-radius: 18px;
+    border: 2.5px solid #CA8A04;
+    background: linear-gradient(180deg, #FEF9C3 0%, #FDE047 100%);
+    color: #451A03;
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.72), 0 4px 0 #A16207;
+    touch-action: manipulation;
+    transition: transform var(--dur-instant) ease, box-shadow var(--dur-instant) ease, filter var(--dur-instant) ease;
+}
+
+.stage-map-open-btn:hover {
+    filter: brightness(1.03);
+}
+
+.stage-map-open-btn:active {
+    transform: translateY(2px);
+    box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.65), 0 2px 0 #A16207;
+}
+
+.stage-map-open-btn-main {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.stage-map-open-btn-icon {
+    font-size: 19px;
+    line-height: 1;
+}
+
+.stage-map-open-btn-chevron {
+    font-size: 18px;
+    line-height: 1;
+    color: #92400E;
+}
+
+.stage-map-modal {
+    max-width: 520px;
+}
+
+.stage-map-modal-body {
+    padding: 14px 14px 18px 14px;
+}
+
+.stage-map-modal-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+}
+
+.stage-map-modal-content .keytop-row,
+.stage-map-modal-content .keytop-deck {
+    width: 100% !important;
+}
+
+.stage-map-lock-notice {
+    background: #FEF3C7;
+    border-bottom: 1.5px solid #F59E0B;
+    color: #92400E;
+    font-size: 13px;
+    font-weight: 800;
+    padding: 8px 14px;
+    text-align: center;
+}
+
+/* モバイル・タブレット縦持ち：詳細→ステージマップボタン→スタンプ帳（マップはモーダル表示） */
+@media (max-width: 768px), (max-width: 900px) and (orientation: portrait) {
     .tower-workspace {
         grid-template-columns: 1fr;
-        gap: 16px;
+        gap: 14px;
         padding: 12px 12px 26px 12px;
     }
 
-    .tower-detail-col {
-        display: contents;
-    }
-
-    .step-detail-card {
-        order: 1;
-    }
-
     .tower-selector-panel {
-        order: 2;
-        padding: 12px 10px 14px 10px;
+        display: none;
     }
 
-    .cleared-summary-card {
-        order: 3;
+    .tower-detail-col {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+    }
+
+    .stage-map-open-btn {
+        display: flex;
     }
 
     .keytop-row {
@@ -2529,7 +2605,7 @@ body.tower-theme > .modal-overlay {
 .tower-card-banner--step-4 { background: linear-gradient(135deg, #0F766E 0%, #14B8A6 100%) !important; border-bottom-color: #115E59 !important; }
 .tower-card-banner--step-5 { background: linear-gradient(135deg, #D97706 0%, #F59E0B 100%) !important; border-bottom-color: #92400E !important; }
 .tower-card-banner--step-6 { background: linear-gradient(135deg, #EA580C 0%, #FB923C 100%) !important; border-bottom-color: #9A3412 !important; }
-.tower-card-banner--step-7 { background: linear-gradient(135deg, #6D28D9 0%, #8B5CF6 100%) !important; border-bottom-color: #5B21B6 !important; }
+.tower-card-banner--step-7 { background: linear-gradient(135deg, #DB2777 0%, #EC4899 100%) !important; border-bottom-color: #BE185D !important; }
 .tower-card-banner--step-8 { background: linear-gradient(135deg, #E11D48 0%, #FB7185 55%, #FB923C 100%) !important; border-bottom-color: #BE123C !important; }
 .tower-card-banner--ura { background: linear-gradient(135deg, #312E81 0%, #5B21B6 55%, #7C3AED 100%) !important; border-bottom-color: #F59E0B !important; }
 .tower-card-banner--ura-master { background: linear-gradient(135deg, #1E1B4B 0%, #581C87 50%, #9D174D 100%) !important; border-bottom-color: #F59E0B !important; }
@@ -2540,7 +2616,7 @@ body.tower-theme > .modal-overlay {
 .kana-tile-preview--step-4 { background: linear-gradient(180deg, #2DD4BF 0%, #0F766E 100%) !important; box-shadow: 0 5px 0 #115E59 !important; }
 .kana-tile-preview--step-5 { background: linear-gradient(180deg, #FBBF24 0%, #D97706 100%) !important; box-shadow: 0 5px 0 #92400E !important; }
 .kana-tile-preview--step-6 { background: linear-gradient(180deg, #FB923C 0%, #EA580C 100%) !important; box-shadow: 0 5px 0 #9A3412 !important; }
-.kana-tile-preview--step-7 { background: linear-gradient(180deg, #A78BFA 0%, #6D28D9 100%) !important; box-shadow: 0 5px 0 #4C1D95 !important; }
+.kana-tile-preview--step-7 { background: linear-gradient(180deg, #F472B6 0%, #DB2777 100%) !important; box-shadow: 0 5px 0 #9D174D !important; }
 .kana-tile-preview--step-8 { background: linear-gradient(180deg, #FB7185 0%, #E11D48 100%) !important; box-shadow: 0 5px 0 #9F1239 !important; }
 .kana-tile-preview--ura { background: linear-gradient(180deg, #8B5CF6 0%, #5B21B6 100%) !important; box-shadow: 0 5px 0 #3B0764 !important; }
 
