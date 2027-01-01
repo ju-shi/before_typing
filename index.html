@@ -215,9 +215,11 @@
             .ura-preview-anim--puzzle {
                 gap: 5px;
             }
+
             .ura-preview-anim--puzzle .preview-group {
                 gap: 4px;
             }
+
             .ura-preview-anim--puzzle .detail-chip-tile {
                 min-width: auto;
                 height: 34px;
@@ -225,6 +227,7 @@
                 font-size: 16px;
                 white-space: nowrap;
             }
+
             .ura-preview-anim--puzzle .detail-chip-key {
                 min-width: 30px;
                 height: 34px;
@@ -251,8 +254,10 @@
             </g>
         </svg>
         <svg class="tower-bg-hills" viewBox="0 0 1440 160" preserveAspectRatio="none" fill="none">
-            <path d="M0 105 C260 40, 520 140, 820 82 C1080 34, 1280 96, 1440 66 L1440 160 L0 160 Z" fill="rgba(187, 247, 208, 0.55)" />
-            <path d="M0 128 C340 86, 620 152, 980 108 C1180 84, 1340 118, 1440 106 L1440 160 L0 160 Z" fill="rgba(134, 239, 172, 0.45)" />
+            <path d="M0 105 C260 40, 520 140, 820 82 C1080 34, 1280 96, 1440 66 L1440 160 L0 160 Z"
+                fill="rgba(187, 247, 208, 0.55)" />
+            <path d="M0 128 C340 86, 620 152, 980 108 C1180 84, 1340 118, 1440 106 L1440 160 L0 160 Z"
+                fill="rgba(134, 239, 172, 0.45)" />
         </svg>
     </div>
 
@@ -268,22 +273,28 @@
             </h1>
             <div class="tower-header-actions">
                 <span class="tower-progress-pill" id="header-progress">できた 0 / 8 だん</span>
-                <button type="button" class="tower-settings-btn" id="global-settings-btn" onclick="GlobalSettings.open()" aria-label="ぜんたい せってい" title="ぜんたい せってい">
-                    <span id="global-settings-icon" aria-hidden="true"></span><span class="tower-settings-label">せってい</span>
+                <button type="button" class="tower-settings-btn" id="global-settings-btn"
+                    onclick="GlobalSettings.open()" aria-label="ぜんたい せってい" title="ぜんたい せってい">
+                    <span id="global-settings-icon" aria-hidden="true"></span><span
+                        class="tower-settings-label">せってい</span>
                 </button>
                 <button type="button" class="sound-toggle-btn" onclick="SoundController.toggle()">おと: ON</button>
-                <button type="button" class="tower-parent-btn" onclick="ProgressUI.openParentModal()" aria-label="おうちの人へ" title="おうちの人へ">
-                    <svg class="ui-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <path d="M3 10.5L12 3l9 7.5"/>
-                        <path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"/>
-                        <path d="M9.5 21v-6a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v6"/>
+                <button type="button" class="tower-parent-btn" onclick="ProgressUI.openParentModal()"
+                    aria-label="おうちの人へ" title="おうちの人へ">
+                    <svg class="ui-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M3 10.5L12 3l9 7.5" />
+                        <path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5" />
+                        <path d="M9.5 21v-6a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v6" />
                     </svg>
                 </button>
-                <button type="button" class="tower-supporter-btn" onclick="ProgressUI.openSupporterDashboard()" aria-label="せんせい用" title="せんせい用">
-                    <svg class="ui-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <path d="M22 10L12 5 2 10l10 5 10-5Z"/>
-                        <path d="M6 12v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5"/>
-                        <path d="M22 10v6"/>
+                <button type="button" class="tower-supporter-btn" onclick="ProgressUI.openSupporterDashboard()"
+                    aria-label="せんせい用" title="せんせい用">
+                    <svg class="ui-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M22 10L12 5 2 10l10 5 10-5Z" />
+                        <path d="M6 12v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5" />
+                        <path d="M22 10v6" />
                     </svg>
                 </button>
             </div>
@@ -308,7 +319,8 @@
             </button>
 
             <div class="detail-deck-wrap" id="detail-deck-wrap">
-                <div class="detail-deck-back-layer" id="detail-deck-back" aria-hidden="true" style="display:none;"></div>
+                <div class="detail-deck-back-layer" id="detail-deck-back" aria-hidden="true" style="display:none;">
+                </div>
                 <section class="step-detail-card" id="step-detail-card" aria-label="えらんだ ステップの じょうほう">
                     <!-- JSで描画 -->
                 </section>
@@ -1730,7 +1742,7 @@
                     if (!activeDrag) {
                         if (Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy)) {
                             activeDrag = true;
-                            try { deck.setPointerCapture(e.pointerId); } catch (_) {}
+                            try { deck.setPointerCapture(e.pointerId); } catch (_) { }
                         } else if (Math.abs(dy) > 12) {
                             pointerId = null;
                             return;
@@ -1950,7 +1962,7 @@
                         <section class="about-modal-section">
                             <h3 class="about-modal-heading">■ とりくみ方・見守りのコツ</h3>
                             <ul class="license-modal-list">
-                                <li>1日5分・1セットからでOKです。少しずつ積み上げるだけでクリアできる仕組みになっています。</li>
+                                <li>1日1分・1セットからでOKです。少しずつ積み上げるだけでクリアできる仕組みになっています。</li>
                                 <li>まだ速さや正しい指づかいは気にしなくて大丈夫です。まずは「わかった！」「見つけた！」という楽しさを大切にしてあげてください。</li>
                                 <li>画面の「おすすめ」に沿って進めるだけで迷わず取り組めます。</li>
                                 <li>画面右上の「おうちの人へ（家のアイコン）」から、今の進み具合や声かけのヒントを確認できます。</li>
