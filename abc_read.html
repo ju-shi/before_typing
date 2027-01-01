@@ -5,12 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>アルファベット よみ｜キーボードへのみち 2</title>
     <!-- 共通スタイルと共通JS -->
-    <link rel="stylesheet" href="css/common.css?v=5.4">
-    <link rel="stylesheet" href="css/tower-theme.css?v=5.4">
-    <link rel="stylesheet" href="css/progress.css?v=5.4">
-    <script src="js/common.js?v=5.4"></script>
-    <script src="js/progress_analytics.js?v=5.4"></script>
-    <script src="js/progress_ui.js?v=5.4"></script>
+    <link rel="stylesheet" href="css/common.css?v=5.6">
+    <link rel="stylesheet" href="css/tower-theme.css?v=5.6">
+    <link rel="stylesheet" href="css/progress.css?v=5.6">
+    <script src="js/common.js?v=5.6"></script>
+    <script src="js/progress_analytics.js?v=5.6"></script>
+    <script src="js/progress_ui.js?v=5.6"></script>
     
     <style>
         /* ゲーム独自の追加スタイルのみを定義 */
@@ -318,9 +318,9 @@
             </div>
             <div id="progress-feedback-slot" style="width: 100%;"></div>
 
-            <div class="result-sub-actions">
-                <button class="result-sub-btn" onclick="startGame()">もういちど</button>
-                <button class="result-sub-btn" onclick="goHome()">せっていへ</button>
+            <div class="result-sub-actions" id="result-sub-actions">
+                <button type="button" id="result-replay-btn" class="result-sub-btn" onclick="startGame()">もういちど</button>
+                <button type="button" class="result-sub-btn" onclick="goHome()">せっていへ</button>
             </div>
         </div>
     </div>
@@ -826,7 +826,30 @@
                 ProgressUI.renderGameResultBanner(document.getElementById('progress-feedback-slot'), recRes);
             }
             CelebrationManager.celebrate(progressInfo, { isPerfect });
-            AppShell.mountResultNav('#scr-result', 'abc_read');
+            const nextEval = recRes ? recRes.nextEval : null;
+            const remaining = nextEval && typeof nextEval.remainingLettersCount === 'number'
+                ? nextEval.remainingLettersCount
+                : Math.max(0, 26 - cleared.size);
+            const effectivePassed = Boolean(nextEval ? nextEval.effectivePassed : isAllChars);
+            const justPassed = Boolean(recRes && recRes.justPassed);
+            const keepReplayPrimary = Boolean(!effectivePassed && remaining > 0);
+            const subPillCls = remaining <= 5 ? 'result-replay-sub result-replay-sub--soon' : 'result-replay-sub';
+            const primaryLabelHtml = `🔄 もういちど <span class="${subPillCls}">あと ${remaining}もじ${remaining <= 5 ? '！' : ''}</span>`;
+            const replayBtn = document.getElementById('result-replay-btn');
+            const subActions = document.getElementById('result-sub-actions');
+            AppShell.applyReplayPrimaryState({
+                replayBtn,
+                subActions,
+                keepReplayPrimary,
+                primaryLabelHtml,
+                secondaryLabelHtml: 'もういちど'
+            });
+            AppShell.mountResultNav('#scr-result', 'abc_read', {
+                demotePrimary: keepReplayPrimary,
+                emphasizeNext: effectivePassed,
+                justPassed,
+                insertBefore: !keepReplayPrimary ? subActions : null
+            });
         }
 
         window.addEventListener('DOMContentLoaded', () => {

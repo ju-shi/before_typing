@@ -5,12 +5,12 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>キーボードへのみち 〜A-Zからローマじマスターまで〜</title>
-    <link rel="stylesheet" href="css/common.css?v=5.4">
-    <link rel="stylesheet" href="css/tower-theme.css?v=5.4">
-    <link rel="stylesheet" href="css/progress.css?v=5.4">
-    <script src="js/common.js?v=5.4"></script>
-    <script src="js/progress_analytics.js?v=5.4"></script>
-    <script src="js/progress_ui.js?v=5.4"></script>
+    <link rel="stylesheet" href="css/common.css?v=5.6">
+    <link rel="stylesheet" href="css/tower-theme.css?v=5.6">
+    <link rel="stylesheet" href="css/progress.css?v=5.6">
+    <script src="js/common.js?v=5.6"></script>
+    <script src="js/progress_analytics.js?v=5.6"></script>
+    <script src="js/progress_ui.js?v=5.6"></script>
     <style>
         .tower-footer {
             position: relative;
@@ -1287,7 +1287,8 @@
                 if (rec.cleared) classes.push('keytop-row--cleared');
                 else if (isNext) classes.push('keytop-row--next');
                 else if (rec.played) classes.push('keytop-row--played');
-                else classes.push('keytop-row--blueprint');
+                else if (isLocked) classes.push('keytop-row--blueprint');
+                else classes.push('keytop-row--open');
                 if (isCurrentPos) classes.push('keytop-row--walker-here');
                 if (isSelected) classes.push('keytop-row--selected');
                 if (isDimmed) classes.push('keytop-row--dimmed');
@@ -1452,23 +1453,24 @@
                     ? ProgressManager.evaluateExtraStep(selectedItem.id)
                     : ProgressManager.evaluateStep(selectedItem.id);
                 const detailStars = [1, 2, 3].map(i => `<span class="${i <= detailEv.autoStars ? 'star-on' : 'star-off'}">★</span>`).join('');
-                let detailStats = '';
-                if (isLocked) {
-                    detailStats = `🔒 ${rec.lockMessageKid || 'まえの ステップを クリアすると ひらくよ！'}`;
-                } else if (detailEv.playCount > 0) {
-                    const remText = (!rec.cleared && rec.remainingLettersCount !== null && rec.remainingLettersCount > 0)
-                        ? ` ・ のこり ${rec.remainingLettersCount}もじで クリア！`
-                        : (isSelectedExtra && selectedItem.id !== 'roman_puzzle_ura' ? ` ・ ${detailEv.clearedGroupsCount}/8グループ クリア` : '');
-                    detailStats = `${detailEv.playCount}かい${detailEv.bestAccuracy > 0 ? ` ・ さいこう ${detailEv.bestAccuracy}%` : ''}${remText}`;
-                } else {
-                    detailStats = detailEv.step.passHintKid;
+                let detailProgressHtml = '';
+                if (!isLocked) {
+                    let detailStats = '';
+                    if (detailEv.playCount > 0) {
+                        const remText = (!rec.cleared && rec.remainingLettersCount !== null && rec.remainingLettersCount > 0)
+                            ? ` ・ のこり ${rec.remainingLettersCount}もじで クリア！`
+                            : (isSelectedExtra && selectedItem.id !== 'roman_puzzle_ura' ? ` ・ ${detailEv.clearedGroupsCount}/8グループ クリア` : '');
+                        detailStats = `${detailEv.playCount}かい${detailEv.bestAccuracy > 0 ? ` ・ さいこう ${detailEv.bestAccuracy}%` : ''}${remText}`;
+                    } else {
+                        detailStats = detailEv.step.passHintKid;
+                    }
+                    detailProgressHtml = `
+                        <div class="detail-progress-note">
+                            <span class="detail-progress-stars" aria-label="ほし${detailEv.autoStars}こ">${detailStars}</span>
+                            <span>${detailStats}</span>
+                        </div>
+                    `;
                 }
-                const detailProgressHtml = `
-                    <div class="detail-progress-note ${isLocked ? 'detail-progress-note--locked' : ''}">
-                        <span class="detail-progress-stars" aria-label="ほし${detailEv.autoStars}こ">${detailStars}</span>
-                        <span>${detailStats}</span>
-                    </div>
-                `;
                 const ctaHtml = isLocked
                     ? `<div class="step-detail-cta--locked" aria-disabled="true">
                             <span>🔒 ${rec.lockMessageKid || 'まえの ステップを クリアすると ひらくよ！'}</span>

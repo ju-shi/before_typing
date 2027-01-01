@@ -4,12 +4,12 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>ローマじ マスター｜キーボードへのみち 8</title>
-    <link rel="stylesheet" href="css/common.css?v=5.4">
-    <link rel="stylesheet" href="css/tower-theme.css?v=5.4">
-    <link rel="stylesheet" href="css/progress.css?v=5.4">
-    <script src="js/common.js?v=5.4"></script>
-    <script src="js/progress_analytics.js?v=5.4"></script>
-    <script src="js/progress_ui.js?v=5.4"></script>
+    <link rel="stylesheet" href="css/common.css?v=5.6">
+    <link rel="stylesheet" href="css/tower-theme.css?v=5.6">
+    <link rel="stylesheet" href="css/progress.css?v=5.6">
+    <script src="js/common.js?v=5.6"></script>
+    <script src="js/progress_analytics.js?v=5.6"></script>
+    <script src="js/progress_ui.js?v=5.6"></script>
     <style>
         body {
             display: flex;
@@ -487,9 +487,9 @@
             </div>
 
             <!-- ブロック3：次アクション -->
-            <div class="result-sub-actions">
-                <button class="result-sub-btn" onclick="startGame(state.mode || config.playMode)">もういちど</button>
-                <button class="result-sub-btn" onclick="switchScreen('title-screen')">せっていへ</button>
+            <div class="result-sub-actions" id="result-sub-actions">
+                <button type="button" id="result-replay-btn" class="result-sub-btn" onclick="startGame(state.mode || config.playMode)">もういちど</button>
+                <button type="button" class="result-sub-btn" onclick="switchScreen('title-screen')">せっていへ</button>
             </div>
         </div>
     </div>
@@ -1203,12 +1203,29 @@ function showResult() {
         ProgressUI.renderGameResultBanner(document.getElementById('progress-feedback-slot'), recRes);
     }
     CelebrationManager.celebrate(progressInfo, { isPerfect });
-    AppShell.mountResultNav('#result-screen .result-card', activeStepId);
+    const passed = Boolean(recRes && recRes.nextEval && recRes.nextEval.effectivePassed);
+    const justPassed = Boolean(recRes && recRes.justPassed);
+    const keepReplayPrimary = !passed;
+    const replayBtn = document.getElementById('result-replay-btn');
+    const subActions = document.getElementById('result-sub-actions');
+    AppShell.applyReplayPrimaryState({
+        replayBtn,
+        subActions,
+        keepReplayPrimary,
+        primaryLabelHtml: '🔄 もういちど チャレンジ！',
+        secondaryLabelHtml: 'もういちど',
+        isUra: activeStepId === 'roman2_ura'
+    });
+    AppShell.mountResultNav('#result-screen .result-card', activeStepId, {
+        demotePrimary: keepReplayPrimary,
+        emphasizeNext: passed,
+        justPassed,
+        insertBefore: !keepReplayPrimary ? subActions : null
+    });
     if (resultKbdNav) {
-        const passed = Boolean(recRes && recRes.nextEval && recRes.nextEval.effectivePassed);
-        const preferredEl = passed
-            ? document.querySelector('#result-screen .result-nav-btn--primary')
-            : document.querySelector('#result-screen .result-sub-btn');
+        const preferredEl = keepReplayPrimary
+            ? replayBtn
+            : document.querySelector('#result-screen .result-nav-btn--primary');
         resultKbdNav.activate(preferredEl);
     }
 }

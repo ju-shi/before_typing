@@ -1509,6 +1509,13 @@ body.tower-theme > .modal-overlay {
     box-shadow: 0 3px 0 rgba(215, 185, 137, 0.55);
 }
 
+.keytop-row--open {
+    background: #FFFFFF;
+    border: 2px solid var(--block-bg);
+    padding: 2px 3px 4px 3px;
+    box-shadow: 0 3px 0 rgba(215, 185, 137, 0.5);
+}
+
 .keytop-row--blueprint {
     background: rgba(255, 252, 244, 0.9);
     border: 2px dashed #D7B989;
@@ -1574,6 +1581,7 @@ body.tower-theme > .modal-overlay {
     box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.3);
 }
 
+.keytop-row--open:not(.keytop-row--selected) .keytop-row-floor,
 .keytop-row--blueprint:not(.keytop-row--selected) .keytop-row-floor {
     background: var(--block-tint);
     color: var(--block-accent);

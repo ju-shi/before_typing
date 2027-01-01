@@ -1292,8 +1292,6 @@
         LEARNING_GROUPS,
         STEPS,
         STEP_ORDER,
-        ALL_50ON_KANA,
-        ALL_URA_KANA,
         URA_STEP_ID,
         URA_PUZZLE_STEP_ID,
         URA_MASTER_STEP_ID,
@@ -2712,97 +2710,6 @@
             };
         },
 
-        getKanaAnalytics(variant = 'omote', dataArg) {
-            const data = dataArg || this.load();
-            const isUra = variant === 'ura';
-            const stepId = isUra ? URA_STEP_ID : 'roman0';
-            const list = isUra ? ALL_URA_KANA : ALL_50ON_KANA;
-            const sessions = data.sessions.filter(s => s.stepId === stepId);
-
-            const kanaMap = {};
-            list.forEach(k => {
-                kanaMap[k] = {
-                    kana: k,
-                    totalTested: 0,
-                    totalMistakes: 0,
-                    lastOutcome: 'none',
-                    everMissed: false,
-                    consecutiveNoMiss: 0,
-                    status: 'untested',
-                    kidStatus: 'untested'
-                };
-            });
-
-            sessions.forEach(s => {
-                const testedSet = new Set();
-                const mistakeMap = {};
-                (s.itemsTested || []).forEach(k => {
-                    const base = extractBaseMistakeKey(String(k));
-                    if (kanaMap[base]) testedSet.add(base);
-                });
-                Object.entries(s.itemMistakes || {}).forEach(([k, count]) => {
-                    const base = extractBaseMistakeKey(String(k));
-                    const c = Number(count) || 0;
-                    if (kanaMap[base] && c > 0) {
-                        mistakeMap[base] = (mistakeMap[base] || 0) + c;
-                        testedSet.add(base);
-                    }
-                });
-                testedSet.forEach(k => {
-                    const info = kanaMap[k];
-                    info.totalTested += 1;
-                    if (mistakeMap[k] > 0) {
-                        info.totalMistakes += mistakeMap[k];
-                        info.lastOutcome = 'missed';
-                        info.everMissed = true;
-                        info.consecutiveNoMiss = 0;
-                    } else {
-                        info.lastOutcome = 'cleared';
-                        info.consecutiveNoMiss += 1;
-                    }
-                });
-            });
-
-            let clearedCount = 0;
-            let weakCount = 0;
-            let overcomeCount = 0;
-            list.forEach(k => {
-                const info = kanaMap[k];
-                if (info.totalTested === 0 && info.totalMistakes === 0) {
-                    info.status = 'untested';
-                    info.kidStatus = 'untested';
-                } else if (info.lastOutcome === 'missed') {
-                    info.status = 'weak';
-                    info.kidStatus = 'weak';
-                    weakCount += 1;
-                } else if (info.everMissed) {
-                    info.status = 'overcome';
-                    clearedCount += 1;
-                    if (info.consecutiveNoMiss === 1) {
-                        info.kidStatus = 'overcome';
-                        overcomeCount += 1;
-                    } else {
-                        info.kidStatus = 'mastered';
-                    }
-                } else {
-                    info.status = 'mastered';
-                    info.kidStatus = 'mastered';
-                    clearedCount += 1;
-                }
-            });
-
-            return {
-                variant: isUra ? 'ura' : 'omote',
-                sessionCount: sessions.length,
-                kanaMap,
-                totalCount: list.length,
-                clearedCount,
-                weakCount,
-                overcomeCount,
-                allCleared: clearedCount === list.length
-            };
-        },
-
         getRomajiAnalytics(dataArg) {
             const data = dataArg || this.load();
             const roman0Sessions = data.sessions.filter(s => s.stepId === 'roman0');
@@ -2924,8 +2831,6 @@
                 uraMasterRows,
                 uraTopMisses,
                 uraMasterTopMisses,
-                omoteKana: this.getKanaAnalytics('omote', data),
-                uraKana: this.getKanaAnalytics('ura', data),
                 puzzle: {
                     sessionCount: puzzleSessions.length,
                     genres: Array.from(puzzleGenres),

@@ -4,12 +4,12 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>もじあつめ パズル｜キーボードへのみち 6</title>
-  <link rel="stylesheet" href="css/common.css?v=5.4">
-  <link rel="stylesheet" href="css/tower-theme.css?v=5.4">
-  <link rel="stylesheet" href="css/progress.css?v=5.4">
-  <script src="js/common.js?v=5.4"></script>
-  <script src="js/progress_analytics.js?v=5.4"></script>
-  <script src="js/progress_ui.js?v=5.4"></script>
+  <link rel="stylesheet" href="css/common.css?v=5.6">
+  <link rel="stylesheet" href="css/tower-theme.css?v=5.6">
+  <link rel="stylesheet" href="css/progress.css?v=5.6">
+  <script src="js/common.js?v=5.6"></script>
+  <script src="js/progress_analytics.js?v=5.6"></script>
+  <script src="js/progress_ui.js?v=5.6"></script>
   <style>
     body {
       min-height: 100vh;
@@ -161,6 +161,15 @@
     }
     body.pz-ura-mode .pz-next-genre-btn:hover {
       background: #E0E7FF;
+    }
+    body.pz-ura-mode .pz-next-genre-btn.is-secondary {
+      border-color: var(--border-color);
+      border-bottom: 3px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text-main);
+    }
+    body.pz-ura-mode .pz-next-genre-btn.is-secondary:hover {
+      background: var(--surface-subtle);
     }
     body.pz-ura-mode .pz-modal-btn-main {
       background: #4338CA;
@@ -1175,6 +1184,17 @@
     .pz-next-genre-btn:hover {
       background: #FFEDD5;
     }
+    .pz-next-genre-btn.is-secondary {
+      min-height: 46px;
+      border: 2px solid var(--border-color);
+      border-bottom: 3px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text-main);
+      font-size: 14.5px;
+    }
+    .pz-next-genre-btn.is-secondary:hover {
+      background: var(--surface-subtle);
+    }
 
     .pz-next-genre-btn:active {
       transform: translateY(2px);
@@ -1570,8 +1590,8 @@
           <span id="next-genre-btn-label">🍎 たべもの で あそぶ</span>
           <span aria-hidden="true">➜</span>
         </button>
-        <div class="result-sub-actions" style="margin-top: 2px;">
-          <button type="button" class="result-sub-btn" onclick="replayGame()">もういちど</button>
+        <div class="result-sub-actions" id="pz-result-sub-actions" style="margin-top: 2px;">
+          <button type="button" id="pz-replay-btn" class="result-sub-btn" onclick="replayGame()">もういちど</button>
           <button type="button" class="result-sub-btn" id="change-genre-btn" onclick="goToStartScreen()">ジャンルを かえる</button>
         </div>
         <div id="pz-result-nav-slot" style="width: 100%;"></div>
@@ -2809,16 +2829,44 @@
             ProgressUI.renderGameResultBanner(feedbackSlot, recRes);
           }
           CelebrationManager.celebrate(progressInfo, { isPerfect: isPerfectRun });
-          AppShell.mountResultNav('#pz-result-nav-slot', activeStepId);
+          const passed = Boolean(recRes && recRes.nextEval && recRes.nextEval.effectivePassed);
+          const justPassed = Boolean(recRes && recRes.justPassed);
+          const keepReplayPrimary = !passed;
+          const replayBtn = document.getElementById('pz-replay-btn');
+          const subActions = document.getElementById('pz-result-sub-actions');
+          const navSlot = document.getElementById('pz-result-nav-slot');
+          const nextGenreBtn = document.getElementById('next-genre-btn');
+          if (nextGenreBtn) nextGenreBtn.classList.add('is-secondary');
+          AppShell.applyReplayPrimaryState({
+            replayBtn,
+            subActions,
+            keepReplayPrimary,
+            primaryLabelHtml: '🔄 もういちど チャレンジ！',
+            secondaryLabelHtml: 'もういちど',
+            isUra: currentVariant === 'ura'
+          });
+          if (keepReplayPrimary && replayBtn && feedbackSlot) {
+            replayBtn.style.margin = '0';
+            feedbackSlot.insertAdjacentElement('afterend', replayBtn);
+          } else if (replayBtn) {
+            replayBtn.style.margin = '';
+          }
+          if (navSlot) {
+            if (!keepReplayPrimary && feedbackSlot) {
+              feedbackSlot.insertAdjacentElement('afterend', navSlot);
+            } else {
+              unifiedNav.appendChild(navSlot);
+            }
+          }
+          AppShell.mountResultNav('#pz-result-nav-slot', activeStepId, {
+            demotePrimary: keepReplayPrimary,
+            emphasizeNext: passed,
+            justPassed
+          });
           if (resultKbdNav) {
-            const primaryNav = document.querySelector('#pz-result-nav-slot .result-nav-btn--primary');
-            const nextGenreBtn = document.getElementById('next-genre-btn');
-            const isNextStepLink = Boolean(primaryNav && primaryNav.getAttribute('href') !== 'index.html');
-            const preferredEl = isNextStepLink
-              ? primaryNav
-              : ((nextGenreBtn && !nextGenreBtn.classList.contains('hidden'))
-                ? nextGenreBtn
-                : (primaryNav || document.querySelector('#modal-unified-nav .result-sub-btn')));
+            const preferredEl = keepReplayPrimary
+              ? replayBtn
+              : document.querySelector('#pz-result-nav-slot .result-nav-btn--primary');
             resultKbdNav.activate(preferredEl);
           }
         } else {

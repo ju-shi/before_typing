@@ -4,12 +4,12 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>ローマじ つなぎ｜キーボードへのみち 5</title>
-    <link rel="stylesheet" href="css/common.css?v=5.4">
-    <link rel="stylesheet" href="css/tower-theme.css?v=5.4">
-    <link rel="stylesheet" href="css/progress.css?v=5.4">
-    <script src="js/common.js?v=5.4"></script>
-    <script src="js/progress_analytics.js?v=5.4"></script>
-    <script src="js/progress_ui.js?v=5.4"></script>
+    <link rel="stylesheet" href="css/common.css?v=5.6">
+    <link rel="stylesheet" href="css/tower-theme.css?v=5.6">
+    <link rel="stylesheet" href="css/progress.css?v=5.6">
+    <script src="js/common.js?v=5.6"></script>
+    <script src="js/progress_analytics.js?v=5.6"></script>
+    <script src="js/progress_ui.js?v=5.6"></script>
     <style>
         body {
             display: flex;
@@ -2082,7 +2082,14 @@
                 ProgressUI.renderGameResultBanner(document.getElementById('progress-feedback-slot'), recRes);
             }
             CelebrationManager.celebrate(progressInfo, { isPerfect });
-            AppShell.mountResultNav('#result-screen', activeStepId, { demotePrimary: keepReplayPrimary });
+            const justClearedAll = Boolean(recRes && (recRes.justPassed || (prevMastery && nextPlan && !prevMastery.allCleared && nextPlan.allSelectedCleared)));
+            const emphasizeNext = Boolean(!keepReplayPrimary && nextEval && nextEval.effectivePassed);
+            AppShell.mountResultNav('#result-screen', activeStepId, {
+                demotePrimary: keepReplayPrimary,
+                emphasizeNext,
+                justPassed: justClearedAll,
+                insertBefore: !keepReplayPrimary ? '#r0-replay-primary-btn' : null
+            });
             state.resultShownAt = Date.now();
             if (resultKbdNav) {
                 const preferredBtn = keepReplayPrimary

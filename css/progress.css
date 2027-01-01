@@ -344,6 +344,86 @@
     color: #64748B;
     margin-top: 6px;
 }
+.game-progress-banner--just-passed {
+    background: #F0FDF4;
+    border-color: #22C55E;
+    box-shadow: 0 4px 0 rgba(34, 197, 94, 0.35);
+}
+.gpb-meter {
+    margin-top: 8px;
+    padding: 8px 10px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.85);
+    border: 1.5px solid #E2E8F0;
+    text-align: left;
+}
+.gpb-meter-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+.gpb-meter-label {
+    font-size: 12.5px;
+    font-weight: 800;
+    color: #334155;
+}
+.gpb-meter-count-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+.gpb-meter-count {
+    font-size: 13px;
+    font-weight: 800;
+    color: #0369A1;
+}
+.gpb-meter-count.is-done {
+    color: #166534;
+}
+.gpb-gain-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 8px;
+    border-radius: 9999px;
+    background: #DCFCE7;
+    color: #166534;
+    border: 1px solid #4ADE80;
+    font-size: 11.5px;
+    font-weight: 800;
+    line-height: 1.2;
+}
+.gpb-meter-track {
+    width: 100%;
+    height: 12px;
+    border-radius: 9999px;
+    background: #E2E8F0;
+    overflow: hidden;
+    margin-top: 6px;
+}
+.gpb-meter-fill {
+    height: 100%;
+    border-radius: 9999px;
+    background: linear-gradient(90deg, #38BDF8 0%, #0EA5E9 65%, #22C55E 100%);
+    transition: width 0.35s ease;
+}
+.gpb-meter-fill--done {
+    background: linear-gradient(90deg, #22C55E 0%, #16A34A 100%);
+}
+.gpb-meter-note {
+    margin-top: 5px;
+    font-size: 12px;
+    font-weight: 800;
+    color: #0369A1;
+    text-align: center;
+}
+@media (prefers-reduced-motion: reduce) {
+    .gpb-meter-fill {
+        transition: none;
+    }
+}
 
 /* ===== テストモード切替フローティングバー（サンプル表示中のみ） ===== */
 body.has-sample-bar {

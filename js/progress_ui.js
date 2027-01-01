@@ -202,6 +202,46 @@
         let statusClass = '';
         let statusText = '';
         let hintLine = '';
+        const isAlphaStep = Boolean(step && ['abc_b', 'abc_read', 'abc_s', 'abc_upper'].includes(step.id));
+        const isFinalOrEx = Boolean(step && (step.id === 'roman2' || step.id === 'roman0_ura' || step.id === 'roman_puzzle_ura' || step.id === 'roman2_ura'));
+        const justPassed = Boolean(feedback.justPassed);
+        let meterHtml = '';
+
+        if (isAlphaStep) {
+            const remAfter = nextEval && typeof nextEval.remainingLettersCount === 'number'
+                ? Math.max(0, nextEval.remainingLettersCount)
+                : null;
+            const remBefore = feedback.prevEval && typeof feedback.prevEval.remainingLettersCount === 'number'
+                ? Math.max(0, feedback.prevEval.remainingLettersCount)
+                : remAfter;
+            if (remAfter !== null && (remAfter > 0 || justPassed)) {
+                const afterCleared = Math.max(0, 26 - remAfter);
+                const beforeCleared = Math.max(0, 26 - (remBefore !== null ? remBefore : remAfter));
+                const gained = Math.max(0, afterCleared - beforeCleared);
+                const pct = Math.round((afterCleared / 26) * 100);
+                const isDone = remAfter === 0;
+                const gainHtml = gained > 0 ? `<span class="gpb-gain-pill">こんかい +${gained}！</span>` : '';
+                const noteHtml = (!isDone && nextEval.advancementMode === 'auto')
+                    ? `<div class="gpb-meter-note">あと ${remAfter}もじで つぎへ いけるよ！</div>`
+                    : '';
+                meterHtml = `
+                    <div class="gpb-meter" aria-label="AからZ ぜんぶクリアまで ${afterCleared} / 26 もじ">
+                        <div class="gpb-meter-top">
+                            <span class="gpb-meter-label">${isDone ? 'A〜Z ぜんぶクリア！' : 'A〜Z ぜんぶクリアまで'}</span>
+                            <span class="gpb-meter-count-wrap">
+                                ${gainHtml}
+                                <span class="gpb-meter-count${isDone ? ' is-done' : ''}">${afterCleared} / 26 もじ</span>
+                            </span>
+                        </div>
+                        <div class="gpb-meter-track">
+                            <div class="gpb-meter-fill${isDone ? ' gpb-meter-fill--done' : ''}" style="width: ${pct}%;"></div>
+                        </div>
+                        ${noteHtml}
+                    </div>
+                `;
+            }
+        }
+
         if (feedback.isFullPerfect) {
             statusClass = 'perfect';
             statusText = '👑 ぜんぶ パーフェクト！';
@@ -215,6 +255,15 @@
             } else if (nextEval.master) {
                 statusClass = 'pass';
                 statusText = '🏅 マスター！';
+            } else if (justPassed) {
+                statusClass = 'pass';
+                if (isAlphaStep) {
+                    statusText = '🎉 26もじ ぜんぶ クリア！';
+                } else if (isFinalOrEx) {
+                    statusText = '🎉 クリア おめでとう！';
+                } else {
+                    statusText = '🎉 クリア！ つぎへ すすめるよ！';
+                }
             } else if (nextEval.effectivePassed) {
                 statusClass = 'pass';
                 if (nextEval.advancementMode === 'manual') {
@@ -228,7 +277,7 @@
                 hintLine = `めやす：${escapeHtml(step.passHintKid)}`;
             } else {
                 statusText = 'つぎへ すすむめやす';
-                hintLine = escapeHtml(step.passHintKid);
+                hintLine = meterHtml ? '' : escapeHtml(step.passHintKid);
             }
         }
 
@@ -270,13 +319,15 @@
             `;
         }
 
+        const bannerClass = 'game-progress-banner' + (justPassed ? ' game-progress-banner--just-passed' : '');
         containerEl.innerHTML = `
-            <div class="game-progress-banner">
+            <div class="${bannerClass}">
                 <div class="gpb-header">
                     ${renderStarsHtml(nextEval.autoStars, 'gpb-stars')}
                     <span class="gpb-status-text ${statusClass}">${statusText}</span>
                 </div>
                 ${chips.length > 0 ? `<div class="gpb-badges">${chips.join('')}</div>` : ''}
+                ${meterHtml}
                 ${hintLine ? `<div class="gpb-hint-line">${hintLine}</div>` : ''}
             </div>
             ${uraUnlockBannerHtml}

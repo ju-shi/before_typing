@@ -1579,6 +1579,32 @@ const AppShell = {
         this.bindDisclosure(btnSelector, panelSelector, 'せっていを かえる', 'せっていを とじる');
     },
 
+    applyReplayPrimaryState(options = {}) {
+        const replayBtn = options.replayBtn || null;
+        const subActions = options.subActions || null;
+        if (!replayBtn || !subActions) return;
+
+        const keepReplayPrimary = Boolean(options.keepReplayPrimary);
+        const primaryLabelHtml = options.primaryLabelHtml != null ? options.primaryLabelHtml : '🔄 もういちど';
+        const secondaryLabelHtml = options.secondaryLabelHtml != null ? options.secondaryLabelHtml : 'もういちど';
+        const isUra = Boolean(options.isUra);
+
+        if (keepReplayPrimary) {
+            replayBtn.classList.remove('result-sub-btn');
+            replayBtn.classList.add('result-replay-primary-btn');
+            replayBtn.classList.toggle('result-replay-primary-btn--ura', isUra);
+            replayBtn.innerHTML = primaryLabelHtml;
+            if (subActions.parentNode) {
+                subActions.parentNode.insertBefore(replayBtn, subActions);
+            }
+        } else {
+            replayBtn.classList.remove('result-replay-primary-btn', 'result-replay-primary-btn--ura');
+            replayBtn.classList.add('result-sub-btn');
+            replayBtn.innerHTML = secondaryLabelHtml;
+            subActions.insertBefore(replayBtn, subActions.firstChild);
+        }
+    },
+
     mountResultNav(targetSelector, appId, options = {}) {
         const container = typeof targetSelector === 'string'
             ? document.querySelector(targetSelector)
@@ -1590,7 +1616,21 @@ const AppShell = {
         if (existing) existing.remove();
 
         const demotePrimary = Boolean(options && options.demotePrimary);
-        const primaryCls = demotePrimary ? 'result-nav-btn--secondary' : 'result-nav-btn--primary';
+        const emphasizeNext = Boolean(options && options.emphasizeNext && !demotePrimary);
+        const justPassed = Boolean(options && options.justPassed && emphasizeNext);
+        const primaryCls = demotePrimary
+            ? 'result-nav-btn--secondary'
+            : ('result-nav-btn--primary' + (emphasizeNext ? ' result-nav-btn--celebrate' : '') + (justPassed ? ' result-nav-btn--just-passed' : ''));
+
+        const insertNav = (navEl) => {
+            const refOpt = options ? options.insertBefore : null;
+            const refEl = typeof refOpt === 'string' ? container.querySelector(refOpt) : refOpt;
+            if (refEl && refEl.parentNode === container) {
+                container.insertBefore(navEl, refEl);
+            } else {
+                container.appendChild(navEl);
+            }
+        };
 
         const nav = document.createElement('div');
         nav.className = 'result-nav-bar';
@@ -1605,7 +1645,7 @@ const AppShell = {
                 </a>
                 <a href="${omoteFile}" class="result-nav-btn result-nav-btn--secondary">おもて（50おん）へ</a>
             `;
-            container.appendChild(nav);
+            insertNav(nav);
             return;
         }
 
@@ -1662,7 +1702,7 @@ const AppShell = {
             `;
         }
 
-        container.appendChild(nav);
+        insertNav(nav);
     }
 };
 
@@ -1670,7 +1710,7 @@ const AppShell = {
 // 5.5 KeyboardNav (スタート・リザルト画面の Enter 決定／矢印選択共通制御)
 // ----------------------------------------------------
 const KeyboardNav = {
-    DEFAULT_RESULT_ITEM_SELECTOR: 'button.r0-replay-primary-btn, button.pz-next-genre-btn, .result-sub-actions button, .result-sub-actions a, .result-nav-bar .result-nav-btn',
+    DEFAULT_RESULT_ITEM_SELECTOR: 'button.result-replay-primary-btn, button.r0-replay-primary-btn, button.pz-next-genre-btn, .result-sub-actions button, .result-sub-actions a, .result-nav-bar .result-nav-btn',
 
     isBlocked() {
         return Boolean(
@@ -1785,7 +1825,7 @@ const KeyboardNav = {
             let idx = preferredEl ? items.indexOf(preferredEl) : -1;
             if (idx === -1) {
                 idx = items.findIndex(el =>
-                    el.matches && el.matches('.r0-replay-primary-btn:not(.is-secondary), .result-nav-btn--primary')
+                    el.matches && el.matches('.result-replay-primary-btn:not(.is-secondary), .r0-replay-primary-btn:not(.is-secondary), .result-nav-btn--primary')
                 );
             }
             selectedIndex = idx >= 0 ? idx : 0;
